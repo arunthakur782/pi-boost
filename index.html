@@ -105,7 +105,7 @@
       toggleForm();
     }
 
-    async function testBoost() {
+   async function testBoost() {
       if (!Pi) {
         alert("Please open Pi Boost inside Pi Browser to test Pi payments.");
         return;
@@ -117,8 +117,20 @@
           memo: "Pi Boost Ad Promotion",
           metadata: { type: "ad_boost" }
         }, {
-          onReadyForServerApproval: function(paymentId) { console.log("Approve:", paymentId); },
-          onReadyForServerCompletion: function(paymentId, txid) { alert("Boost Payment Completed! TxID: " + txid); },
+          onReadyForServerApproval: function(paymentId) {
+            fetch("https://pi-boost-backend.onrender.com/approve", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId })
+            });
+          },
+          onReadyForServerCompletion: function(paymentId, txid) {
+            fetch("https://pi-boost-backend.onrender.com/complete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId, txid })
+            });
+          },
           onCancel: function(paymentId) { console.log("Cancelled"); },
           onError: function(error) { alert("Payment Error: " + error.message); }
         });
@@ -126,6 +138,8 @@
         alert("Open in Pi Browser Sandbox to test login & payment.");
       }
     }
+
+ 
   </script>
 </body>
 </html>
