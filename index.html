@@ -6,21 +6,127 @@
   <title>Pi Boost - Automated Marketing for Pi Network</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-    body { font-family: Arial, sans-serif; background-color: #1a0b2e; color: white; margin: 0; padding: 20px; text-align: center; }
-    .container { max-width: 600px; margin: auto; background: #2b144a; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+    body { font-family: Arial, sans-serif; background-color: #1a0a2e; color: white; margin: 0; padding: 20px; text-align: center; }
+    .container { max-width: 600px; margin: auto; background: #2d144a; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(245, 166, 35, 0.2); }
     .logo-img { width: 120px; height: auto; border-radius: 15px; margin-bottom: 10px; box-shadow: 0 0 15px rgba(245, 166, 35, 0.4); }
     h1 { color: #f5a623; margin-bottom: 5px; margin-top: 5px; }
     p.tagline { color: #d1c4e9; font-size: 14px; margin-bottom: 20px; }
-    button { background-color: #f5a623; color: #1a0b2e; font-weight: bold; padding: 12px 20px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin: 5px; }
+    button { background-color: #f5a623; color: #1a0a2e; font-weight: bold; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; width: 100%; margin-bottom: 10px; }
     button:hover { background-color: #e09612; }
-    .secondary-btn { background-color: #4a237a; color: white; border: 1px solid #f5a623; }
-    .form-box { display: none; background: #1f0d38; padding: 15px; border-radius: 10px; margin-top: 15px; text-align: left; }
-    input, textarea, select { width: 95%; padding: 10px; margin: 8px 0; border-radius: 6px; border: none; font-size: 15px; }
+    .secondary-btn { background-color: #4a2378; color: white; border: 1px solid #f5a623; }
+    .form-box { display: none; background: #1f0d36; padding: 15px; border-radius: 10px; margin-top: 15px; text-align: left; }
+    input, textarea, select { width: 93%; padding: 10px; margin: 8px 0; border-radius: 6px; border: none; font-size: 15px; }
     .feed-section { margin-top: 25px; text-align: left; }
-    .feed-title { color: #f5a623; border-bottom: 1px solid #4a237a; padding-bottom: 8px; margin-bottom: 15px; font-size: 18px; }
-    .ad-card { background: #1f0d38; padding: 15px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #f5a623; }
+    .feed-title { color: #f5a623; border-bottom: 1px solid #4a2378; padding-bottom: 8px; margin-bottom: 15px; font-size: 18px; }
+    .ad-card { background: #1f0d36; padding: 15px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #f5a623; }
     .ad-card h3 { margin: 0 0 5px 0; color: #fff; font-size: 16px; }
-    .ad-card p { margin: 0 0 8px 0; color: #d1c4e9; font-size: 14px; }
-    .ad-meta { font-size: 12px; color: #f5a623; display: flex; justify-content: space-between; align-items: center; }
-    .ad-link { color: #1a0b2e; background: #f5a623; padding: 4px 10
+    .ad-card p { margin: 5px 0; color: #d1c4e9; font-size: 14px; }
+    .ad-tag { display: inline-block; background: #4a2378; color: #f5a623; font-size: 11px; padding: 3px 8px; border-radius: 4px; margin-bottom: 6px; }
+    .ad-link { color: #f5a623; text-decoration: none; font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="image_b6f647fc-9607-422e-abaf-0a4caf663ab6.png" alt="Pi Boost Logo" class="logo-img" onerror="this.style.display='none'" />
+    <h1>Pi Boost 🚀</h1>
+    <p class="tagline">Automated Marketing & Promotion Engine for Pi Network Pioneers</p>
+
+    <button onclick="toggleForm()">+ Post Your Ad (Promote Now)</button>
+    <button class="secondary-btn" onclick="testBoost()">⚡ Test Boost Payment (1 Pi)</button>
+
+    <div id="adForm" class="form-box">
+      <h3 style="color:#f5a623; margin-top:0;">Create New Promotion</h3>
+      <select id="adCategory">
+        <option value="Pi App">Pi Ecosystem App</option>
+        <option value="Product / Shop">Product / Local Shop</option>
+        <option value="Service">Service / Freelance</option>
+      </select>
+      <input type="text" id="adTitle" placeholder="Title (e.g., Pi Marketplace Store)" />
+      <textarea id="adDesc" rows="3" placeholder="Short description of your product, service, or app..."></textarea>
+      <input type="text" id="adLink" placeholder="Website / Pi App Link (optional)" />
+      <button onclick="submitAd()">Publish Ad Now</button>
+    </div>
+
+    <div class="feed-section">
+      <div class="feed-title">🔥 Live Pioneer Promotions</div>
+      <div id="adsList">
+        <div class="ad-card">
+          <span class="ad-tag">Pi App</span>
+          <h3>Pi Boost Official Promotion</h3>
+          <p>Reach thousands of active Pioneers across the Pi ecosystem effortlessly. Post your app or business today!</p>
+          <a href="#" class="ad-link">Verified Pioneer Listing ✓</a>
+        </div>
+        <div class="ad-card">
+          <span class="ad-tag">Service</span>
+          <h3>Solar & Clean Energy Consultation</h3>
+          <p>Commercial solar power setup and technical engineering guidance for sustainable projects.</p>
+          <a href="#" class="ad-link">Connect with Pioneer →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const Pi = window.Pi;
+    if (Pi) {
+      Pi.init({ version: "2.0", sandbox: true });
+    }
+
+    function toggleForm() {
+      const form = document.getElementById("adForm");
+      form.style.display = form.style.display === "block" ? "none" : "block";
+    }
+
+    function submitAd() {
+      const cat = document.getElementById("adCategory").value;
+      const title = document.getElementById("adTitle").value.trim();
+      const desc = document.getElementById("adDesc").value.trim();
+      const link = document.getElementById("adLink").value.trim();
+
+      if (!title || !desc) {
+        alert("Please enter both Title and Description.");
+        return;
+      }
+
+      const adsList = document.getElementById("adsList");
+      const newCard = document.createElement("div");
+      newCard.className = "ad-card";
+      newCard.innerHTML = `
+        <span class="ad-tag">${cat}</span>
+        <h3>${title}</h3>
+        <p>${desc}</p>
+        ${link ? `<a href="${link}" target="_blank" class="ad-link">Visit Link →</a>` : `<span class="ad-link">New Pioneer Ad ✓</span>`}
+      `;
+      adsList.prepend(newCard);
+
+      document.getElementById("adTitle").value = "";
+      document.getElementById("adDesc").value = "";
+      document.getElementById("adLink").value = "";
+      toggleForm();
+    }
+
+    async function testBoost() {
+      if (!Pi) {
+        alert("Please open Pi Boost inside Pi Browser to test Pi payments.");
+        return;
+      }
+      try {
+        await Pi.authenticate(['payments'], function(payment) { console.log(payment); });
+        Pi.createPayment({
+          amount: 1,
+          memo: "Pi Boost Ad Promotion",
+          metadata: { type: "ad_boost" }
+        }, {
+          onReadyForServerApproval: function(paymentId) { console.log("Approve:", paymentId); },
+          onReadyForServerCompletion: function(paymentId, txid) { alert("Boost Payment Completed! TxID: " + txid); },
+          onCancel: function(paymentId) { console.log("Cancelled"); },
+          onError: function(error) { alert("Payment Error: " + error.message); }
+        });
+      } catch (err) {
+        alert("Open in Pi Browser Sandbox to test login & payment.");
+      }
+    }
+  </script>
+</body>
+</html>
 
