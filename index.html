@@ -1,254 +1,163 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pi Boost - Pioneer Ad & Video Hub</title>
+  <title>Pi Boost - Automated Marketing for Pi Network</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #0f0f0f; color: #fff; padding-bottom: 70px; }
-    header {
-      position: sticky; top: 0; z-index: 100; background: #181818;
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #2b2b2b;
-    }
-    .logo { font-size: 20px; font-weight: bold; color: #f5b942; }
-    .boost-btn {
-      background: #f5b942; color: #111; border: none; padding: 8px 14px;
-      border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 14px;
-    }
-    .chips {
-      display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; background: #121212;
-    }
-    .chip {
-      background: #272727; color: #fff; border: none; padding: 6px 12px;
-      border-radius: 16px; font-size: 13px; white-space: nowrap; cursor: pointer;
-    }
-    .chip.active { background: #f5b942; color: #000; font-weight: bold; }
-    .feed {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px; padding: 14px;
-    }
-    .card {
-      background: #1c1c1c; border-radius: 12px; overflow: hidden; border: 1px solid #2a2a2a;
-    }
-    .thumb {
-      position: relative; width: 100%; height: 175px; background: linear-gradient(135deg, #3b1d5e, #7b42f6);
-      display: flex; align-items: center; justify-content: center; font-size: 42px;
-    }
-    .badge {
-      position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8);
-      padding: 3px 7px; border-radius: 4px; font-size: 11px; color: #f5b942;
-    }
-    .info { padding: 12px; }
-    .title { font-size: 15px; font-weight: bold; margin-bottom: 6px; line-height: 1.3; }
-    .meta { font-size: 12px; color: #aaa; margin-bottom: 10px; }
-    .watch-btn {
-      width: 100%; padding: 8px; background: #2d2d2d; color: #f5b942;
-      border: 1px solid #f5b942; border-radius: 8px; font-weight: bold; cursor: pointer;
-    }
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-      align-items: center; justify-content: center; padding: 16px; z-index: 200;
-    }
-    .modal-box {
-      background: #1f1f1f; padding: 20px; border-radius: 12px; width: 100%; max-width: 380px;
-      border: 1px solid #333;
-    }
-    .modal-box h3 { margin-bottom: 12px; color: #f5b942; }
-    .modal-box input, .modal-box select {
-      width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px;
-      border: 1px solid #444; background: #121212; color: #fff;
-    }
-    .row-btns { display: flex; gap: 10px; }
-    .row-btns button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; }
+    body { background: #0f0f0f; color: #fff; padding-bottom: 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #181818; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 10; }
+    .logo { font-size: 20px; font-weight: bold; color: #f5b400; }
+    .promote-btn { background: #f5b400; color: #000; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+    .tabs { display: flex; gap: 10px; padding: 12px 16px; overflow-x: auto; background: #121212; }
+    .tab { background: #272727; color: #fff; border: none; padding: 7px 14px; border-radius: 16px; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: #f5b400; color: #000; font-weight: bold; }
+    .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 16px; }
+    .card { background: #1c1c1c; border-radius: 12px; overflow: hidden; border: 1px solid #2e2e2e; }
+    .thumb { height: 160px; background: linear-gradient(135deg, #2b1055, #4b1d8c); display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; }
+    .badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.75); color: #f5b400; font-size: 11px; padding: 3px 8px; border-radius: 4px; }
+    .info { padding: 14px; }
+    .title { font-size: 16px; font-weight: bold; margin-bottom: 6px; }
+    .meta { font-size: 13px; color: #aaa; margin-bottom: 12px; }
+    .visit-btn { width: 100%; background: #2a2a2a; color: #f5b400; border: 1px solid #f5b400; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .visit-btn:hover { background: #f5b400; color: #000; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+    .modal-box { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid #333; }
+    .modal-box h3 { color: #f5b400; margin-bottom: 12px; }
+    .modal-box input, .modal-box select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #444; background: #111; color: #fff; }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .submit-ad { background: #f5b400; color: #000; }
+    .cancel-ad { background: #333; color: #fff; }
   </style>
 </head>
 <body>
 
   <header>
     <div class="logo">▶ Pi Boost</div>
-    <button class="boost-btn" onclick="openModal()">+ Promote Ad (1 Pi)</button>
+    <button class="promote-btn" onclick="openModal()">+ Promote Ad (1 Pi)</button>
   </header>
 
-  <div class="chips">
-    <button class="chip active" onclick="filterAds('all', this)">All Ads</button>
-    <button class="chip" onclick="filterAds('app', this)">Pi Apps</button>
-    <button class="chip" onclick="filterAds('shop', this)">Pi Stores</button>
-    <button class="chip" onclick="filterAds('video', this)">Videos</button>
+  <div class="tabs">
+    <button class="tab active" onclick="filterAds('all', this)">All Ads</button>
+    <button class="tab" onclick="filterAds('app', this)">Pi Apps</button>
+    <button class="tab" onclick="filterAds('store', this)">Pi Stores</button>
+    <button class="tab" onclick="filterAds('video', this)">Videos</button>
   </div>
 
-  <div class="feed" id="feed"></div>
+  <div class="feed" id="adFeed"></div>
 
-  <!-- Ad Submit + Pi Payment Modal -->
-  <div class="modal" id="boostModal">
+  <div class="modal" id="adModal">
     <div class="modal-box">
-      <h3>Promote Your Pioneer Ad</h3>
-      <input type="text" id="adTitle" placeholder="Ad ya Video ka title likhein..." />
-      <input type="text" id="adChannel" placeholder="Aapka Pi Username (jaise @arunthakur782)" />
+      <h3>Promote Your Pi Link</h3>
+      <input type="text" id="adTitle" placeholder="Ad Title (e.g., My Pi Store)" />
+      <input type="text" id="adCreator" placeholder="Username (e.g., @arunthakur)" />
       <select id="adCategory">
         <option value="app">Pi App</option>
-        <option value="shop">Pi Store</option>
-        <option value="video">Video / Channel</option>
+        <option value="store">Pi Store</option>
+        <option value="video">Video</option>
       </select>
-      <input type="url" id="adLink" placeholder="Link (https://...)" />
-      <div class="row-btns">
-        <button style="background:#444;color:#fff;" onclick="closeModal()">Cancel</button>
-        <button id="payBtn" style="background:#f5b942;color:#000;" onclick="payAndBoost()">Pay 1 Pi & Post</button>
+      <input type="url" id="adUrl" placeholder="https://your-link.com" />
+      <div class="modal-actions">
+        <button class="submit-ad" onclick="addNewAd()">Add & Test</button>
+        <button class="cancel-ad" onclick="closeModal()">Cancel</button>
       </div>
     </div>
   </div>
 
   <script>
-    const BACKEND_URL = "https://pi-boost-backend.onrender.com";
-    Pi.init({ version: "2.0", sandbox: true });
+    if (window.Pi) { Pi.init({ version: "2.0", sandbox: true }); }
 
-    const defaultAds = [
-      { title: "Pioneer Golden Grid Loot - Play & Win!", channel: "@arunthakur782", views: "1.2K views", cat: "app", icon: "🎮", url: "https://arunthakur782.github.io/Pioneer-Hunt-Mystery-Loot/" },
-      { title: "Pi Marketplace India - Buy & Sell with Pi", channel: "@pioneerstore", views: "890 views", cat: "shop", icon: "🛒", url: "#" },
-      { title: "Pi Network Mainnet Checklist Guide 2026", channel: "@piguide", views: "3.4K views", cat: "video", icon: "📺", url: "#" }
+    const ads = [
+      {
+        title: "Pioneer Golden Grid Loot - Play & Win",
+        creator: "@arunthakur782 • 1.2K views",
+        category: "app",
+        icon: "🎮",
+        url: "https://arunthakur782.github.io/Pioneer-Golden-Grid-Loot/"
+      },
+      {
+        title: "Pi Global Mall - Electronics & Fashion",
+        creator: "@pimall • 5.8K views",
+        category: "store",
+        icon: "🛒",
+        url: "https://minepi.com/pi-blockchain/pi-node/"
+      },
+      {
+        title: "Pi Network Mainnet Checklist Guide 2026",
+        creator: "@piguide • 3.4K views",
+        category: "video",
+        icon: "📺",
+        url: "https://www.youtube.com/@PiCoreTeam"
+      },
+      {
+        title: "Pi Ecosystem Official Apps Directory",
+        creator: "@picoreteam • 9.1K views",
+        category: "app",
+        icon: "🚀",
+        url: "https://minepi.com/"
+      }
     ];
 
-    let adsData = JSON.parse(localStorage.getItem("pi_boost_ads")) || defaultAds;
-
-    function saveAds() {
-      localStorage.setItem("pi_boost_ads", JSON.stringify(adsData));
-    }
-
-    function renderFeed(filter = "all") {
-      const feed = document.getElementById("feed");
+    function renderAds(filter = "all") {
+      const feed = document.getElementById("adFeed");
       feed.innerHTML = "";
-
-      adsData
-        .filter(item => filter === "all" || item.cat === filter)
-        .forEach(item => {
-          const card = document.createElement("div");
-          card.className = "card";
-
-          const thumb = document.createElement("div");
-          thumb.className = "thumb";
-          thumb.textContent = item.icon || "🚀";
-
-          const badge = document.createElement("span");
-          badge.className = "badge";
-          badge.textContent = "PROMOTED";
-          thumb.appendChild(badge);
-
-          const info = document.createElement("div");
-          info.className = "info";
-
-          const title = document.createElement("div");
-          title.className = "title";
-          title.textContent = item.title;
-
-          const meta = document.createElement("div");
-          meta.className = "meta";
-          meta.textContent = `${item.channel} • ${item.views}`;
-
-          const btn = document.createElement("button");
-          btn.className = "watch-btn";
-          btn.textContent = "▶ Visit / Watch Now";
-          btn.onclick = () => {
-            if (item.url && item.url !== "#") {
-              window.open(item.url, "_blank", "noopener,noreferrer");
-            } else {
-              alert("Is ad ka link abhi set nahi hai.");
-            }
-          };
-
-          info.append(title, meta, btn);
-          card.append(thumb, info);
-          feed.appendChild(card);
-        });
+      ads.filter(ad => filter === "all" || ad.category === filter).forEach(ad => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="thumb">${ad.icon}<span class="badge">PROMOTED</span></div>
+          <div class="info">
+            <div class="title">${ad.title}</div>
+            <div class="meta">${ad.creator}</div>
+            <button class="visit-btn" onclick="openAdLink('${ad.url}')">▶ Visit / Watch Now</button>
+          </div>
+        `;
+        feed.appendChild(card);
+      });
     }
 
-    function filterAds(cat, btn) {
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      btn.classList.add("active");
-      renderFeed(cat);
-    }
-
-    function openModal() { document.getElementById("boostModal").style.display = "flex"; }
-    function closeModal() { document.getElementById("boostModal").style.display = "none"; }
-
-    function onIncompletePaymentFound(payment) {
-      return fetch(BACKEND_URL + "/incomplete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ payment })
-      }).catch(() => {});
-    }
-
-    async function payAndBoost() {
-      const title = document.getElementById("adTitle").value.trim();
-      const channelInput = document.getElementById("adChannel").value.trim();
-      const cat = document.getElementById("adCategory").value;
-      const url = document.getElementById("adLink").value.trim();
-      const payBtn = document.getElementById("payBtn");
-
-      if (!title) { alert("Kripya ad ka title likhein!"); return; }
-      if (url && !url.startsWith("https://")) {
-        alert("Kripya sahi link daalein (jo https:// se shuru ho).");
+    function openAdLink(url) {
+      if (!url || url === "#") {
+        alert("Is ad ka link abhi set nahi hai.");
         return;
       }
-
-      payBtn.disabled = true;
-      payBtn.textContent = "Processing...";
-
-      try {
-        const auth = await Pi.authenticate(["payments", "username"], onIncompletePaymentFound);
-        const finalChannel = channelInput || (auth.user && auth.user.username ? "@" + auth.user.username : "@pioneer");
-
-        Pi.createPayment({
-          amount: 1,
-          memo: "Pi Boost Ad Promotion: " + title,
-          metadata: { title, channel: finalChannel, cat, url }
-        }, {
-          onReadyForServerApproval: async function(paymentId) {
-            await fetch(BACKEND_URL + "/approve", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ paymentId })
-            });
-          },
-          onReadyForServerCompletion: async function(paymentId, txid) {
-            await fetch(BACKEND_URL + "/complete", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ paymentId, txid })
-            });
-
-            adsData.unshift({ title, channel: finalChannel, views: "Just now", cat, icon: "🚀", url: url || "#" });
-            saveAds();
-            renderFeed("all");
-            closeModal();
-
-            document.getElementById("adTitle").value = "";
-            document.getElementById("adLink").value = "";
-            payBtn.disabled = false;
-            payBtn.textContent = "Pay 1 Pi & Post";
-            alert("Aapka ad Pi Boost par live ho gaya hai!");
-          },
-          onCancel: function() {
-            payBtn.disabled = false;
-            payBtn.textContent = "Pay 1 Pi & Post";
-            alert("Payment cancel kar diya gaya.");
-          },
-          onError: function(err) {
-            payBtn.disabled = false;
-            payBtn.textContent = "Pay 1 Pi & Post";
-            alert("Payment error: " + err.message);
-          }
-        });
-      } catch (e) {
-        payBtn.disabled = false;
-        payBtn.textContent = "Pay 1 Pi & Post";
-        alert("Kripya is app ko Pi Browser mein kholein.");
-      }
+      window.open(url, "_blank");
     }
 
-    renderFeed();
+    function filterAds(category, btn) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderAds(category);
+    }
+
+    function openModal() { document.getElementById("adModal").style.display = "flex"; }
+    function closeModal() { document.getElementById("adModal").style.display = "none"; }
+
+    function addNewAd() {
+      const title = document.getElementById("adTitle").value.trim();
+      const creator = document.getElementById("adCreator").value.trim() || "@pioneer";
+      const category = document.getElementById("adCategory").value;
+      let url = document.getElementById("adUrl").value.trim();
+
+      if (!title || !url) {
+        alert("Title aur Link dono bharna zaroori hai!");
+        return;
+      }
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = "https://" + url;
+      }
+
+      ads.unshift({ title, creator: creator + " • Just now", category, icon: "🔥", url });
+      renderAds("all");
+      closeModal();
+      document.getElementById("adTitle").value = "";
+      document.getElementById("adUrl").value = "";
+    }
+
+    renderAds();
   </script>
 </body>
 </html>
