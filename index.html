@@ -30,14 +30,20 @@
     .meta { font-size: 12px; color: #999; margin-bottom: 12px; }
     .visit-btn { width: 100%; background: #2a2a2a; color: #f5b400; border: 1px solid #f5b400; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .visit-btn:hover { background: #f5b400; color: #000; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 16px; z-index: 20; }
-    .modal-box { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid #333; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); align-items: center; justify-content: center; padding: 16px; z-index: 20; overflow-y: auto; }
+    .modal-box { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #333; max-height: 90vh; overflow-y: auto; }
     .modal-box h3 { color: #f5b400; margin-bottom: 12px; }
     .modal-box input, .modal-box select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #444; background: #111; color: #fff; }
-    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 12px; }
     .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .submit-ad { background: #f5b400; color: #000; }
-    .cancel-ad { background: #333; color: #fff; }
+    .cancel-ad { background: #333; color: #fff; width: 100%; padding: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .portal-video { width: 100%; height: 210px; border-radius: 8px; border: none; margin-bottom: 12px; }
+    .portal-card { background: #142819; padding: 12px; border-radius: 8px; border-left: 4px solid #a3e635; margin-bottom: 10px; }
+    .portal-card.sports { background: #10253a; border-left-color: #38bdf8; }
+    .portal-card h4 { color: #a3e635; margin-bottom: 4px; font-size: 15px; }
+    .portal-card.sports h4 { color: #38bdf8; }
+    .portal-card p { font-size: 13px; color: #e2e8f0; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -47,7 +53,7 @@
       <div class="pi-badge">π</div>
       <div class="logo-text">Pi Boost 🚀</div>
     </div>
-    <button class="promote-btn" onclick="openModal()">+ Promote Ad (1 Pi)</button>
+    <button class="promote-btn" onclick="openModal('adModal')">+ Promote Ad (1 Pi)</button>
   </header>
 
   <div class="tabs">
@@ -61,6 +67,7 @@
 
   <div class="feed" id="adFeed"></div>
 
+  <!-- Add Ad Modal -->
   <div class="modal" id="adModal">
     <div class="modal-box">
       <h3>Promote Your Pi Link</h3>
@@ -76,40 +83,58 @@
       <input type="url" id="adUrl" placeholder="https://your-link.com" />
       <div class="modal-actions">
         <button class="submit-ad" onclick="addNewAd()">Add & Test</button>
-        <button class="cancel-ad" onclick="closeModal()">Cancel</button>
+        <button class="cancel-ad" onclick="closeModal('adModal')">Cancel</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Built-in Himalayan Agriculture Portal Modal -->
+  <div class="modal" id="agriModal">
+    <div class="modal-box">
+      <h3>🌱 Himalayan Agriculture & Herbal Portal</h3>
+      <iframe class="portal-video" src="https://www.youtube.com/embed/ysz5S6PUM-U" allowfullscreen></iframe>
+      <div class="portal-card">
+        <h4>🌿 प्रमुख हिमालयी औषधीय पौधे</h4>
+        <p>कुटकी, चिरायता, अश्वगंधा और लेमनग्रास की आधुनिक जैविक खेती और बाजार मूल्य की पूरी जानकारी।</p>
+      </div>
+      <div class="portal-card">
+        <h4>🍎 पहाड़ी बागवानी और सोलर सिंचाई</h4>
+        <p>सेब, कीवी और बेमौसमी सब्जियों के लिए सोलर पंप और ड्रिप सिंचाई तकनीक।</p>
+      </div>
+      <button class="cancel-ad" onclick="closeModal('agriModal')">⬅ Back to Pi Boost</button>
+    </div>
+  </div>
+
+  <!-- Built-in Pioneer 11 Sports Portal Modal -->
+  <div class="modal" id="sportsModal">
+    <div class="modal-box">
+      <h3 style="color:#38bdf8;">🏏 Pioneer 11 - Fantasy Sports & Live</h3>
+      <div class="portal-card sports">
+        <h4>🏆 आज का लाइव मैच कॉन्टेस्ट</h4>
+        <p>अपनी ड्रीम टीम बनाएं, Pi कॉन्टेस्ट ज्वाइन करें और लाइव स्कोर ट्रैक करें।</p>
+      </div>
+      <div class="portal-card sports">
+        <h4>⚡ लीडरबोर्ड और रिवॉर्ड्स</h4>
+        <p>टॉप रैंक लाने वाले Pioneers के लिए इंस्टेंट Pi टेस्टनेट रिवॉर्ड्स।</p>
+      </div>
+      <button class="cancel-ad" onclick="closeModal('sportsModal')">⬅ Back to Pi Boost</button>
     </div>
   </div>
 
   <script>
     if (window.Pi) { Pi.init({ version: "2.0", sandbox: true }); }
 
-    const categoryIcons = {
-      app: "🎮",
-      store: "🛒",
-      video: "📺",
-      agriculture: "🌱",
-      sports: "🏆"
-    };
+    const categoryIcons = { app: "🎮", store: "🛒", video: "📺", agriculture: "🌱", sports: "🏆" };
 
     const ads = [
       {
-        title: "Pioneer Golden Grid Loot - Play & Win",
-        desc: "Play grid loot game and earn Pi rewards in the Pioneer ecosystem.",
-        creator: "@arunthakur782 • 1.2K views",
-        category: "app",
-        icon: "🎮",
-        badge: "PI APP",
-        url: "https://arunthakur782.github.io/Pioneer-Golden-Grid-Loot/"
-      },
-      {
         title: "Himalayan Agriculture & Herbal Plants Portal",
-        desc: "Complete info on organic farming, medicinal herbs, and Himalayan plants.",
+        desc: "Complete video & info on organic farming, medicinal herbs, and Himalayan plants.",
         creator: "@arunthakur782 • 2.4K views",
         category: "agriculture",
         icon: "🌿",
         badge: "AGRICULTURE",
-        url: "https://arunthakur782.github.io/pi-boost/"
+        internalModal: "agriModal"
       },
       {
         title: "Pioneer 11 - Fantasy Sports & Live Matches",
@@ -118,7 +143,16 @@
         category: "sports",
         icon: "🏏",
         badge: "SPORTS",
-        url: "https://arunthakur782.github.io/pi-boost/"
+        internalModal: "sportsModal"
+      },
+      {
+        title: "Pioneer Golden Grid Loot - Play & Win",
+        desc: "Play grid loot game and earn Pi rewards in the Pioneer ecosystem.",
+        creator: "@arunthakur782 • 1.2K views",
+        category: "app",
+        icon: "🎮",
+        badge: "PI APP",
+        url: "https://arunthakur782.github.io/Pioneer-Golden-Grid-Loot/"
       },
       {
         title: "Pi Global Mall - Electronics & Fashion",
@@ -150,108 +184,8 @@
     ];
 
     function renderAds(filter = "all") {
-      const feed = document.getElementById("adFeed");
-      feed.innerHTML = "";
-      ads.filter(ad => filter === "all" || ad.category === filter).forEach(ad => {
-        const card = document.createElement("div");
-        card.className = "card";
+      
 
-        const thumb = document.createElement("div");
-        thumb.className = `thumb ${ad.category}`;
-        thumb.textContent = ad.icon;
-
-        const badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = ad.badge || "PROMOTED";
-        thumb.appendChild(badge);
-
-        const info = document.createElement("div");
-        info.className = "info";
-
-        const titleEl = document.createElement("div");
-        titleEl.className = "title";
-        titleEl.textContent = ad.title;
-
-        const descEl = document.createElement("div");
-        descEl.className = "desc";
-        descEl.textContent = ad.desc || "Promoted link on Pi Boost network.";
-
-        const metaEl = document.createElement("div");
-        metaEl.className = "meta";
-        metaEl.textContent = ad.creator;
-
-        const btn = document.createElement("button");
-        btn.className = "visit-btn";
-        btn.textContent = ad.category === "video" ? "▶ Watch Video Now" : "🔗 Open Portal / Link";
-        btn.onclick = () => openAdLink(ad.url);
-
-        info.append(titleEl, descEl, metaEl, btn);
-        card.append(thumb, info);
-        feed.appendChild(card);
-      });
-    }
-
-    function openAdLink(url) {
-      if (!url || url === "#") {
-        alert("Is ad ka link abhi set nahi hai.");
-        return;
-      }
-      window.open(url, "_blank");
-    }
-
-    function filterAds(category, btn) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
-      renderAds(category);
-    }
-
-    function openModal() {
-      document.getElementById("adModal").style.display = "flex";
-    }
-
-    function closeModal() {
-      document.getElementById("adModal").style.display = "none";
-    }
-
-    function addNewAd() {
-      const title = document.getElementById("adTitle").value.trim();
-      const creatorRaw = document.getElementById("adCreator").value.trim();
-      const category = document.getElementById("adCategory").value;
-      const url = document.getElementById("adUrl").value.trim();
-
-      if (!title || !creatorRaw || !url) {
-        alert("Kripya Title, Username aur URL teeno bharein.");
-        return;
-      }
-
-      const creator = creatorRaw.startsWith("@") ? `${creatorRaw} • Just now` : `@${creatorRaw} • Just now`;
-
-      ads.unshift({
-        title,
-        desc: "Newly promoted Pioneer portal listing.",
-        creator,
-        category,
-        icon: categoryIcons[category] || "🚀",
-        badge: category.toUpperCase(),
-        url
-      });
-
-      document.getElementById("adTitle").value = "";
-      document.getElementById("adCreator").value = "";
-      document.getElementById("adUrl").value = "";
-      closeModal();
-
-      const allTab = document.getElementById("tab-all");
-      filterAds("all", allTab);
-    }
-
-    window.onclick = function(event) {
-      const modal = document.getElementById("adModal");
-      if (event.target === modal) closeModal();
-    };
-
-    renderAds("all");
-  </script>
-</body>
-</html>
+Attachments area
+Preview YouTube video Chilled Serenity #5Preview YouTube video Chilled Serenity #5
 
