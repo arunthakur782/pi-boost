@@ -30,20 +30,22 @@
     .meta { font-size: 12px; color: #999; margin-bottom: 12px; }
     .visit-btn { width: 100%; background: #2a2a2a; color: #f5b400; border: 1px solid #f5b400; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .visit-btn:hover { background: #f5b400; color: #000; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); align-items: center; justify-content: center; padding: 16px; z-index: 20; overflow-y: auto; }
-    .modal-box { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #333; max-height: 90vh; overflow-y: auto; }
-    .modal-box h3 { color: #f5b400; margin-bottom: 12px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; padding: 16px; z-index: 20; overflow-y: auto; }
+    .modal-box { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 520px; border: 1px solid #333; max-height: 92vh; overflow-y: auto; }
+    .modal-box h3 { color: #f5b400; margin-bottom: 12px; font-size: 18px; }
     .modal-box input, .modal-box select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #444; background: #111; color: #fff; }
     .modal-actions { display: flex; gap: 10px; margin-top: 12px; }
     .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .submit-ad { background: #f5b400; color: #000; }
-    .cancel-ad { background: #333; color: #fff; width: 100%; padding: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .portal-video { width: 100%; height: 210px; border-radius: 8px; border: none; margin-bottom: 12px; }
+    .cancel-ad { background: #333; color: #fff; width: 100%; padding: 11px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .portal-video { width: 100%; height: 215px; border-radius: 8px; border: 1px solid #333; margin-bottom: 12px; background: #000; }
     .portal-card { background: #142819; padding: 12px; border-radius: 8px; border-left: 4px solid #a3e635; margin-bottom: 10px; }
     .portal-card.sports { background: #10253a; border-left-color: #38bdf8; }
     .portal-card h4 { color: #a3e635; margin-bottom: 4px; font-size: 15px; }
     .portal-card.sports h4 { color: #38bdf8; }
     .portal-card p { font-size: 13px; color: #e2e8f0; line-height: 1.4; }
+    .live-pill { display: inline-block; background: #ef4444; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-bottom: 6px; }
+    .join-contest-btn { background: #38bdf8; color: #000; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 12px; width: 100%; }
   </style>
 </head>
 <body>
@@ -58,64 +60,75 @@
 
   <div class="tabs">
     <button class="tab active" id="tab-all" onclick="filterAds('all', this)">All Ads</button>
+    <button class="tab" onclick="filterAds('agriculture', this)">🌱 Agriculture</button>
+    <button class="tab" onclick="filterAds('sports', this)">🏆 Sports</button>
     <button class="tab" onclick="filterAds('app', this)">Pi Apps</button>
     <button class="tab" onclick="filterAds('store', this)">Pi Stores</button>
     <button class="tab" onclick="filterAds('video', this)">Videos</button>
-    <button class="tab" onclick="filterAds('agriculture', this)">🌱 Agriculture</button>
-    <button class="tab" onclick="filterAds('sports', this)">🏆 Sports</button>
   </div>
 
   <div class="feed" id="adFeed"></div>
 
-  <!-- Add Ad Modal -->
+  <!-- Add New Ad / Web Link Modal -->
   <div class="modal" id="adModal">
     <div class="modal-box">
       <h3>Promote Your Pi Link</h3>
       <input type="text" id="adTitle" placeholder="Ad Title (e.g., Herbal Farming / Pioneer 11)" />
       <input type="text" id="adCreator" placeholder="Username (e.g., @arunthakur782)" />
       <select id="adCategory">
+        <option value="agriculture">🌱 Agriculture & Herbal</option>
+        <option value="sports">🏆 Sports & Fantasy</option>
         <option value="app">Pi App</option>
         <option value="store">Pi Store</option>
         <option value="video">Video</option>
-        <option value="agriculture">🌱 Agriculture & Herbal</option>
-        <option value="sports">🏆 Sports & Fantasy</option>
       </select>
-      <input type="url" id="adUrl" placeholder="https://your-link.com" />
+      <input type="url" id="adUrl" placeholder="https://your-portal-link.com" />
       <div class="modal-actions">
-        <button class="submit-ad" onclick="addNewAd()">Add & Test</button>
-        <button class="cancel-ad" onclick="closeModal('adModal')">Cancel</button>
+        <button class="submit-ad" onclick="addNewAd()">Add & Test Live</button>
+        <button class="cancel-ad" style="margin-top:0;" onclick="closeModal('adModal')">Cancel</button>
       </div>
     </div>
   </div>
 
-  <!-- Built-in Himalayan Agriculture Portal Modal -->
+  <!-- Live Himalayan Agriculture Portal Modal -->
   <div class="modal" id="agriModal">
     <div class="modal-box">
+      <span class="live-pill">● LIVE AGRICULTURE PORTAL</span>
       <h3>🌱 Himalayan Agriculture & Herbal Portal</h3>
       <iframe class="portal-video" src="https://www.youtube.com/embed/ysz5S6PUM-U" allowfullscreen></iframe>
       <div class="portal-card">
-        <h4>🌿 प्रमुख हिमालयी औषधीय पौधे</h4>
-        <p>कुटकी, चिरायता, अश्वगंधा और लेमनग्रास की आधुनिक जैविक खेती और बाजार मूल्य की पूरी जानकारी।</p>
+        <h4>🌿 प्रमुख हिमालयी औषधीय पौधे (Herbal Farming)</h4>
+        <p>कुटकी, चिरायता, अश्वगंधा और लेमनग्रास की आधुनिक जैविक खेती, नर्सरी तैयारी और लाइव मंडी भाव की पूरी जानकारी।</p>
       </div>
       <div class="portal-card">
-        <h4>🍎 पहाड़ी बागवानी और सोलर सिंचाई</h4>
-        <p>सेब, कीवी और बेमौसमी सब्जियों के लिए सोलर पंप और ड्रिप सिंचाई तकनीक।</p>
+        <h4>🍎 पहाड़ी बागवानी और सोलर सिंचाई (Solar Irrigation)</h4>
+        <p>सेब, कीवी और बेमौसमी सब्जियों के लिए सोलर पंप, ग्रीनहाउस और ड्रिप सिंचाई तकनीक।</p>
+      </div>
+      <div class="portal-card">
+        <h4>🚜 किसान सहायता एवं जैविक खाद</h4>
+        <p>केंचुआ खाद (Vermicompost) और प्राकृतिक कीटनाशक बनाने की विधि।</p>
       </div>
       <button class="cancel-ad" onclick="closeModal('agriModal')">⬅ Back to Pi Boost</button>
     </div>
   </div>
 
-  <!-- Built-in Pioneer 11 Sports Portal Modal -->
+  <!-- Live Pioneer 11 Sports Portal Modal -->
   <div class="modal" id="sportsModal">
     <div class="modal-box">
+      <span class="live-pill">● LIVE SPORTS & FANTASY</span>
       <h3 style="color:#38bdf8;">🏏 Pioneer 11 - Fantasy Sports & Live</h3>
       <div class="portal-card sports">
-        <h4>🏆 आज का लाइव मैच कॉन्टेस्ट</h4>
-        <p>अपनी ड्रीम टीम बनाएं, Pi कॉन्टेस्ट ज्वाइन करें और लाइव स्कोर ट्रैक करें।</p>
+        <h4>🔥 IND vs AUS - Mega Pi League (Live)</h4>
+        <p>एंट्री फीस: 1 Pi | प्राइज पूल: 500 Pi • अपनी 11 खिलाड़ियों की ड्रीम टीम चुनें।</p>
+        <button class="join-contest-btn" onclick="alert('✅ Pioneer 11 Contest Joined! अपनी टीम तैयार करें।')">Join Live Contest (1 Pi)</button>
       </div>
       <div class="portal-card sports">
-        <h4>⚡ लीडरबोर्ड और रिवॉर्ड्स</h4>
-        <p>टॉप रैंक लाने वाले Pioneers के लिए इंस्टेंट Pi टेस्टनेट रिवॉर्ड्स।</p>
+        <h4>⚡ लाइव मैच स्कोर और बॉल-बाय-बॉल अपडेट</h4>
+        <p>भारत: 186/4 (18.2 ओवर) • रन रेट: 10.14 • लाइव फैंटेसी पॉइंट्स अपडेट हो रहे हैं।</p>
+      </div>
+      <div class="portal-card sports">
+        <h4>🏆 Pioneer 11 लीडरबोर्ड और रिवॉर्ड्स</h4>
+        <p>टॉप 10 रैंक लाने वाले Pioneers के वॉलेट में इंस्टेंट Pi टेस्टनेट रिवॉर्ड्स भेजे जाते हैं।</p>
       </div>
       <button class="cancel-ad" onclick="closeModal('sportsModal')">⬅ Back to Pi Boost</button>
     </div>
@@ -129,20 +142,20 @@
     const ads = [
       {
         title: "Himalayan Agriculture & Herbal Plants Portal",
-        desc: "Complete video & info on organic farming, medicinal herbs, and Himalayan plants.",
+        desc: "Live video & complete guide on organic farming, medicinal herbs, and solar irrigation.",
         creator: "@arunthakur782 • 2.4K views",
         category: "agriculture",
         icon: "🌿",
-        badge: "AGRICULTURE",
+        badge: "LIVE AGRICULTURE",
         internalModal: "agriModal"
       },
       {
         title: "Pioneer 11 - Fantasy Sports & Live Matches",
-        desc: "Create your dream sports team, join contests, and track live match scores.",
+        desc: "Create your dream 11 team, join Pi contests, and track live match scores.",
         creator: "@arunthakur782 • 4.1K views",
         category: "sports",
         icon: "🏏",
-        badge: "SPORTS",
+        badge: "LIVE SPORTS",
         internalModal: "sportsModal"
       },
       {
@@ -184,8 +197,119 @@
     ];
 
     function renderAds(filter = "all") {
-      
+      const feed = document.getElementById("adFeed");
+      feed.innerHTML = "";
+      const filtered = filter === "all" ? ads : ads.filter(ad => ad.category === filter);
+
+      filtered.forEach(ad => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const thumb = document.createElement("div");
+        thumb.className = `thumb ${ad.category}`;
+        thumb.textContent = ad.icon || categoryIcons[ad.category] || "🚀";
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = ad.badge || ad.category.toUpperCase();
+        thumb.appendChild(badge);
+
+        const info = document.createElement("div");
+        info.className = "info";
+
+        const topWrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "title";
+        title.textContent = ad.title;
+
+        const desc = document.createElement("div");
+        desc.className = "desc";
+        desc.textContent = ad.desc || "Verified Pioneer ecosystem portal.";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = ad.creator;
+
+        topWrap.appendChild(title);
+        topWrap.appendChild(desc);
+        topWrap.appendChild(meta);
+
+        const btn = document.createElement("button");
+        btn.className = "visit-btn";
+        btn.textContent = ad.internalModal ? "Open Live Portal 🚀" : "Visit Portal ↗";
+        btn.onclick = () => {
+          if (ad.internalModal) {
+            openModal(ad.internalModal);
+          } else if (ad.url) {
+            if (window.Pi && typeof Pi.openUrlInSystemBrowser === "function") {
+              Pi.openUrlInSystemBrowser(ad.url).catch(() => window.open(ad.url, "_blank"));
+            } else {
+              window.open(ad.url, "_blank");
+            }
+          }
+        };
+
+        info.appendChild(topWrap);
+        info.appendChild(btn);
+        card.appendChild(thumb);
+        card.appendChild(info);
+        feed.appendChild(card);
+      });
+    }
+
+    function filterAds(category, btn) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderAds(category);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).style.display = "flex";
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.style.display = "none";
+      const iframe = modal.querySelector("iframe");
+      if (iframe) {
+        const src = iframe.src;
+        iframe.src = src;
+      }
+    }
+
+    function addNewAd() {
+      const title = document.getElementById("adTitle").value.trim();
+      const creator = document.getElementById("adCreator").value.trim() || "@pioneer";
+      const category = document.getElementById("adCategory").value;
+      const url = document.getElementById("adUrl").value.trim();
+
+      if (!title || !url) {
+        alert("कृपया पोर्टल का नाम और सही वेब लिंक (https://...) दोनों भरें।");
+        return;
+      }
+
+      ads.unshift({
+        title: title,
+        desc: "Newly promoted Pioneer live web link.",
+        creator: `${creator} • Just now`,
+        category: category,
+        icon: categoryIcons[category] || "🚀",
+        badge: "NEW LIVE",
+        url: url
+      });
+
+      document.getElementById("adTitle").value = "";
+      document.getElementById("adUrl").value = "";
+      closeModal("adModal");
+      filterAds("all", document.getElementById("tab-all"));
+    }
+
+    renderAds("all");
+  </script>
+</body>
+</html>
 
 Attachments area
 Preview YouTube video Chilled Serenity #5Preview YouTube video Chilled Serenity #5
+
 
