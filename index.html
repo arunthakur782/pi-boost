@@ -17,7 +17,9 @@
     .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 16px; }
     .card { background: #1c1c1c; border-radius: 12px; overflow: hidden; border: 1px solid #2e2e2e; }
     .thumb { height: 160px; background: linear-gradient(135deg, #2b1055, #4b1d8c); display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; }
-    .badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.75); color: #f5b400; font-size: 11px; padding: 3px 8px; border-radius: 4px; }
+    .thumb.agriculture { background: linear-gradient(135deg, #134e1c, #2d8a3e); }
+    .thumb.sports { background: linear-gradient(135deg, #0d3b66, #1d6fa5); }
+    .badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.75); color: #f5b400; font-size: 11px; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
     .info { padding: 14px; }
     .title { font-size: 16px; font-weight: bold; margin-bottom: 6px; }
     .meta { font-size: 13px; color: #aaa; margin-bottom: 12px; }
@@ -41,10 +43,12 @@
   </header>
 
   <div class="tabs">
-    <button class="tab active" onclick="filterAds('all', this)">All Ads</button>
+    <button class="tab active" id="tab-all" onclick="filterAds('all', this)">All Ads</button>
     <button class="tab" onclick="filterAds('app', this)">Pi Apps</button>
     <button class="tab" onclick="filterAds('store', this)">Pi Stores</button>
     <button class="tab" onclick="filterAds('video', this)">Videos</button>
+    <button class="tab" onclick="filterAds('agriculture', this)">🌱 Agriculture</button>
+    <button class="tab" onclick="filterAds('sports', this)">🏆 Sports</button>
   </div>
 
   <div class="feed" id="adFeed"></div>
@@ -52,12 +56,14 @@
   <div class="modal" id="adModal">
     <div class="modal-box">
       <h3>Promote Your Pi Link</h3>
-      <input type="text" id="adTitle" placeholder="Ad Title (e.g., My Pi Store)" />
-      <input type="text" id="adCreator" placeholder="Username (e.g., @arunthakur)" />
+      <input type="text" id="adTitle" placeholder="Ad Title (e.g., Organic Farming / Pioneer 11)" />
+      <input type="text" id="adCreator" placeholder="Username (e.g., @arunthakur782)" />
       <select id="adCategory">
         <option value="app">Pi App</option>
         <option value="store">Pi Store</option>
         <option value="video">Video</option>
+        <option value="agriculture">🌱 Agriculture & Herbal</option>
+        <option value="sports">🏆 Sports & Fantasy</option>
       </select>
       <input type="url" id="adUrl" placeholder="https://your-link.com" />
       <div class="modal-actions">
@@ -70,6 +76,14 @@
   <script>
     if (window.Pi) { Pi.init({ version: "2.0", sandbox: true }); }
 
+    const categoryIcons = {
+      app: "🎮",
+      store: "🛒",
+      video: "📺",
+      agriculture: "🌱",
+      sports: "🏆"
+    };
+
     const ads = [
       {
         title: "Pioneer Golden Grid Loot - Play & Win",
@@ -77,6 +91,20 @@
         category: "app",
         icon: "🎮",
         url: "https://arunthakur782.github.io/Pioneer-Golden-Grid-Loot/"
+      },
+      {
+        title: "Himalayan Agriculture & Herbal Plants Portal",
+        creator: "@arunthakur782 • 2.4K views",
+        category: "agriculture",
+        icon: "🌿",
+        url: "https://arunthakur782.github.io/pi-boost/"
+      },
+      {
+        title: "Pioneer 11 - Fantasy Sports & Live Matches",
+        creator: "@arunthakur782 • 4.1K views",
+        category: "sports",
+        icon: "🏏",
+        url: "https://arunthakur782.github.io/pi-boost/"
       },
       {
         title: "Pi Global Mall - Electronics & Fashion",
@@ -107,14 +135,34 @@
       ads.filter(ad => filter === "all" || ad.category === filter).forEach(ad => {
         const card = document.createElement("div");
         card.className = "card";
-        card.innerHTML = `
-          <div class="thumb">${ad.icon}<span class="badge">PROMOTED</span></div>
-          <div class="info">
-            <div class="title">${ad.title}</div>
-            <div class="meta">${ad.creator}</div>
-            <button class="visit-btn" onclick="openAdLink('${ad.url}')">▶ Visit / Watch Now</button>
-          </div>
-        `;
+
+        const thumb = document.createElement("div");
+        thumb.className = `thumb ${ad.category}`;
+        thumb.textContent = ad.icon;
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = ad.category === "agriculture" ? "AGRICULTURE" : ad.category === "sports" ? "SPORTS" : "PROMOTED";
+        thumb.appendChild(badge);
+
+        const info = document.createElement("div");
+        info.className = "info";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "title";
+        titleEl.textContent = ad.title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "meta";
+        metaEl.textContent = ad.creator;
+
+        const btn = document.createElement("button");
+        btn.className = "visit-btn";
+        btn.textContent = "▶ Visit / Watch Now";
+        btn.onclick = () => openAdLink(ad.url);
+
+        info.append(titleEl, metaEl, btn);
+        card.append(thumb, info);
         feed.appendChild(card);
       });
     }
@@ -129,36 +177,4 @@
 
     function filterAds(category, btn) {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
-      renderAds(category);
-    }
-
-    function openModal() { document.getElementById("adModal").style.display = "flex"; }
-    function closeModal() { document.getElementById("adModal").style.display = "none"; }
-
-    function addNewAd() {
-      const title = document.getElementById("adTitle").value.trim();
-      const creator = document.getElementById("adCreator").value.trim() || "@pioneer";
-      const category = document.getElementById("adCategory").value;
-      let url = document.getElementById("adUrl").value.trim();
-
-      if (!title || !url) {
-        alert("Title aur Link dono bharna zaroori hai!");
-        return;
-      }
-      if (!url.startsWith("http://") && !url.startsWith("https://")) {
-        url = "https://" + url;
-      }
-
-      ads.unshift({ title, creator: creator + " • Just now", category, icon: "🔥", url });
-      renderAds("all");
-      closeModal();
-      document.getElementById("adTitle").value = "";
-      document.getElementById("adUrl").value = "";
-    }
-
-    renderAds();
-  </script>
-</body>
-</html>
 
