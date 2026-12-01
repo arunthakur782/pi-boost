@@ -8,21 +8,26 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background: #0f0f0f; color: #fff; padding-bottom: 40px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #181818; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 10; }
-    .logo { font-size: 20px; font-weight: bold; color: #f5b400; }
-    .promote-btn { background: #f5b400; color: #000; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; }
-    .tabs { display: flex; gap: 10px; padding: 12px 16px; overflow-x: auto; background: #121212; }
-    .tab { background: #272727; color: #fff; border: none; padding: 7px 14px; border-radius: 16px; cursor: pointer; white-space: nowrap; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #181818; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 10; }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; }
+    .pi-badge { width: 34px; height: 34px; background: linear-gradient(135deg, #f5b400, #ff8c00); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; box-shadow: 0 0 10px rgba(245,180,0,0.5); }
+    .logo-text { font-size: 20px; font-weight: bold; color: #f5b400; letter-spacing: 0.5px; }
+    .promote-btn { background: #f5b400; color: #000; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .tabs { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; background: #121212; border-bottom: 1px solid #222; }
+    .tab { background: #272727; color: #fff; border: none; padding: 7px 14px; border-radius: 16px; cursor: pointer; white-space: nowrap; font-size: 13px; }
     .tab.active { background: #f5b400; color: #000; font-weight: bold; }
-    .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 16px; }
-    .card { background: #1c1c1c; border-radius: 12px; overflow: hidden; border: 1px solid #2e2e2e; }
-    .thumb { height: 160px; background: linear-gradient(135deg, #2b1055, #4b1d8c); display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; }
+    .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; padding: 16px; }
+    .card { background: #1c1c1c; border-radius: 12px; overflow: hidden; border: 1px solid #2e2e2e; display: flex; flex-direction: column; }
+    .thumb { height: 155px; background: linear-gradient(135deg, #2b1055, #4b1d8c); display: flex; align-items: center; justify-content: center; font-size: 46px; position: relative; }
+    .thumb.video { background: linear-gradient(135deg, #6b0f1a, #b91372); }
+    .thumb.store { background: linear-gradient(135deg, #4a2c00, #9c6200); }
     .thumb.agriculture { background: linear-gradient(135deg, #134e1c, #2d8a3e); }
     .thumb.sports { background: linear-gradient(135deg, #0d3b66, #1d6fa5); }
-    .badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.75); color: #f5b400; font-size: 11px; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
-    .info { padding: 14px; }
-    .title { font-size: 16px; font-weight: bold; margin-bottom: 6px; }
-    .meta { font-size: 13px; color: #aaa; margin-bottom: 12px; }
+    .badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); color: #f5b400; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: bold; }
+    .info { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .title { font-size: 16px; font-weight: bold; margin-bottom: 6px; line-height: 1.3; }
+    .desc { font-size: 12px; color: #ccc; margin-bottom: 8px; line-height: 1.4; }
+    .meta { font-size: 12px; color: #999; margin-bottom: 12px; }
     .visit-btn { width: 100%; background: #2a2a2a; color: #f5b400; border: 1px solid #f5b400; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .visit-btn:hover { background: #f5b400; color: #000; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 16px; z-index: 20; }
@@ -38,7 +43,10 @@
 <body>
 
   <header>
-    <div class="logo">▶ Pi Boost</div>
+    <div class="logo-wrap">
+      <div class="pi-badge">π</div>
+      <div class="logo-text">Pi Boost 🚀</div>
+    </div>
     <button class="promote-btn" onclick="openModal()">+ Promote Ad (1 Pi)</button>
   </header>
 
@@ -56,7 +64,7 @@
   <div class="modal" id="adModal">
     <div class="modal-box">
       <h3>Promote Your Pi Link</h3>
-      <input type="text" id="adTitle" placeholder="Ad Title (e.g., Organic Farming / Pioneer 11)" />
+      <input type="text" id="adTitle" placeholder="Ad Title (e.g., Herbal Farming / Pioneer 11)" />
       <input type="text" id="adCreator" placeholder="Username (e.g., @arunthakur782)" />
       <select id="adCategory">
         <option value="app">Pi App</option>
@@ -87,44 +95,56 @@
     const ads = [
       {
         title: "Pioneer Golden Grid Loot - Play & Win",
+        desc: "Play grid loot game and earn Pi rewards in the Pioneer ecosystem.",
         creator: "@arunthakur782 • 1.2K views",
         category: "app",
         icon: "🎮",
+        badge: "PI APP",
         url: "https://arunthakur782.github.io/Pioneer-Golden-Grid-Loot/"
       },
       {
         title: "Himalayan Agriculture & Herbal Plants Portal",
+        desc: "Complete info on organic farming, medicinal herbs, and Himalayan plants.",
         creator: "@arunthakur782 • 2.4K views",
         category: "agriculture",
         icon: "🌿",
+        badge: "AGRICULTURE",
         url: "https://arunthakur782.github.io/pi-boost/"
       },
       {
         title: "Pioneer 11 - Fantasy Sports & Live Matches",
+        desc: "Create your dream sports team, join contests, and track live match scores.",
         creator: "@arunthakur782 • 4.1K views",
         category: "sports",
         icon: "🏏",
+        badge: "SPORTS",
         url: "https://arunthakur782.github.io/pi-boost/"
       },
       {
         title: "Pi Global Mall - Electronics & Fashion",
+        desc: "Shop daily essentials, gadgets, and clothing directly with your Pi balance.",
         creator: "@pimall • 5.8K views",
         category: "store",
         icon: "🛒",
+        badge: "PI STORE",
         url: "https://minepi.com/pi-blockchain/pi-node/"
       },
       {
-        title: "Pi Network Mainnet Checklist Guide 2026",
+        title: "Pi Network Mainnet Checklist & KYC Guide 2026",
+        desc: "Watch step-by-step video tutorial to complete Mainnet migration safely.",
         creator: "@piguide • 3.4K views",
         category: "video",
-        icon: "📺",
+        icon: "▶️",
+        badge: "VIDEO • 08:45",
         url: "https://www.youtube.com/@PiCoreTeam"
       },
       {
         title: "Pi Ecosystem Official Apps Directory",
+        desc: "Explore verified utilities, games, and marketplaces on Pi Browser.",
         creator: "@picoreteam • 9.1K views",
         category: "app",
         icon: "🚀",
+        badge: "FEATURED",
         url: "https://minepi.com/"
       }
     ];
@@ -142,7 +162,7 @@
 
         const badge = document.createElement("span");
         badge.className = "badge";
-        badge.textContent = ad.category === "agriculture" ? "AGRICULTURE" : ad.category === "sports" ? "SPORTS" : "PROMOTED";
+        badge.textContent = ad.badge || "PROMOTED";
         thumb.appendChild(badge);
 
         const info = document.createElement("div");
@@ -152,16 +172,20 @@
         titleEl.className = "title";
         titleEl.textContent = ad.title;
 
+        const descEl = document.createElement("div");
+        descEl.className = "desc";
+        descEl.textContent = ad.desc || "Promoted link on Pi Boost network.";
+
         const metaEl = document.createElement("div");
         metaEl.className = "meta";
         metaEl.textContent = ad.creator;
 
         const btn = document.createElement("button");
         btn.className = "visit-btn";
-        btn.textContent = "▶ Visit / Watch Now";
+        btn.textContent = ad.category === "video" ? "▶ Watch Video Now" : "🔗 Open Portal / Link";
         btn.onclick = () => openAdLink(ad.url);
 
-        info.append(titleEl, metaEl, btn);
+        info.append(titleEl, descEl, metaEl, btn);
         card.append(thumb, info);
         feed.appendChild(card);
       });
@@ -177,4 +201,57 @@
 
     function filterAds(category, btn) {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderAds(category);
+    }
+
+    function openModal() {
+      document.getElementById("adModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("adModal").style.display = "none";
+    }
+
+    function addNewAd() {
+      const title = document.getElementById("adTitle").value.trim();
+      const creatorRaw = document.getElementById("adCreator").value.trim();
+      const category = document.getElementById("adCategory").value;
+      const url = document.getElementById("adUrl").value.trim();
+
+      if (!title || !creatorRaw || !url) {
+        alert("Kripya Title, Username aur URL teeno bharein.");
+        return;
+      }
+
+      const creator = creatorRaw.startsWith("@") ? `${creatorRaw} • Just now` : `@${creatorRaw} • Just now`;
+
+      ads.unshift({
+        title,
+        desc: "Newly promoted Pioneer portal listing.",
+        creator,
+        category,
+        icon: categoryIcons[category] || "🚀",
+        badge: category.toUpperCase(),
+        url
+      });
+
+      document.getElementById("adTitle").value = "";
+      document.getElementById("adCreator").value = "";
+      document.getElementById("adUrl").value = "";
+      closeModal();
+
+      const allTab = document.getElementById("tab-all");
+      filterAds("all", allTab);
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById("adModal");
+      if (event.target === modal) closeModal();
+    };
+
+    renderAds("all");
+  </script>
+</body>
+</html>
 
