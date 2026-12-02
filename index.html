@@ -73,11 +73,45 @@
     .header-actions { display: flex; align-items: center; gap: 8px; }
     .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; }
     .promote-btn { background: #f5b400; color: #000; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 13px; }
+
+    /* Live Search Bar */
+    .search-bar-wrap { padding: 10px 16px; background: #141414; border-bottom: 1px solid #222; }
+    .search-input-box { position: relative; max-width: 600px; margin: 0 auto; display: flex; align-items: center; }
+    .search-input-box input {
+      width: 100%;
+      padding: 10px 38px 10px 38px;
+      border-radius: 22px;
+      border: 1px solid #333;
+      background: #1f1f1f;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input-box input:focus { border-color: #f5b400; }
+    .search-icon { position: absolute; left: 13px; font-size: 14px; color: #888; pointer-events: none; }
+    .clear-search-btn {
+      position: absolute;
+      right: 12px;
+      background: #333;
+      color: #ccc;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
     .tabs { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; background: #121212; border-bottom: 1px solid #222; }
     .tab { background: #272727; color: #fff; border: none; padding: 7px 14px; border-radius: 16px; cursor: pointer; white-space: nowrap; font-size: 13px; }
     .tab.active { background: #f5b400; color: #000; font-weight: bold; }
     .sync-bar { padding: 8px 16px; background: #161616; color: #aaa; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; }
     .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; padding: 16px; }
+    .empty-feed { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: #888; font-size: 14px; }
     .card { background: #1c1c1c; border-radius: 12px; overflow: hidden; border: 1px solid #2e2e2e; display: flex; flex-direction: column; }
     .thumb { height: 155px; background: linear-gradient(135deg, #2b1055, #4b1d8c); display: flex; align-items: center; justify-content: center; font-size: 46px; position: relative; }
     .thumb.video { background: linear-gradient(135deg, #6b0f1a, #b91372); }
@@ -91,8 +125,10 @@
     .meta { font-size: 12px; color: #999; margin-bottom: 12px; }
     .visit-btn { width: 100%; background: #2a2a2a; color: #f5b400; border: 1px solid #f5b400; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .visit-btn:hover { background: #f5b400; color: #000; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; padding: 16px; z-index: 20; overflow-y: auto; }
-    .modal-box { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 520px; border: 1px solid #333; max-height: 92vh; overflow-y: auto; }
+
+    /* Modals */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); align-items: center; justify-content: center; padding: 16px; z-index: 20; overflow-y: auto; }
+    .modal-box { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 560px; border: 1px solid #333; max-height: 92vh; overflow-y: auto; }
     .modal-box h3 { color: #f5b400; margin-bottom: 12px; font-size: 18px; }
     .modal-box input, .modal-box select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #444; background: #111; color: #fff; }
     .status-msg { font-size: 12px; color: #f5b400; margin-bottom: 10px; min-height: 16px; }
@@ -100,8 +136,62 @@
     .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .submit-ad { background: #f5b400; color: #000; }
     .submit-ad:disabled { opacity: 0.5; cursor: not-allowed; }
-    .cancel-ad { background: #333; color: #fff; width: 100%; padding: 11px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 8px; }
-    .portal-video { width: 100%; height: 215px; border-radius: 8px; border: 1px solid #333; margin-bottom: 12px; background: #000; }
+    .cancel-ad { background: #333; color: #fff; width: 100%; padding: 11px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+
+    /* Embedded Video Player + Like/Subscribe/Comment UI */
+    .portal-video { width: 100%; height: 240px; border-radius: 8px; border: 1px solid #333; margin-bottom: 12px; background: #000; }
+    .yt-channel-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; background: #141414; border-radius: 8px; border: 1px solid #2b2b2b; margin-bottom: 12px; }
+    .yt-channel-info { display: flex; flex-direction: column; }
+    .yt-channel-name { font-size: 14px; font-weight: bold; color: #fff; }
+    .yt-sub-count { font-size: 11px; color: #999; }
+    .yt-action-btns { display: flex; align-items: center; gap: 8px; }
+    .yt-like-btn {
+      background: #272727;
+      color: #fff;
+      border: 1px solid #3d3d3d;
+      padding: 7px 14px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .yt-like-btn.liked { background: #262010; color: #f5b400; border-color: #f5b400; }
+    .yt-sub-btn {
+      background: #cc0000;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .yt-sub-btn.subscribed { background: #333; color: #ccc; }
+
+    .yt-comments-box { background: #141414; border: 1px solid #2b2b2b; border-radius: 8px; padding: 12px; margin-bottom: 8px; }
+    .yt-comments-header { font-size: 13px; font-weight: bold; color: #f5b400; margin-bottom: 10px; }
+    .yt-comment-form { display: flex; gap: 8px; margin-bottom: 12px; }
+    .yt-comment-form input { margin-bottom: 0; flex: 1; font-size: 13px; padding: 8px 10px; }
+    .yt-comment-form button {
+      background: #f5b400;
+      color: #000;
+      border: none;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .yt-comment-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .yt-comment-item { background: #1c1c1c; padding: 8px 10px; border-radius: 6px; border-left: 3px solid #f5b400; }
+    .yt-comment-user { font-size: 11px; font-weight: bold; color: #f5b400; margin-bottom: 2px; }
+    .yt-comment-text { font-size: 12px; color: #e5e5e5; line-height: 1.35; }
+
     .portal-card { background: #142819; padding: 12px; border-radius: 8px; border-left: 4px solid #a3e635; margin-bottom: 10px; }
     .portal-card.sports { background: #10253a; border-left-color: #38bdf8; }
     .portal-card h4 { color: #a3e635; margin-bottom: 4px; font-size: 15px; }
@@ -128,6 +218,20 @@
       <button class="promote-btn" onclick="openModal('adModal')">+ Promote Ad (1 Pi)</button>
     </div>
   </header>
+
+  <!-- Live Search Bar -->
+  <div class="search-bar-wrap">
+    <div class="search-input-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        id="liveSearchInput"
+        placeholder="Search Pi apps, videos, stores, agriculture, or @creator..."
+        oninput="handleLiveSearch(this.value)"
+      />
+      <button class="clear-search-btn" id="clearSearchBtn" onclick="clearLiveSearch()">✕</button>
+    </div>
+  </div>
 
   <div class="tabs">
     <button class="tab active" id="tab-all" onclick="filterAds('all', this)">All Ads</button>
@@ -157,14 +261,65 @@
         <option value="sports">🏆 Sports & Fantasy</option>
         <option value="app">Pi App</option>
         <option value="store">Pi Store</option>
-        <option value="video">Video</option>
+        <option value="video">Video (YouTube URL supported)</option>
       </select>
-      <input type="url" id="adUrl" placeholder="https://your-portal-link.com" />
+      <input type="url" id="adUrl" placeholder="https://your-portal-link.com or YouTube link" />
       <div class="status-msg" id="adPaymentStatus"></div>
       <div class="modal-actions">
         <button class="submit-ad" id="submitAdBtn" onclick="payAndPublishAd()">Pay 1 Pi & Publish Live</button>
         <button class="cancel-ad" style="margin-top:0;" onclick="closeModal('adModal')">Cancel</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Embedded YouTube Video Player Modal with Like, Subscribe & Comments -->
+  <div class="modal" id="videoPlayerModal">
+    <div class="modal-box">
+      <span class="live-pill">▶ PIONEER VIDEO PLAYER</span>
+      <h3 id="ytModalTitle">Pi Network Video</h3>
+      <iframe
+        id="ytPlayerFrame"
+        class="portal-video"
+        src=""
+        title="YouTube video player"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+
+      <!-- Channel Info + Like & Subscribe Buttons -->
+      <div class="yt-channel-bar">
+        <div class="yt-channel-info">
+          <span class="yt-channel-name" id="ytChannelName">@piguide</span>
+          <span class="yt-sub-count" id="ytSubCount">12.4K Subscribers</span>
+        </div>
+        <div class="yt-action-btns">
+          <button class="yt-like-btn" id="ytLikeBtn" onclick="toggleVideoLike()">
+            👍 <span id="ytLikeCount">342</span>
+          </button>
+          <button class="yt-sub-btn" id="ytSubBtn" onclick="toggleVideoSubscribe()">
+            Subscribe
+          </button>
+        </div>
+      </div>
+
+      <p class="desc" id="ytModalDesc" style="margin-bottom: 12px;"></p>
+
+      <!-- Live Comment Section -->
+      <div class="yt-comments-box">
+        <div class="yt-comments-header">💬 Live Pioneer Comments (<span id="ytCommentCount">2</span>)</div>
+        <div class="yt-comment-form">
+          <input
+            type="text"
+            id="ytCommentInput"
+            placeholder="Write a comment as Pioneer..."
+            onkeydown="if(event.key==='Enter') postVideoComment()"
+          />
+          <button onclick="postVideoComment()">Post</button>
+        </div>
+        <div class="yt-comment-list" id="ytCommentList"></div>
+      </div>
+
+      <button class="cancel-ad" onclick="closeModal('videoPlayerModal')">⬅ Back to Pi Boost</button>
     </div>
   </div>
 
@@ -303,7 +458,7 @@
         category: "video",
         icon: "▶️",
         badge: "VIDEO • 08:45",
-        url: "https://www.youtube.com/@PiCoreTeam"
+        url: "https://www.youtube.com/watch?v=ysz5S6PUM-U"
       },
       {
         title: "Pi Ecosystem Official Apps Directory",
@@ -317,14 +472,49 @@
     ];
 
     let activeFilter = "all";
+    let searchQuery = "";
     let firebaseAds = [];
+
+    // Video Engagement State (persisted in localStorage per video key)
+    const VIDEO_STATE_KEY = "pi_boost_video_engagement_v1";
+    let videoEngagementMap = {};
+    let activeVideoKey = null;
+
+    try {
+      const savedEngagement = localStorage.getItem(VIDEO_STATE_KEY);
+      if (savedEngagement) videoEngagementMap = JSON.parse(savedEngagement);
+    } catch (_) {}
+
+    function saveVideoEngagement() {
+      try {
+        localStorage.setItem(VIDEO_STATE_KEY, JSON.stringify(videoEngagementMap));
+      } catch (_) {}
+    }
+
+    function extractYouTubeEmbedUrl(rawUrl) {
+      if (!rawUrl) return "https://www.youtube.com/embed/ysz5S6PUM-U";
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/
+      ];
+      for (const regex of patterns) {
+        const match = rawUrl.match(regex);
+        if (match && match[1]) {
+          return `https://www.youtube.com/embed/${match[1]}?autoplay=1&rel=0`;
+        }
+      }
+      return "https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=1&rel=0";
+    }
+
+    function isYouTubeUrl(url) {
+      return Boolean(url && /(youtube\.com|youtu\.be)/i.test(url));
+    }
 
     try {
       const cached = localStorage.getItem(STORAGE_CACHE_KEY);
       if (cached) firebaseAds = JSON.parse(cached);
     } catch (_) {}
 
-    // Real-time Firestore listener so all Pioneers see newly promoted ads immediately
+    // Real-time Firestore listener
     if (db) {
       const adsQuery = query(collection(db, "promoted_ads"), orderBy("createdAt", "desc"));
       onSnapshot(
@@ -384,8 +574,26 @@
       const feed = document.getElementById("adFeed");
       feed.innerHTML = "";
 
-      const filtered = filter === "all" ? allAds : allAds.filter((ad) => ad.category === filter);
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = allAds.filter((ad) => {
+        const matchesCategory = filter === "all" || ad.category === filter;
+        if (!matchesCategory) return false;
+        if (!q) return true;
+
+        const haystack = `${ad.title || ""} ${ad.desc || ""} ${ad.creator || ""} ${ad.category || ""}`.toLowerCase();
+        return haystack.includes(q);
+      });
+
       document.getElementById("adCountText").textContent = `${filtered.length} Portals`;
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-feed";
+        empty.textContent = `No portals found matching "${searchQuery}". Try another keyword!`;
+        feed.appendChild(empty);
+        return;
+      }
 
       filtered.forEach((ad) => {
         const card = document.createElement("div");
@@ -420,12 +628,21 @@
         topWrap.appendChild(desc);
         topWrap.appendChild(meta);
 
+        const isVideoCard = ad.category === "video" || isYouTubeUrl(ad.url);
+
         const btn = document.createElement("button");
         btn.className = "visit-btn";
-        btn.textContent = ad.internalModal ? "Open Live Portal 🚀" : "Visit Portal ↗";
+        btn.textContent = ad.internalModal
+          ? "Open Live Portal 🚀"
+          : isVideoCard
+            ? "Watch Video & Interact ▶️"
+            : "Visit Portal ↗";
+
         btn.onclick = () => {
           if (ad.internalModal) {
             window.openModal(ad.internalModal);
+          } else if (isVideoCard) {
+            window.openVideoPlayer(ad);
           } else if (ad.url) {
             if (window.Pi && typeof Pi.openUrlInSystemBrowser === "function") {
               Pi.openUrlInSystemBrowser(ad.url).catch(() => window.open(ad.url, "_blank"));
@@ -442,6 +659,119 @@
         feed.appendChild(card);
       });
     }
+
+    // Live Search Handlers
+    window.handleLiveSearch = (val) => {
+      searchQuery = val;
+      const clearBtn = document.getElementById("clearSearchBtn");
+      clearBtn.style.display = val.trim().length > 0 ? "flex" : "none";
+      renderAds(activeFilter);
+    };
+
+    window.clearLiveSearch = () => {
+      const input = document.getElementById("liveSearchInput");
+      input.value = "";
+      window.handleLiveSearch("");
+      input.focus();
+    };
+
+    // Embedded YouTube Video Player + Like, Subscribe & Comments
+    function renderVideoEngagementUI() {
+      if (!activeVideoKey || !videoEngagementMap[activeVideoKey]) return;
+      const state = videoEngagementMap[activeVideoKey];
+
+      const likeBtn = document.getElementById("ytLikeBtn");
+      const likeCountEl = document.getElementById("ytLikeCount");
+      likeCountEl.textContent = state.likes;
+      likeBtn.classList.toggle("liked", state.liked);
+
+      const subBtn = document.getElementById("ytSubBtn");
+      const subCountEl = document.getElementById("ytSubCount");
+      subBtn.textContent = state.subscribed ? "Subscribed ✓" : "Subscribe";
+      subBtn.classList.toggle("subscribed", state.subscribed);
+      subCountEl.textContent = state.subscribed ? "12.4K + You Subscribers" : "12.4K Subscribers";
+
+      const commentList = document.getElementById("ytCommentList");
+      const commentCountEl = document.getElementById("ytCommentCount");
+      commentCountEl.textContent = state.comments.length;
+      commentList.innerHTML = "";
+
+      state.comments.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "yt-comment-item";
+
+        const user = document.createElement("div");
+        user.className = "yt-comment-user";
+        user.textContent = `${c.user} • ${c.time}`;
+
+        const text = document.createElement("div");
+        text.className = "yt-comment-text";
+        text.textContent = c.text;
+
+        item.appendChild(user);
+        item.appendChild(text);
+        commentList.appendChild(item);
+      });
+    }
+
+    window.openVideoPlayer = (ad) => {
+      activeVideoKey = ad.id || ad.title;
+      if (!videoEngagementMap[activeVideoKey]) {
+        videoEngagementMap[activeVideoKey] = {
+          likes: 342,
+          liked: false,
+          subscribed: false,
+          comments: [
+            { user: "@arunthakur782", time: "2h ago", text: "Great update for the Pi Pioneer community! 🚀" },
+            { user: "@pioneer_india", time: "45m ago", text: "Very helpful video, subscribed!" }
+          ]
+        };
+      }
+
+      document.getElementById("ytModalTitle").textContent = ad.title;
+      document.getElementById("ytModalDesc").textContent = ad.desc || "";
+      const cleanCreator = (ad.creator || "@pioneer").split("•")[0].trim();
+      document.getElementById("ytChannelName").textContent = cleanCreator;
+      document.getElementById("ytPlayerFrame").src = extractYouTubeEmbedUrl(ad.url);
+
+      renderVideoEngagementUI();
+      window.openModal("videoPlayerModal");
+    };
+
+    window.toggleVideoLike = () => {
+      if (!activeVideoKey) return;
+      const state = videoEngagementMap[activeVideoKey];
+      state.liked = !state.liked;
+      state.likes += state.liked ? 1 : -1;
+      saveVideoEngagement();
+      renderVideoEngagementUI();
+    };
+
+    window.toggleVideoSubscribe = () => {
+      if (!activeVideoKey) return;
+      const state = videoEngagementMap[activeVideoKey];
+      state.subscribed = !state.subscribed;
+      saveVideoEngagement();
+      renderVideoEngagementUI();
+    };
+
+    window.postVideoComment = () => {
+      if (!activeVideoKey) return;
+      const input = document.getElementById("ytCommentInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const userHandle = currentUser ? `@${currentUser.username}` : "@GuestPioneer";
+      videoEngagementMap[activeVideoKey].comments.unshift({
+        user: userHandle,
+        time: "Just now",
+        text
+      });
+
+      input.value = "";
+      saveVideoEngagement();
+      renderVideoEngagementUI();
+    };
 
     async function executePiPayment({ amount, memo, metadata, onStatus, onVerifiedSuccess }) {
       onStatus("Connecting to Pi Wallet...");
@@ -506,8 +836,12 @@
       modal.style.display = "none";
       const iframe = modal.querySelector("iframe");
       if (iframe) {
-        const src = iframe.src;
-        iframe.src = src;
+        if (id === "videoPlayerModal") {
+          iframe.src = "";
+        } else {
+          const src = iframe.src;
+          iframe.src = src;
+        }
       }
     };
 
