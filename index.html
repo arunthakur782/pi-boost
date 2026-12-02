@@ -86,17 +86,11 @@
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes loadProgress {
-      to { width: 100%; }
-    }
-    @keyframes splashFadeOut {
-      to { opacity: 0; visibility: hidden; pointer-events: none; }
-    }
-    @keyframes shimmerText {
-      to { background-position: 200% center; }
-    }
+    @keyframes loadProgress { to { width: 100%; } }
+    @keyframes splashFadeOut { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    @keyframes shimmerText { to { background-position: 200% center; } }
 
-    /* YouTube-style Sticky Top Header */
+    /* Top Sticky Header */
     header {
       display: flex;
       justify-content: space-between;
@@ -132,7 +126,7 @@
     .logo-text span.accent { color: #f5b400; }
     .logo-sub { font-size: 9px; color: #aaa; letter-spacing: 0.8px; text-transform: uppercase; }
 
-    /* Center YouTube-Style Search Bar */
+    /* Search Bar */
     .search-bar-wrap { flex: 1; min-width: 210px; max-width: 520px; }
     .search-input-box { position: relative; display: flex; align-items: center; width: 100%; }
     .search-input-box input {
@@ -164,9 +158,30 @@
     }
 
     .header-actions { display: flex; align-items: center; gap: 8px; }
-    .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; }
-    .promote-btn { background: #f5b400; color: #000; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 13px; white-space: nowrap; }
-    .promote-btn:hover { background: #ffca28; }
+    .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; cursor: pointer; }
+    .promote-btn { background: linear-gradient(135deg, #f5b400, #ff9800); color: #000; border: none; padding: 8px 15px; border-radius: 20px; font-weight: 800; cursor: pointer; font-size: 13px; white-space: nowrap; box-shadow: 0 0 12px rgba(245, 180, 0, 0.35); }
+    .promote-btn:hover { filter: brightness(1.08); }
+    .promote-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Toast Banner for Instant Payment Feedback */
+    #paymentToast {
+      display: none;
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f1a0d;
+      color: #ffd54f;
+      border: 1px solid #f5b400;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+      max-width: 92vw;
+      text-align: center;
+    }
 
     /* Category Chips Bar */
     .tabs { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; background: #0f0f0f; border-bottom: 1px solid #222; scrollbar-width: none; }
@@ -283,29 +298,9 @@
     .yt-card-channel { font-size: 12px; color: #aaa; margin-bottom: 2px; }
     .yt-card-stats { font-size: 12px; color: #888; }
 
-    /* Modals */
+    /* Watch Modal */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.94); align-items: flex-start; justify-content: center; padding: 12px; z-index: 50; overflow-y: auto; }
     .modal-box { background: #181818; padding: 18px; border-radius: 14px; width: 100%; max-width: 780px; border: 1px solid #2e2e2e; margin: auto; }
-    .modal-box.narrow { max-width: 480px; }
-    .modal-box h3 { color: #f5b400; margin-bottom: 12px; font-size: 18px; }
-    .modal-box input, .modal-box select {
-      width: 100%;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      border-radius: 8px;
-      border: 1px solid #383838;
-      background: #101010;
-      color: #fff;
-      font-size: 14px;
-    }
-    .status-msg { font-size: 12px; color: #f5b400; margin-bottom: 10px; min-height: 16px; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 10px; }
-    .modal-actions button { flex: 1; padding: 11px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
-    .submit-ad { background: #f5b400; color: #000; }
-    .submit-ad:disabled { opacity: 0.5; cursor: not-allowed; }
-    .cancel-ad { background: #2b2b2b; color: #fff; width: 100%; padding: 11px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
-
-    /* YouTube Watch Page Modal */
     .watch-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .watch-back-btn { background: #272727; color: #fff; border: none; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .player-aspect { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
@@ -366,42 +361,7 @@
       border: none;
       font-weight: 800;
     }
-
-    /* Pi Tipping Drawer */
-    .tip-drawer {
-      display: none;
-      background: #201a0d;
-      border: 1px solid #6b4f08;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .tip-drawer-title { font-size: 13px; font-weight: 700; color: #f5b400; margin-bottom: 8px; }
-    .tip-presets { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    .tip-chip {
-      background: #2e2511;
-      color: #ffd54f;
-      border: 1px solid #78590a;
-      padding: 6px 12px;
-      border-radius: 16px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tip-chip.active, .tip-chip:hover { background: #f5b400; color: #000; }
-    .tip-send-row { display: flex; gap: 8px; }
-    .tip-send-row input { margin-bottom: 0; flex: 1; font-size: 13px; padding: 8px 10px; }
-    .tip-send-row button {
-      background: #f5b400;
-      color: #000;
-      border: none;
-      padding: 0 16px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .pill-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* Description & Comments */
     .watch-desc-box {
@@ -418,7 +378,16 @@
     .yt-comments-box { background: #141414; border: 1px solid #292929; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
     .yt-comments-header { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 10px; }
     .yt-comment-form { display: flex; gap: 8px; margin-bottom: 12px; }
-    .yt-comment-form input { margin-bottom: 0; flex: 1; font-size: 13px; padding: 9px 12px; border-radius: 20px; }
+    .yt-comment-form input {
+      margin-bottom: 0;
+      flex: 1;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 20px;
+      border: 1px solid #383838;
+      background: #101010;
+      color: #fff;
+    }
     .yt-comment-form button {
       background: #3ea6ff;
       color: #0f0f0f;
@@ -461,7 +430,6 @@
   <div id="splashScreen">
     <div class="splash-logo-box">
       <div class="splash-glow-ring"></div>
-      <!-- Custom SVG Logo: Golden Pi Symbol + Glowing Play Button + Rocket Boost -->
       <svg width="124" height="124" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="goldGradSplash" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
@@ -481,14 +449,10 @@
             </feMerge>
           </filter>
         </defs>
-        <!-- Outer Golden Orbit Ring -->
         <circle cx="60" cy="60" r="52" stroke="url(#goldGradSplash)" stroke-width="3.5" stroke-dasharray="14 6"/>
         <circle cx="60" cy="60" r="44" fill="#161208" stroke="#F5B400" stroke-width="1.5" stroke-opacity="0.6"/>
-        <!-- Glowing Play Button Triangle Backdrop -->
         <path d="M46 36L86 60L46 84V36Z" fill="url(#playGradSplash)" filter="url(#neonGlow)" opacity="0.9"/>
-        <!-- Bold Golden Pi (π) Symbol Overlaid -->
         <path d="M33 44H81V51H68V76C68 78.5 69.5 79.5 72 79.5H75V86H69C63.5 86 60.5 82.8 60.5 77V51H50.5V86H43V51H33V44Z" fill="url(#goldGradSplash)" stroke="#120D02" stroke-width="1.5"/>
-        <!-- Rocket Boost Icon Launching Top-Right -->
         <g transform="translate(76, 14) rotate(38)" filter="url(#neonGlow)">
           <path d="M12 0C16 6 18 14 18 22H6C6 14 8 6 12 0Z" fill="#FFD54F"/>
           <path d="M6 17L1 23H6V17ZM18 17L23 23H18V17Z" fill="#FF6A00"/>
@@ -505,7 +469,6 @@
   <!-- Top Navigation Header -->
   <header>
     <div class="logo-wrap" onclick="resetHomeFeed()">
-      <!-- Custom SVG Logo (Header Version) -->
       <svg class="custom-svg-logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="goldGradHdr" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
@@ -549,8 +512,9 @@
     </div>
 
     <div class="header-actions">
-      <span class="user-pill" id="piUserPill">Guest Pioneer</span>
-      <button class="promote-btn" onclick="openModal('uploadModal')">+ Boost Video (1π)</button>
+      <span class="user-pill" id="piUserPill" onclick="authenticatePioneer()" title="Tap to connect Pi Wallet">Connecting Pi...</span>
+      <!-- Direct One-Click Pi Payment Button -->
+      <button class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
     </div>
   </header>
 
@@ -571,33 +535,14 @@
   <!-- YouTube-Style Home Video Feed -->
   <div class="feed" id="videoFeed"></div>
 
-  <!-- Boost / Upload New YouTube Video Modal (1 Pi) -->
-  <div class="modal" id="uploadModal">
-    <div class="modal-box narrow">
-      <h3>🚀 Boost Your YouTube Video on Pi Boost (1 Pi)</h3>
-      <input type="text" id="vidTitle" placeholder="Video Title (e.g., Pioneer 11 Live Match Highlights)" />
-      <input type="url" id="vidUrl" placeholder="YouTube Video Link (https://youtu.be/... or youtube.com/watch?v=...)" />
-      <input type="text" id="vidDesc" placeholder="Video description (optional)" />
-      <input type="text" id="vidCreator" placeholder="Channel Handle (auto-filled when signed in)" />
-      <select id="vidCategory">
-        <option value="sports">🏆 Sports</option>
-        <option value="gaming">🎮 Gaming & Apps</option>
-        <option value="store">🛒 Pi Stores</option>
-        <option value="pi-network">π Pi Network</option>
-      </select>
-      <div class="status-msg" id="uploadPaymentStatus"></div>
-      <div class="modal-actions">
-        <button class="submit-ad" id="submitVidBtn" onclick="payAndPublishVideo()">Pay 1 Pi & Publish Video</button>
-        <button class="cancel-ad" style="margin-top:0;" onclick="closeModal('uploadModal')">Cancel</button>
-      </div>
-    </div>
-  </div>
+  <!-- Live Status Toast -->
+  <div id="paymentToast"></div>
 
   <!-- YouTube Watch Page Modal -->
   <div class="modal" id="watchModal">
     <div class="modal-box">
       <div class="watch-top-bar">
-        <button class="watch-back-btn" onclick="closeModal('watchModal')">⬅ Back to Home Feed</button>
+        <button class="watch-back-btn" onclick="closeWatchModal()">⬅ Back to Home Feed</button>
         <span style="font-size:11px; color:#f5b400; font-weight:bold;">● PIONEER BOOSTER PI PLAYER</span>
       </div>
 
@@ -627,29 +572,14 @@
           <button class="pill-btn" id="ytLikeBtn" onclick="toggleLike()">
             👍 <span id="ytLikeCount">410</span>
           </button>
-          <button class="pill-btn tip-pi" onclick="toggleTipDrawer()">
-            π Tip Creator
+          <!-- Direct One-Click 1 Pi Tip Button -->
+          <button class="pill-btn tip-pi" id="directTipBtn" onclick="directOneClickTip(1)">
+            π Tip 1π
           </button>
           <button class="pill-btn" onclick="shareCurrentVideo()">
             ↗ Share
           </button>
         </div>
-      </div>
-
-      <!-- Pi Tipping Drawer -->
-      <div class="tip-drawer" id="tipDrawer">
-        <div class="tip-drawer-title">⚡ Send Instant Pi Tip to <span id="tipTargetCreator">@creator</span></div>
-        <div class="tip-presets">
-          <button class="tip-chip active" onclick="selectTipAmount(1, this)">1 π</button>
-          <button class="tip-chip" onclick="selectTipAmount(2, this)">2 π</button>
-          <button class="tip-chip" onclick="selectTipAmount(5, this)">5 π</button>
-          <button class="tip-chip" onclick="selectTipAmount(10, this)">10 π</button>
-        </div>
-        <div class="tip-send-row">
-          <input type="text" id="tipMessageInput" placeholder="Add a Super Tip message (e.g., Awesome stream! 🚀)" />
-          <button id="sendTipBtn" onclick="sendPiTip()">Send <span id="selectedTipLabel">1</span> π</button>
-        </div>
-        <div class="status-msg" id="tipStatusMsg" style="margin-top:6px; margin-bottom:0;"></div>
       </div>
 
       <div class="watch-desc-box">
@@ -698,8 +628,8 @@
       measurementId: "G-W4H010BQXJ"
     };
 
-    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v3";
-    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v3";
+    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v4";
+    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v4";
 
     // Remove Splash Screen cleanly after 3 seconds
     setTimeout(() => {
@@ -707,7 +637,7 @@
       if (splash) splash.style.display = "none";
     }, 3100);
 
-    // 6 Rich Default YouTube-Style Video Cards across Sports, Gaming & Apps, and Pi Stores
+    // 6 Default YouTube-Style Video Cards
     const defaultVideos = [
       {
         id: "vid_sports_pioneer11",
@@ -799,9 +729,22 @@
     let searchQuery = "";
     let firebaseVideos = [];
     let currentVideo = null;
-    let selectedTipAmount = 1;
     let engagementMap = {};
     let currentUser = null;
+    let toastTimer = null;
+
+    function showToast(msg, autoHideMs = 4000) {
+      const el = document.getElementById("paymentToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "block";
+      if (toastTimer) clearTimeout(toastTimer);
+      if (autoHideMs > 0) {
+        toastTimer = setTimeout(() => {
+          el.style.display = "none";
+        }, autoHideMs);
+      }
+    }
 
     try {
       const cached = localStorage.getItem(STORAGE_CACHE_KEY);
@@ -825,13 +768,11 @@
     }
 
     function getThumbnailUrl(rawUrl) {
-      const id = extractYouTubeId(rawUrl);
-      return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+      return `https://i.ytimg.com/vi/${extractYouTubeId(rawUrl)}/hqdefault.jpg`;
     }
 
     function getEmbedUrl(rawUrl) {
-      const id = extractYouTubeId(rawUrl);
-      return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+      return `https://www.youtube.com/embed/${extractYouTubeId(rawUrl)}?autoplay=1&rel=0`;
     }
 
     function normalizeCategory(rawCat) {
@@ -937,10 +878,10 @@
       });
     }
 
-    // Render default + cached videos immediately so the home screen is NEVER blank
+    // Immediate Render
     renderFeed();
 
-    // Initialize Firebase & Real-Time Firestore Sync (without blocking initial render)
+    // Firebase Firestore Live Sync
     let db = null;
     try {
       const app = initializeApp(firebaseConfig);
@@ -975,24 +916,18 @@
           document.getElementById("dbStatusText").textContent = "🟢 Live Global Pi Boost Stream";
           renderFeed();
         },
-        (err) => {
-          console.warn("Firestore listener fallback:", err);
+        () => {
           document.getElementById("dbStatusText").textContent = "🟢 Pioneer Stream Ready";
           renderFeed();
         }
       );
-    } catch (err) {
-      console.warn("Firebase init fallback:", err);
+    } catch (_) {
       document.getElementById("dbStatusText").textContent = "🟢 Pioneer Stream Ready";
     }
 
-    // Initialize Pi SDK
-    if (window.Pi) {
-      try {
-        Pi.init({ version: "2.0", sandbox: true });
-      } catch (_) {}
-    }
-
+    // =========================================================================
+    // SIMPLIFIED PI SDK AUTHENTICATION & DIRECT ONE-CLICK PI PAYMENT FLOW
+    // =========================================================================
     async function onIncompletePaymentFound(payment) {
       try {
         await fetch(`${RENDER_BACKEND_URL}/api/pi/incomplete`, {
@@ -1005,30 +940,171 @@
       }
     }
 
-    async function authenticatePioneer() {
+    window.authenticatePioneer = async () => {
+      const pill = document.getElementById("piUserPill");
       if (!window.Pi) {
-        throw new Error("Pi SDK not found. Please open Pioneer Booster Pi inside the Pi Browser.");
+        pill.textContent = "Guest Pioneer";
+        return null;
       }
       if (currentUser) return currentUser;
 
-      const authResult = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
-      currentUser = authResult.user;
-
-      document.getElementById("piUserPill").textContent = `@${currentUser.username}`;
-      const creatorInput = document.getElementById("vidCreator");
-      if (creatorInput && !creatorInput.value) {
-        creatorInput.value = `@${currentUser.username}`;
+      try {
+        Pi.init({ version: "2.0", sandbox: true });
+        const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+        currentUser = auth.user;
+        pill.textContent = `@${currentUser.username}`;
+        return currentUser;
+      } catch (err) {
+        console.warn("Pi auto-auth skipped:", err);
+        pill.textContent = "Guest Pioneer";
+        return null;
       }
-      return currentUser;
-    }
+    };
 
-    window.addEventListener("DOMContentLoaded", () => {
-      if (window.Pi) {
-        authenticatePioneer().catch(() => {});
-      }
+    // Automatic Pi.authenticate on load
+    window.addEventListener("load", () => {
+      window.authenticatePioneer();
     });
 
-    // Search & Category Filtering
+    // Core One-Click Pi.createPayment Handler connected to Render Backend
+    async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
+      if (!window.Pi) {
+        showToast("⚠️ Open Pioneer Booster Pi inside Pi Browser to pay with Pi.");
+        return;
+      }
+
+      const originalLabel = triggerBtn ? triggerBtn.textContent : "";
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = "Connecting...";
+      }
+
+      try {
+        if (!currentUser) {
+          await window.authenticatePioneer();
+        }
+        if (!currentUser) {
+          throw new Error("Pi authentication required.");
+        }
+
+        if (triggerBtn) triggerBtn.textContent = "Confirm in Pi...";
+        showToast("Opening Pi Wallet payment...", 0);
+
+        await new Promise((resolve, reject) => {
+          Pi.createPayment(
+            { amount, memo, metadata },
+            {
+              onReadyForServerApproval: async (paymentId) => {
+                showToast("Approving payment on server...", 0);
+                const res = await fetch(`${RENDER_BACKEND_URL}/api/pi/approve`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ paymentId })
+                });
+                if (!res.ok) throw new Error("Server approval failed");
+              },
+              onReadyForServerCompletion: async (paymentId, txid) => {
+                showToast("Completing Pi transaction...", 0);
+                const res = await fetch(`${RENDER_BACKEND_URL}/api/pi/complete`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ paymentId, txid, metadata })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.verified) {
+                  throw new Error(data.error || "Payment verification failed");
+                }
+                await onSuccess({ paymentId, txid, data });
+                resolve(data);
+              },
+              onCancel: () => reject(new Error("Payment cancelled.")),
+              onError: (err) => reject(err || new Error("Pi payment error."))
+            }
+          );
+        });
+      } catch (err) {
+        showToast(`❌ ${err.message}`);
+      } finally {
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = originalLabel;
+        }
+      }
+    }
+
+    // 1. Direct One-Click 1 Pi Global Feed Boost (No extra link form steps)
+    window.directOneClickBoost = async () => {
+      const btn = document.getElementById("directBoostBtn");
+      const targetVideo = currentVideo || getAllVideos()[0];
+
+      await triggerDirectPiPayment({
+        amount: 1,
+        memo: `Pi Boost Spotlight: ${targetVideo.title}`,
+        metadata: {
+          type: "one_click_boost",
+          videoId: targetVideo.id,
+          title: targetVideo.title,
+          url: targetVideo.url
+        },
+        triggerBtn: btn,
+        onSuccess: async ({ paymentId, txid }) => {
+          const handle = currentUser ? `@${currentUser.username}` : "@pioneer";
+          const boostedDoc = {
+            title: `🚀 [BOOSTED] ${targetVideo.title}`,
+            desc: targetVideo.desc,
+            creator: `${handle} • Tx:${txid.slice(0, 6)}`,
+            category: targetVideo.category || "pi-network",
+            url: targetVideo.url,
+            paymentId,
+            txid,
+            createdAt: serverTimestamp()
+          };
+
+          if (db) {
+            await addDoc(collection(db, "promoted_ads"), boostedDoc);
+          } else {
+            firebaseVideos.unshift({
+              id: "boost_" + Date.now(),
+              ...boostedDoc,
+              views: "Boosted • Live",
+              timeAgo: "Just now",
+              duration: targetVideo.duration || "HD",
+              promoted: true
+            });
+            localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
+            renderFeed();
+          }
+
+          showToast("✅ 1 Pi Boost Verified! Your video spotlight is now live at the top!");
+        }
+      });
+    };
+
+    // 2. Direct One-Click 1 Pi Creator Tip inside Watch Player
+    window.directOneClickTip = async (amount = 1) => {
+      if (!currentVideo) return;
+      const btn = document.getElementById("directTipBtn");
+
+      await triggerDirectPiPayment({
+        amount,
+        memo: `Pi Boost Tip (${amount} Pi) to ${currentVideo.creator}`,
+        metadata: {
+          type: "one_click_tip",
+          videoId: currentVideo.id,
+          creator: currentVideo.creator,
+          amount
+        },
+        triggerBtn: btn,
+        onSuccess: async () => {
+          window.postComment(amount, `Sent a ${amount} π Super Tip to ${currentVideo.creator}! 🚀`);
+          showToast(`✅ ${amount} Pi Tip sent to ${currentVideo.creator}!`);
+        }
+      });
+    };
+
+    // =========================================================================
+    // SEARCH, FILTER, WATCH MODAL & ENGAGEMENT
+    // =========================================================================
     window.handleLiveSearch = (val) => {
       searchQuery = val;
       document.getElementById("clearSearchBtn").style.display = val.trim() ? "flex" : "none";
@@ -1052,10 +1128,9 @@
     window.resetHomeFeed = () => {
       window.clearLiveSearch();
       window.filterVideos("all", document.getElementById("tab-all"));
-      window.closeModal("watchModal");
+      window.closeWatchModal();
     };
 
-    // YouTube Watch Modal Logic
     function ensureEngagementState(vid) {
       const key = vid.id || vid.title;
       if (!engagementMap[key]) {
@@ -1159,16 +1234,17 @@
       document.getElementById("watchVideoTitle").textContent = vid.title;
       document.getElementById("watchChannelName").textContent = vid.creator;
       document.getElementById("watchChannelAvatar").textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
-      document.getElementById("tipTargetCreator").textContent = vid.creator;
       document.getElementById("watchVideoStats").textContent = `${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
       document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
 
-      document.getElementById("tipDrawer").style.display = "none";
-      document.getElementById("tipStatusMsg").textContent = "";
-
       renderWatchUI();
       renderUpNext();
-      window.openModal("watchModal");
+      document.getElementById("watchModal").style.display = "flex";
+    };
+
+    window.closeWatchModal = () => {
+      document.getElementById("watchModal").style.display = "none";
+      document.getElementById("ytPlayerFrame").src = "";
     };
 
     window.toggleLike = () => {
@@ -1213,184 +1289,7 @@
       if (navigator.clipboard) {
         navigator.clipboard.writeText(currentVideo.url || window.location.href).catch(() => {});
       }
-      alert(`🔗 Video link copied: ${currentVideo.title}`);
-    };
-
-    // Pi Tipping Functions
-    window.toggleTipDrawer = () => {
-      const drawer = document.getElementById("tipDrawer");
-      drawer.style.display = drawer.style.display === "block" ? "none" : "block";
-    };
-
-    window.selectTipAmount = (amount, btn) => {
-      selectedTipAmount = amount;
-      document.getElementById("selectedTipLabel").textContent = amount;
-      document.querySelectorAll(".tip-chip").forEach((c) => c.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    };
-
-    window.sendPiTip = async () => {
-      if (!currentVideo) return;
-      const statusEl = document.getElementById("tipStatusMsg");
-      const btn = document.getElementById("sendTipBtn");
-      const msgInput = document.getElementById("tipMessageInput");
-      const tipNote = msgInput.value.trim() || `Supported ${currentVideo.creator} with ${selectedTipAmount} Pi!`;
-
-      btn.disabled = true;
-
-      try {
-        await executePiPayment({
-          amount: selectedTipAmount,
-          memo: `Pi Boost Tip (${selectedTipAmount} Pi) to ${currentVideo.creator}`,
-          metadata: {
-            type: "creator_tip",
-            videoId: currentVideo.id,
-            creator: currentVideo.creator,
-            amount: selectedTipAmount
-          },
-          onStatus: (msg) => {
-            statusEl.textContent = msg;
-          },
-          onVerifiedSuccess: () => {
-            statusEl.textContent = `✅ ${selectedTipAmount} Pi Tip Verified!`;
-            window.postComment(selectedTipAmount, tipNote);
-            msgInput.value = "";
-          }
-        });
-      } catch (err) {
-        statusEl.textContent = `❌ ${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    // Pi SDK + Render Backend Payment Execution
-    async function executePiPayment({ amount, memo, metadata, onStatus, onVerifiedSuccess }) {
-      onStatus("Connecting to Pi Wallet...");
-      await authenticatePioneer();
-
-      onStatus("Opening Pi Payment sheet...");
-      return new Promise((resolve, reject) => {
-        Pi.createPayment(
-          { amount, memo, metadata },
-          {
-            onReadyForServerApproval: async (paymentId) => {
-              try {
-                onStatus("Approving with Render server...");
-                const res = await fetch(`${RENDER_BACKEND_URL}/api/pi/approve`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ paymentId })
-                });
-                if (!res.ok) throw new Error("Render server approval failed");
-              } catch (err) {
-                reject(err);
-              }
-            },
-            onReadyForServerCompletion: async (paymentId, txid) => {
-              try {
-                onStatus("Verifying Pi blockchain transaction...");
-                const res = await fetch(`${RENDER_BACKEND_URL}/api/pi/complete`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ paymentId, txid, metadata })
-                });
-                const data = await res.json();
-                if (!res.ok || !data.verified) {
-                  throw new Error(data.error || "Payment verification failed");
-                }
-                onStatus("✅ Verified!");
-                await onVerifiedSuccess(data);
-                resolve(data);
-              } catch (err) {
-                reject(err);
-              }
-            },
-            onCancel: () => reject(new Error("Payment cancelled by user.")),
-            onError: (error) => reject(error || new Error("Pi SDK payment error."))
-          }
-        );
-      });
-    }
-
-    // Boost / Publish New Video (1 Pi)
-    window.payAndPublishVideo = async () => {
-      const title = document.getElementById("vidTitle").value.trim();
-      const url = document.getElementById("vidUrl").value.trim();
-      const desc = document.getElementById("vidDesc").value.trim() || "Verified Pioneer boosted video.";
-      const creatorInput = document.getElementById("vidCreator").value.trim();
-      const category = document.getElementById("vidCategory").value;
-      const statusEl = document.getElementById("uploadPaymentStatus");
-      const btn = document.getElementById("submitVidBtn");
-
-      if (!title || !url) {
-        alert("कृपया वीडियो का टाइटल और सही YouTube लिंक दोनों भरें।");
-        return;
-      }
-
-      btn.disabled = true;
-
-      try {
-        await executePiPayment({
-          amount: 1,
-          memo: `Pi Boost Video: ${title}`,
-          metadata: { type: "video_boost", title, category, url },
-          onStatus: (msg) => {
-            statusEl.textContent = msg;
-          },
-          onVerifiedSuccess: async (verificationData) => {
-            const verifiedUser = currentUser ? `@${currentUser.username}` : creatorInput || "@pioneer";
-            const newDoc = {
-              title,
-              desc,
-              creator: `${verifiedUser} • Tx:${verificationData.txid.slice(0, 6)}`,
-              category,
-              url,
-              paymentId: verificationData.paymentId,
-              txid: verificationData.txid,
-              createdAt: serverTimestamp()
-            };
-
-            if (db) {
-              await addDoc(collection(db, "promoted_ads"), newDoc);
-            } else {
-              firebaseVideos.unshift({
-                id: "local_" + Date.now(),
-                ...newDoc,
-                views: "Boosted • Live",
-                timeAgo: "Just now",
-                duration: "HD",
-                promoted: true
-              });
-              localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
-              renderFeed();
-            }
-
-            document.getElementById("vidTitle").value = "";
-            document.getElementById("vidUrl").value = "";
-            document.getElementById("vidDesc").value = "";
-            statusEl.textContent = "";
-            window.closeModal("uploadModal");
-            window.filterVideos("all", document.getElementById("tab-all"));
-          }
-        });
-      } catch (err) {
-        statusEl.textContent = `❌ ${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.openModal = (id) => {
-      document.getElementById(id).style.display = "flex";
-    };
-
-    window.closeModal = (id) => {
-      const modal = document.getElementById(id);
-      modal.style.display = "none";
-      if (id === "watchModal") {
-        document.getElementById("ytPlayerFrame").src = "";
-      }
+      showToast(`🔗 Link copied: ${currentVideo.title}`);
     };
   </script>
 </body>
