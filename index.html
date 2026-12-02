@@ -3,19 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pi Boost - Automated Marketing for Pi Network</title>
+  <title>Pioneer Booster Pi - Automated Marketing for Pi Network</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background: #0f0f0f; color: #fff; padding-bottom: 40px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #181818; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 10; }
-    .logo-wrap { display: flex; align-items: center; gap: 10px; }
-    .pi-badge { width: 34px; height: 34px; background: linear-gradient(135deg, #f5b400, #ff8c00); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; box-shadow: 0 0 10px rgba(245,180,0,0.5); }
-    .logo-text { font-size: 20px; font-weight: bold; color: #f5b400; letter-spacing: 0.5px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #181818; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 10; gap: 10px; }
+    .logo-wrap { display: flex; align-items: center; gap: 12px; }
+    .pi-badge-ring { position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+    .pi-badge-ring::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #f5b400, #ff6a00, #ffd54f, #f5b400);
+      animation: spinGlow 3.2s linear infinite;
+      z-index: 0;
+    }
+    .pi-badge {
+      position: relative;
+      z-index: 1;
+      width: 36px;
+      height: 36px;
+      background: radial-gradient(circle at 30% 30%, #ffd54f, #f5b400 55%, #d97706);
+      color: #000;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      font-weight: 900;
+      box-shadow: 0 0 14px rgba(245, 180, 0, 0.65);
+      animation: pulseBadge 2.4s ease-in-out infinite;
+    }
+    .logo-text-wrap { display: flex; flex-direction: column; }
+    .logo-text {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #f5b400, #fff3b0, #ff9800, #f5b400);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 3.5s linear infinite;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .rocket-icon {
+      display: inline-block;
+      -webkit-text-fill-color: initial;
+      animation: rocketFloat 1.8s ease-in-out infinite;
+    }
+    .logo-sub { font-size: 10px; color: #a3a3a3; letter-spacing: 0.8px; text-transform: uppercase; }
+    @keyframes spinGlow {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(245, 180, 0, 0.55); }
+      50% { transform: scale(1.06); box-shadow: 0 0 22px rgba(255, 165, 0, 0.9); }
+    }
+    @keyframes shimmerText {
+      to { background-position: 220% center; }
+    }
+    @keyframes rocketFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-2px) rotate(6deg); }
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; }
     .promote-btn { background: #f5b400; color: #000; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 13px; }
     .tabs { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; background: #121212; border-bottom: 1px solid #222; }
     .tab { background: #272727; color: #fff; border: none; padding: 7px 14px; border-radius: 16px; cursor: pointer; white-space: nowrap; font-size: 13px; }
     .tab.active { background: #f5b400; color: #000; font-weight: bold; }
+    .sync-bar { padding: 8px 16px; background: #161616; color: #aaa; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; }
     .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; padding: 16px; }
     .card { background: #1c1c1c; border-radius: 12px; overflow: hidden; border: 1px solid #2e2e2e; display: flex; flex-direction: column; }
     .thumb { height: 155px; background: linear-gradient(135deg, #2b1055, #4b1d8c); display: flex; align-items: center; justify-content: center; font-size: 46px; position: relative; }
@@ -34,9 +95,11 @@
     .modal-box { background: #1e1e1e; padding: 20px; border-radius: 12px; width: 100%; max-width: 520px; border: 1px solid #333; max-height: 92vh; overflow-y: auto; }
     .modal-box h3 { color: #f5b400; margin-bottom: 12px; font-size: 18px; }
     .modal-box input, .modal-box select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #444; background: #111; color: #fff; }
+    .status-msg { font-size: 12px; color: #f5b400; margin-bottom: 10px; min-height: 16px; }
     .modal-actions { display: flex; gap: 10px; margin-top: 12px; }
     .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .submit-ad { background: #f5b400; color: #000; }
+    .submit-ad:disabled { opacity: 0.5; cursor: not-allowed; }
     .cancel-ad { background: #333; color: #fff; width: 100%; padding: 11px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .portal-video { width: 100%; height: 215px; border-radius: 8px; border: 1px solid #333; margin-bottom: 12px; background: #000; }
     .portal-card { background: #142819; padding: 12px; border-radius: 8px; border-left: 4px solid #a3e635; margin-bottom: 10px; }
@@ -52,10 +115,18 @@
 
   <header>
     <div class="logo-wrap">
-      <div class="pi-badge">π</div>
-      <div class="logo-text">Pi Boost 🚀</div>
+      <div class="pi-badge-ring">
+        <div class="pi-badge">π</div>
+      </div>
+      <div class="logo-text-wrap">
+        <div class="logo-text">Pioneer Booster Pi <span class="rocket-icon">🚀</span></div>
+        <div class="logo-sub">Pi Network Ecosystem Ads</div>
+      </div>
     </div>
-    <button class="promote-btn" onclick="openModal('adModal')">+ Promote Ad (1 Pi)</button>
+    <div class="header-actions">
+      <span class="user-pill" id="piUserPill">Guest Pioneer</span>
+      <button class="promote-btn" onclick="openModal('adModal')">+ Promote Ad (1 Pi)</button>
+    </div>
   </header>
 
   <div class="tabs">
@@ -67,14 +138,20 @@
     <button class="tab" onclick="filterAds('video', this)">Videos</button>
   </div>
 
+  <div class="sync-bar">
+    <span id="dbStatusText">Connecting to Global Pioneer Feed...</span>
+    <span id="adCountText"></span>
+  </div>
+
   <div class="feed" id="adFeed"></div>
 
   <!-- Add New Ad / Web Link Modal -->
   <div class="modal" id="adModal">
     <div class="modal-box">
-      <h3>Promote Your Pi Link</h3>
+      <h3>Promote Your Pi Link Globally (1 Pi)</h3>
       <input type="text" id="adTitle" placeholder="Ad Title (e.g., Herbal Farming / Pioneer 11)" />
-      <input type="text" id="adCreator" placeholder="Username (e.g., @arunthakur782)" />
+      <input type="text" id="adDesc" placeholder="Short description (optional)" />
+      <input type="text" id="adCreator" placeholder="Username (auto-filled when signed in)" />
       <select id="adCategory">
         <option value="agriculture">🌱 Agriculture & Herbal</option>
         <option value="sports">🏆 Sports & Fantasy</option>
@@ -83,8 +160,9 @@
         <option value="video">Video</option>
       </select>
       <input type="url" id="adUrl" placeholder="https://your-portal-link.com" />
+      <div class="status-msg" id="adPaymentStatus"></div>
       <div class="modal-actions">
-        <button class="submit-ad" onclick="addNewAd()">Add & Test Live</button>
+        <button class="submit-ad" id="submitAdBtn" onclick="payAndPublishAd()">Pay 1 Pi & Publish Live</button>
         <button class="cancel-ad" style="margin-top:0;" onclick="closeModal('adModal')">Cancel</button>
       </div>
     </div>
@@ -120,7 +198,7 @@
       <div class="portal-card sports">
         <h4>🔥 IND vs AUS - Mega Pi League (Live)</h4>
         <p>एंट्री फीस: 1 Pi | प्राइज पूल: 500 Pi • अपनी 11 खिलाड़ियों की ड्रीम टीम चुनें।</p>
-        <button class="join-contest-btn" onclick="alert('✅ Pioneer 11 Contest Joined! अपनी टीम तैयार करें।')">Join Live Contest (1 Pi)</button>
+        <button class="join-contest-btn" id="joinContestBtn" onclick="joinSportsContest()">Join Live Contest (1 Pi)</button>
       </div>
       <div class="portal-card sports">
         <h4>⚡ लाइव मैच स्कोर और बॉल-बाय-बॉल अपडेट</h4>
@@ -134,12 +212,54 @@
     </div>
   </div>
 
-  <script>
-    if (window.Pi) { Pi.init({ version: "2.0", sandbox: true }); }
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+    const RENDER_BACKEND_URL = "https://pi-boost-backend.onrender.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDBIGIoH99Q64KG0p-3BLx5vPoYtUfU6-8",
+      authDomain: "pi-boost-1c4aa.firebaseapp.com",
+      projectId: "pi-boost-1c4aa",
+      storageBucket: "pi-boost-1c4aa.firebasestorage.app",
+      messagingSenderId: "444392476569",
+      appId: "1:444392476569:web:174262a64cf415d366cd08",
+      measurementId: "G-W4H010BQXJ"
+    };
+
+    const STORAGE_CACHE_KEY = "pi_boost_global_ads_cache_v1";
     const categoryIcons = { app: "🎮", store: "🛒", video: "📺", agriculture: "🌱", sports: "🏆" };
 
-    const ads = [
+    // Initialize Firebase, Analytics & Firestore
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      try {
+        getAnalytics(app);
+      } catch (_) {}
+      db = getFirestore(app);
+    } catch (err) {
+      console.error("Firebase init failed:", err);
+      document.getElementById("dbStatusText").textContent = "⚠️ Firebase connection error";
+    }
+
+    // Initialize Pi SDK (change sandbox to false when switching to Mainnet)
+    let currentUser = null;
+    if (window.Pi) {
+      Pi.init({ version: "2.0", sandbox: true });
+    }
+
+    const defaultAds = [
       {
         title: "Himalayan Agriculture & Herbal Plants Portal",
         desc: "Live video & complete guide on organic farming, medicinal herbs, and solar irrigation.",
@@ -196,12 +316,78 @@
       }
     ];
 
+    let activeFilter = "all";
+    let firebaseAds = [];
+
+    try {
+      const cached = localStorage.getItem(STORAGE_CACHE_KEY);
+      if (cached) firebaseAds = JSON.parse(cached);
+    } catch (_) {}
+
+    // Real-time Firestore listener so all Pioneers see newly promoted ads immediately
+    if (db) {
+      const adsQuery = query(collection(db, "promoted_ads"), orderBy("createdAt", "desc"));
+      onSnapshot(
+        adsQuery,
+        (snapshot) => {
+          firebaseAds = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+          localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseAds));
+          document.getElementById("dbStatusText").textContent = "🟢 Live Global Pioneer Feed";
+          renderAds(activeFilter);
+        },
+        (error) => {
+          console.error("Firestore sync error:", error);
+          document.getElementById("dbStatusText").textContent = "🟠 Offline Cache Mode";
+          renderAds(activeFilter);
+        }
+      );
+    }
+
+    async function onIncompletePaymentFound(payment) {
+      try {
+        await fetch(`${RENDER_BACKEND_URL}/api/pi/incomplete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ payment })
+        });
+      } catch (err) {
+        console.error("Failed to resolve incomplete payment:", err);
+      }
+    }
+
+    async function authenticatePioneer() {
+      if (!window.Pi) {
+        throw new Error("Pi SDK not found. Please open this app inside the Pi Browser.");
+      }
+      if (currentUser) return currentUser;
+
+      const authResult = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+      currentUser = authResult.user;
+
+      document.getElementById("piUserPill").textContent = `@${currentUser.username}`;
+      const creatorInput = document.getElementById("adCreator");
+      if (creatorInput && !creatorInput.value) {
+        creatorInput.value = `@${currentUser.username}`;
+      }
+      return currentUser;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.Pi) {
+        authenticatePioneer().catch(() => {});
+      }
+    });
+
     function renderAds(filter = "all") {
+      activeFilter = filter;
+      const allAds = [...firebaseAds, ...defaultAds];
       const feed = document.getElementById("adFeed");
       feed.innerHTML = "";
-      const filtered = filter === "all" ? ads : ads.filter(ad => ad.category === filter);
 
-      filtered.forEach(ad => {
+      const filtered = filter === "all" ? allAds : allAds.filter((ad) => ad.category === filter);
+      document.getElementById("adCountText").textContent = `${filtered.length} Portals`;
+
+      filtered.forEach((ad) => {
         const card = document.createElement("div");
         card.className = "card";
 
@@ -239,7 +425,7 @@
         btn.textContent = ad.internalModal ? "Open Live Portal 🚀" : "Visit Portal ↗";
         btn.onclick = () => {
           if (ad.internalModal) {
-            openModal(ad.internalModal);
+            window.openModal(ad.internalModal);
           } else if (ad.url) {
             if (window.Pi && typeof Pi.openUrlInSystemBrowser === "function") {
               Pi.openUrlInSystemBrowser(ad.url).catch(() => window.open(ad.url, "_blank"));
@@ -257,17 +443,65 @@
       });
     }
 
-    function filterAds(category, btn) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    async function executePiPayment({ amount, memo, metadata, onStatus, onVerifiedSuccess }) {
+      onStatus("Connecting to Pi Wallet...");
+      await authenticatePioneer();
+
+      onStatus("Opening Pi Payment sheet...");
+      return new Promise((resolve, reject) => {
+        Pi.createPayment(
+          { amount, memo, metadata },
+          {
+            onReadyForServerApproval: async (paymentId) => {
+              try {
+                onStatus("Approving with Render server...");
+                const res = await fetch(`${RENDER_BACKEND_URL}/api/pi/approve`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ paymentId })
+                });
+                if (!res.ok) throw new Error("Render server approval failed");
+              } catch (err) {
+                reject(err);
+              }
+            },
+            onReadyForServerCompletion: async (paymentId, txid) => {
+              try {
+                onStatus("Verifying Pi blockchain transaction...");
+                const res = await fetch(`${RENDER_BACKEND_URL}/api/pi/complete`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ paymentId, txid, metadata })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.verified) {
+                  throw new Error(data.error || "Payment verification failed");
+                }
+                onStatus("✅ Verified! Publishing globally...");
+                await onVerifiedSuccess(data);
+                resolve(data);
+              } catch (err) {
+                reject(err);
+              }
+            },
+            onCancel: () => reject(new Error("Payment cancelled by user.")),
+            onError: (error) => reject(error || new Error("Pi SDK payment error."))
+          }
+        );
+      });
+    }
+
+    window.filterAds = (category, btn) => {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
       if (btn) btn.classList.add("active");
       renderAds(category);
-    }
+    };
 
-    function openModal(id) {
+    window.openModal = (id) => {
       document.getElementById(id).style.display = "flex";
-    }
+    };
 
-    function closeModal(id) {
+    window.closeModal = (id) => {
       const modal = document.getElementById(id);
       modal.style.display = "none";
       const iframe = modal.querySelector("iframe");
@@ -275,41 +509,96 @@
         const src = iframe.src;
         iframe.src = src;
       }
-    }
+    };
 
-    function addNewAd() {
+    window.payAndPublishAd = async () => {
       const title = document.getElementById("adTitle").value.trim();
-      const creator = document.getElementById("adCreator").value.trim() || "@pioneer";
+      const desc = document.getElementById("adDesc").value.trim() || "Verified Pioneer promoted web link.";
+      const creatorInput = document.getElementById("adCreator").value.trim();
       const category = document.getElementById("adCategory").value;
       const url = document.getElementById("adUrl").value.trim();
+      const statusEl = document.getElementById("adPaymentStatus");
+      const btn = document.getElementById("submitAdBtn");
 
       if (!title || !url) {
         alert("कृपया पोर्टल का नाम और सही वेब लिंक (https://...) दोनों भरें।");
         return;
       }
 
-      ads.unshift({
-        title: title,
-        desc: "Newly promoted Pioneer live web link.",
-        creator: `${creator} • Just now`,
-        category: category,
-        icon: categoryIcons[category] || "🚀",
-        badge: "NEW LIVE",
-        url: url
-      });
+      btn.disabled = true;
 
-      document.getElementById("adTitle").value = "";
-      document.getElementById("adUrl").value = "";
-      closeModal("adModal");
-      filterAds("all", document.getElementById("tab-all"));
-    }
+      try {
+        await executePiPayment({
+          amount: 1,
+          memo: `Pioneer Booster Pi Ad: ${title}`,
+          metadata: { type: "ad_promotion", title, category, url },
+          onStatus: (msg) => {
+            statusEl.textContent = msg;
+          },
+          onVerifiedSuccess: async (verificationData) => {
+            const verifiedUser = currentUser ? `@${currentUser.username}` : creatorInput || "@pioneer";
+            const newAdDoc = {
+              title,
+              desc,
+              creator: `${verifiedUser} • Verified (Tx: ${verificationData.txid.slice(0, 6)}...)`,
+              category,
+              icon: categoryIcons[category] || "🚀",
+              badge: "PROMOTED • 1π",
+              url,
+              paymentId: verificationData.paymentId,
+              txid: verificationData.txid,
+              createdAt: serverTimestamp()
+            };
+
+            if (db) {
+              await addDoc(collection(db, "promoted_ads"), newAdDoc);
+            } else {
+              firebaseAds.unshift(newAdDoc);
+              localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseAds));
+              renderAds("all");
+            }
+
+            document.getElementById("adTitle").value = "";
+            document.getElementById("adDesc").value = "";
+            document.getElementById("adUrl").value = "";
+            statusEl.textContent = "";
+            window.closeModal("adModal");
+            window.filterAds("all", document.getElementById("tab-all"));
+          }
+        });
+      } catch (err) {
+        statusEl.textContent = `❌ ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.joinSportsContest = async () => {
+      const btn = document.getElementById("joinContestBtn");
+      const originalText = btn.textContent;
+      btn.disabled = true;
+
+      try {
+        await executePiPayment({
+          amount: 1,
+          memo: "Pioneer 11 - IND vs AUS Mega Pi League Entry",
+          metadata: { type: "sports_contest", match: "IND_vs_AUS" },
+          onStatus: (msg) => {
+            btn.textContent = msg;
+          },
+          onVerifiedSuccess: () => {
+            alert("✅ Payment Verified! Pioneer 11 Contest Joined! अपनी टीम तैयार करें।");
+          }
+        });
+      } catch (err) {
+        alert(`❌ ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    };
 
     renderAds("all");
   </script>
 </body>
 </html>
-
-Attachments area
-Preview YouTube video Chilled Serenity #5Preview YouTube video Chilled Serenity #5
-
-
