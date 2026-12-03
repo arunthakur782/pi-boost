@@ -450,6 +450,16 @@
     }
     .form-group input:focus,
     .form-group select:focus { border-color: #f5b400; }
+    .portal-publish-hint {
+      font-size: 12px;
+      color: #c7b279;
+      background: #221b09;
+      border: 1px solid #4d3b0a;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
     .submit-portal-btn {
       width: 100%;
       background: linear-gradient(135deg, #f5b400, #ff9800);
@@ -709,7 +719,10 @@
             <option value="knowledge">📚 Knowledgeful Videos</option>
           </select>
         </div>
-        <button type="submit" class="submit-portal-btn" id="submitPortalBtn">🚀 Publish Card to Feed</button>
+        <div class="portal-publish-hint" id="portalPublishHint">
+          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @arunthakur782 publishes free.
+        </div>
+        <button type="submit" class="submit-portal-btn" id="submitPortalBtn">π Pay 1 Test-Pi &amp; Publish Ad</button>
       </form>
     </div>
   </div>
@@ -832,6 +845,7 @@
 
     const RENDER_BACKEND_URL = "https://pi-boost-backend.onrender.com";
     const PAGE_SIZE = 10;
+    const ADMIN_USERNAME = "arunthakur782";
 
     // Wake up Render backend during splash screen so Pi payment approvals don't time out
     fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
@@ -976,6 +990,24 @@
     let searchDebounceTimer = null;
     let unsubStatsListener = null;
     let unsubCommentsListener = null;
+
+    function isAdminUser(user = currentUser) {
+      return Boolean(user && typeof user.username === "string" && user.username.trim().toLowerCase() === ADMIN_USERNAME);
+    }
+
+    function syncPortalModalRoleUI() {
+      const submitBtn = document.getElementById("submitPortalBtn");
+      const hintEl = document.getElementById("portalPublishHint");
+      if (!submitBtn || !hintEl) return;
+
+      if (isAdminUser()) {
+        hintEl.textContent = "👑 Admin (@arunthakur782) detected: Publish directly to promoted_ads for free.";
+        submitBtn.textContent = "🚀 Publish Card to Feed (Free Admin)";
+      } else {
+        hintEl.textContent = "π Non-admin users must complete 1 Test-Pi payment approval & completion via Pi SDK before the ad is published to the feed.";
+        submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
+      }
+    }
 
     function showToast(msg, autoHideMs = 4000) {
       const el = document.getElementById("paymentToast");
@@ -1409,13 +1441,14 @@
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL
+    // POP-UP FORM: + ADD LINK / PORTAL (TEST-PI PAYMENT FOR NON-ADMINS)
     // =========================================================================
     window.openAddLinkModal = () => {
       const catSelect = document.getElementById("portalCategory");
       if (activeCategory !== "all" && VALID_CATEGORIES.includes(activeCategory)) {
         catSelect.value = activeCategory;
       }
+      syncPortalModalRoleUI();
       document.getElementById("addLinkModal").style.display = "flex";
       setTimeout(() => document.getElementById("portalTitle").focus(), 60);
     };
@@ -1424,25 +1457,7 @@
       document.getElementById("addLinkModal").style.display = "none";
     };
 
-    window.submitNewLinkPortal = async (e) => {
-      e.preventDefault();
-      const titleInput = document.getElementById("portalTitle");
-      const urlInput = document.getElementById("portalUrl");
-      const catSelect = document.getElementById("portalCategory");
-      const submitBtn = document.getElementById("submitPortalBtn");
-
-      const title = titleInput.value.trim();
-      let url = urlInput.value.trim();
-      const category = normalizeCategory(catSelect.value, title);
-
-      if (!title || !url) return;
-      if (!/^https?:\/\//i.test(url)) {
-        url = "https://" + url;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Publishing...";
-
+    async function publishAdToFirestore({ title, url, category, paymentProof = null }) {
       const handle = currentUser ? `@${currentUser.username}` : "@pioneer";
       const categoryLabel = CATEGORY_LABELS[category];
       const playable = isPlayableVideo(url);
@@ -1451,11 +1466,14 @@
       const newCardData = {
         title,
         desc: `${categoryLabel} submitted to Pioneer Boost Marketing Hub: ${url}`,
-        creator: handle,
+        creator: paymentProof && paymentProof.txid
+          ? `${handle} • Tx:${paymentProof.txid.slice(0, 6)}`
+          : handle,
         category,
         categoryLabel,
         url,
-        promoted: false,
+        promoted: Boolean(paymentProof),
+        ...(paymentProof ? { paymentId: paymentProof.paymentId, txid: paymentProof.txid } : {}),
         createdAt: serverTimestamp()
       };
 
@@ -1465,12 +1483,12 @@
           id: idOverride,
           title,
           desc: `${categoryLabel} submitted to Pioneer Boost Marketing Hub: ${url}`,
-          creator: handle,
+          creator: newCardData.creator,
           category,
           categoryLabel,
           url,
-          promoted: false,
-          views: playable ? "In-App Video" : "Community Portal",
+          promoted: Boolean(paymentProof),
+          views: paymentProof ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
           timeAgo: "Just now",
           duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
           baseLikes: 1,
@@ -1493,21 +1511,71 @@
         }
       } catch (err) {
         prependLocalCard(localCardId);
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "🚀 Publish Card to Feed";
-        document.getElementById("addLinkForm").reset();
-        window.closeAddLinkModal();
-
-        const matchingTabBtn = document.getElementById(`tab-${category}`);
-        window.filterVideos(category, matchingTabBtn);
-
-        showToast(
-          playable
-            ? `🎬 Playing "${title}" inside ${categoryLabel}!`
-            : `✅ "${title}" added to ${categoryLabel}!`
-        );
       }
+
+      document.getElementById("addLinkForm").reset();
+      window.closeAddLinkModal();
+
+      const matchingTabBtn = document.getElementById(`tab-${category}`);
+      window.filterVideos(category, matchingTabBtn);
+
+      showToast(
+        playable
+          ? `🎬 Playing "${title}" inside ${categoryLabel}!`
+          : `✅ "${title}" added to ${categoryLabel}!`
+      );
+    }
+
+    window.submitNewLinkPortal = async (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById("portalTitle");
+      const urlInput = document.getElementById("portalUrl");
+      const catSelect = document.getElementById("portalCategory");
+      const submitBtn = document.getElementById("submitPortalBtn");
+
+      const title = titleInput.value.trim();
+      let url = urlInput.value.trim();
+      const category = normalizeCategory(catSelect.value, title);
+
+      if (!title || !url) return;
+      if (!/^https?:\/\//i.test(url)) {
+        url = "https://" + url;
+      }
+
+      // Admin arunthakur782 publishes directly for free without payment
+      if (isAdminUser()) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Publishing...";
+        try {
+          await publishAdToFirestore({ title, url, category, paymentProof: null });
+        } finally {
+          submitBtn.disabled = false;
+          syncPortalModalRoleUI();
+        }
+        return;
+      }
+
+      // Non-admin users must complete Test-Pi Pi.createPayment approval & completion first
+      await triggerDirectPiPayment({
+        amount: 1,
+        memo: `Pi Portal Ad Publish: ${title}`,
+        metadata: {
+          type: "portal_ad_publish",
+          title,
+          category,
+          url
+        },
+        triggerBtn: submitBtn,
+        onSuccess: async ({ paymentId, txid }) => {
+          await publishAdToFirestore({
+            title,
+            url,
+            category,
+            paymentProof: { paymentId, txid }
+          });
+        }
+      });
+      syncPortalModalRoleUI();
     };
 
     // =========================================================================
@@ -1529,18 +1597,24 @@
       const pill = document.getElementById("piUserPill");
       if (!window.Pi) {
         pill.textContent = "Guest Pioneer";
+        syncPortalModalRoleUI();
         return null;
       }
-      if (currentUser) return currentUser;
+      if (currentUser) {
+        syncPortalModalRoleUI();
+        return currentUser;
+      }
 
       try {
         initPiSdkOnce();
         const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
         currentUser = auth.user;
         pill.textContent = `@${currentUser.username}`;
+        syncPortalModalRoleUI();
         return currentUser;
       } catch (err) {
         pill.textContent = "Guest Pioneer";
+        syncPortalModalRoleUI();
         return null;
       }
     };
