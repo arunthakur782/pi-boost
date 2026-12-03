@@ -9,7 +9,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
-    /* 2.5-Second Full-Screen Welcome Splash Intro */
+    /* 3.5-Second Full-Screen Welcome Splash Intro */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -21,46 +21,47 @@
       justify-content: center;
       text-align: center;
       padding: 24px;
-      animation: splashFadeOut 0.5s ease-in-out 2.0s forwards;
+      animation: splashFadeOut 0.5s ease-in-out 3.0s forwards;
     }
     .splash-logo-box {
       position: relative;
-      width: 132px;
-      height: 132px;
+      width: 148px;
+      height: 148px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 22px;
-      animation: splashZoomGlow 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: splashZoomGlow 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .splash-glow-ring {
       position: absolute;
-      inset: -12px;
+      inset: -14px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(245, 180, 0, 0.55) 0%, rgba(255, 136, 0, 0.15) 55%, transparent 75%);
-      filter: blur(8px);
-      animation: pulseHalo 1.2s ease-in-out infinite alternate;
+      background: radial-gradient(circle, rgba(245, 180, 0, 0.6) 0%, rgba(255, 136, 0, 0.18) 55%, transparent 75%);
+      filter: blur(10px);
+      animation: pulseHalo 1.3s ease-in-out infinite alternate;
     }
     .splash-logo-img {
       position: relative;
       z-index: 2;
-      width: 112px;
-      height: 112px;
-      object-fit: contain;
-      border-radius: 24px;
-      box-shadow: 0 0 24px rgba(245, 180, 0, 0.55);
+      width: 132px;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 26px;
+      border: 2px solid rgba(245, 180, 0, 0.65);
+      box-shadow: 0 0 28px rgba(245, 180, 0, 0.65);
     }
     .splash-title {
       font-size: 26px;
       font-weight: 900;
       line-height: 1.25;
-      max-width: 420px;
+      max-width: 440px;
       letter-spacing: 0.4px;
       background: linear-gradient(90deg, #ffd54f, #f5b400, #ff9800, #fff3b0);
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: shimmerText 2.0s linear infinite, splashTextRise 0.7s ease-out 0.25s both;
+      animation: shimmerText 2.2s linear infinite, splashTextRise 0.8s ease-out 0.3s both;
     }
     .splash-sub {
       font-size: 12px;
@@ -68,26 +69,26 @@
       letter-spacing: 1.8px;
       text-transform: uppercase;
       margin-top: 8px;
-      animation: splashTextRise 0.7s ease-out 0.45s both;
+      animation: splashTextRise 0.8s ease-out 0.55s both;
     }
     .splash-loader {
-      width: 160px;
+      width: 170px;
       height: 3px;
       background: #262010;
       border-radius: 4px;
       overflow: hidden;
-      margin-top: 20px;
+      margin-top: 22px;
     }
     .splash-loader-bar {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #f5b400, #ff6a00, #ffd54f);
-      animation: loadProgress 2.0s ease-out forwards;
+      animation: loadProgress 3.0s ease-out forwards;
     }
     @keyframes splashZoomGlow {
       0% { transform: scale(0.45); opacity: 0; filter: drop-shadow(0 0 0 rgba(245, 180, 0, 0)); }
-      55% { transform: scale(1.06); opacity: 1; filter: drop-shadow(0 0 28px rgba(245, 180, 0, 0.9)); }
-      100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 20px rgba(245, 180, 0, 0.75)); }
+      50% { transform: scale(1.07); opacity: 1; filter: drop-shadow(0 0 30px rgba(245, 180, 0, 0.95)); }
+      100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 22px rgba(245, 180, 0, 0.75)); }
     }
     @keyframes pulseHalo {
       from { transform: scale(0.95); opacity: 0.7; }
@@ -437,7 +438,7 @@
 </head>
 <body>
 
-  <!-- 2.5-Second Full-Screen Welcome Splash Intro -->
+  <!-- 3.5-Second Full-Screen Welcome Splash Intro -->
   <div id="splashScreen">
     <div class="splash-logo-box">
       <div class="splash-glow-ring"></div>
@@ -447,7 +448,7 @@
         class="splash-logo-img"
       />
     </div>
-    <h1 class="splash-title">Welcome Pioneer Boost Marketing Hub App</h1>
+    <h1 class="splash-title">Welcome Pioneer Boost Marketing Hub</h1>
     <div class="splash-sub">Pi Network Video Stream &amp; Creator Boost</div>
     <div class="splash-loader"><div class="splash-loader-bar"></div></div>
   </div>
@@ -617,11 +618,11 @@
     const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v4";
     const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v4";
 
-    // Remove Splash Screen cleanly at 2.5 seconds
+    // Remove Splash Screen cleanly at 3.5 seconds
     setTimeout(() => {
       const splash = document.getElementById("splashScreen");
       if (splash) splash.style.display = "none";
-    }, 2500);
+    }, 3500);
 
     // 6 Default YouTube-Style Video Cards
     const defaultVideos = [
