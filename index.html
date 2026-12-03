@@ -3,104 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pioneer Booster Pi - Video Streaming & Pi Tipping</title>
+  <title>Pioneer Boost Marketing Hub - Video Streaming & Pi Portal</title>
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
+  <link rel="preconnect" href="https://www.youtube.com" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
-    /* 3.5-Second Full-Screen Welcome Splash Intro */
+    /* Lightweight 3.5-Second Welcome Splash Screen */
     #splashScreen {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at center, #241904 0%, #0a0a0a 70%, #000000 100%);
+      background: radial-gradient(circle at center, #221704 0%, #090909 75%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 24px;
-      animation: splashFadeOut 0.5s ease-in-out 3.0s forwards;
+      will-change: opacity;
+      animation: splashFadeOut 0.4s ease-out 3.1s forwards;
     }
     .splash-logo-box {
-      position: relative;
       width: 148px;
       height: 148px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 22px;
-      animation: splashZoomGlow 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .splash-glow-ring {
-      position: absolute;
-      inset: -14px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(245, 180, 0, 0.6) 0%, rgba(255, 136, 0, 0.18) 55%, transparent 75%);
-      filter: blur(10px);
-      animation: pulseHalo 1.3s ease-in-out infinite alternate;
+      margin-bottom: 20px;
+      will-change: transform, opacity;
+      animation: splashEnter 0.6s ease-out forwards;
     }
     .splash-logo-img {
-      position: relative;
-      z-index: 2;
-      width: 132px;
-      height: 132px;
+      width: 140px;
+      height: 140px;
       object-fit: cover;
-      border-radius: 26px;
-      border: 2px solid rgba(245, 180, 0, 0.65);
-      box-shadow: 0 0 28px rgba(245, 180, 0, 0.65);
+      border-radius: 50%;
+      border: 2.5px solid #f5b400;
+      box-shadow: 0 0 22px rgba(245, 180, 0, 0.55);
+      background: #120d02;
     }
     .splash-title {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 900;
       line-height: 1.25;
       max-width: 440px;
-      letter-spacing: 0.4px;
-      background: linear-gradient(90deg, #ffd54f, #f5b400, #ff9800, #fff3b0);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmerText 2.2s linear infinite, splashTextRise 0.8s ease-out 0.3s both;
+      color: #ffd54f;
+      animation: splashEnter 0.6s ease-out 0.15s both;
     }
     .splash-sub {
       font-size: 12px;
       color: #c7b279;
-      letter-spacing: 1.8px;
+      letter-spacing: 1.6px;
       text-transform: uppercase;
       margin-top: 8px;
-      animation: splashTextRise 0.8s ease-out 0.55s both;
+      animation: splashEnter 0.6s ease-out 0.25s both;
     }
     .splash-loader {
-      width: 170px;
+      width: 160px;
       height: 3px;
       background: #262010;
       border-radius: 4px;
       overflow: hidden;
-      margin-top: 22px;
+      margin-top: 20px;
     }
     .splash-loader-bar {
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f5b400, #ff6a00, #ffd54f);
-      animation: loadProgress 3.0s ease-out forwards;
+      width: 100%;
+      background: linear-gradient(90deg, #f5b400, #ff9800);
+      transform-origin: left center;
+      will-change: transform;
+      animation: loadScale 3.1s linear forwards;
     }
-    @keyframes splashZoomGlow {
-      0% { transform: scale(0.45); opacity: 0; filter: drop-shadow(0 0 0 rgba(245, 180, 0, 0)); }
-      50% { transform: scale(1.07); opacity: 1; filter: drop-shadow(0 0 30px rgba(245, 180, 0, 0.95)); }
-      100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 22px rgba(245, 180, 0, 0.75)); }
+    @keyframes splashEnter {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
-    @keyframes pulseHalo {
-      from { transform: scale(0.95); opacity: 0.7; }
-      to { transform: scale(1.18); opacity: 1; }
+    @keyframes loadScale {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
     }
-    @keyframes splashTextRise {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes splashFadeOut {
+      to { opacity: 0; visibility: hidden; pointer-events: none; }
     }
-    @keyframes loadProgress { to { width: 100%; } }
-    @keyframes splashFadeOut { to { opacity: 0; visibility: hidden; pointer-events: none; } }
-    @keyframes shimmerText { to { background-position: 200% center; } }
 
     /* Top Sticky Header */
     header {
@@ -117,17 +105,18 @@
       flex-wrap: wrap;
     }
     .logo-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .custom-svg-logo {
+    .header-logo-img {
       width: 42px;
       height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 8px rgba(245, 180, 0, 0.45));
-      transition: transform 0.2s ease;
+      border: 1.5px solid #f5b400;
+      background: #171207;
     }
-    .logo-wrap:hover .custom-svg-logo { transform: scale(1.06); }
     .logo-text-wrap { display: flex; flex-direction: column; }
     .logo-text {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
       letter-spacing: -0.2px;
       color: #fff;
@@ -139,7 +128,7 @@
     .logo-sub { font-size: 9px; color: #aaa; letter-spacing: 0.8px; text-transform: uppercase; }
 
     /* Search Bar */
-    .search-bar-wrap { flex: 1; min-width: 210px; max-width: 520px; }
+    .search-bar-wrap { flex: 1; min-width: 210px; max-width: 480px; }
     .search-input-box { position: relative; display: flex; align-items: center; width: 100%; }
     .search-input-box input {
       width: 100%;
@@ -169,13 +158,34 @@
       justify-content: center;
     }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; cursor: pointer; }
-    .promote-btn { background: linear-gradient(135deg, #f5b400, #ff9800); color: #000; border: none; padding: 8px 15px; border-radius: 20px; font-weight: 800; cursor: pointer; font-size: 13px; white-space: nowrap; box-shadow: 0 0 12px rgba(245, 180, 0, 0.35); }
-    .promote-btn:hover { filter: brightness(1.08); }
+    .add-portal-btn {
+      background: #222;
+      color: #ffd54f;
+      border: 1px solid #f5b400;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .add-portal-btn:hover { background: #30260d; }
+    .promote-btn {
+      background: linear-gradient(135deg, #f5b400, #ff9800);
+      color: #000;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
     .promote-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Toast Banner for Instant Payment Feedback */
+    /* Toast Banner */
     #paymentToast {
       display: none;
       position: fixed;
@@ -189,8 +199,8 @@
       border-radius: 24px;
       font-size: 13px;
       font-weight: 700;
-      z-index: 100;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+      z-index: 120;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
       max-width: 92vw;
       text-align: center;
     }
@@ -198,34 +208,76 @@
     /* Category Chips Bar */
     .tabs { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; background: #0f0f0f; border-bottom: 1px solid #222; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab { background: #272727; color: #f1f1f1; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 500; transition: background 0.15s; }
+    .tab { background: #272727; color: #f1f1f1; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 500; }
     .tab:hover { background: #3a3a3a; }
     .tab.active { background: #f1f1f1; color: #0f0f0f; font-weight: 700; }
 
     .sync-bar { padding: 7px 16px; background: #141414; color: #aaa; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; }
 
-    /* YouTube Home Video Grid */
-    .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px 16px; padding: 18px 16px; }
+    /* Optimized Feed Grid with Content Visibility */
+    .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px 16px; padding: 18px 16px; }
     .empty-feed { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: #888; font-size: 14px; }
 
-    .yt-card { display: flex; flex-direction: column; cursor: pointer; }
-    .yt-card:hover .yt-thumb-img { transform: scale(1.03); }
+    .yt-card {
+      display: flex;
+      flex-direction: column;
+      content-visibility: auto;
+      contain-intrinsic-size: 270px;
+    }
     .yt-thumb-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: linear-gradient(135deg, #241904, #1c1c1c);
+      background: #141414;
       border-radius: 12px;
       overflow: hidden;
       margin-bottom: 10px;
       border: 1px solid #262626;
+      cursor: pointer;
+    }
+    .yt-thumb-wrap.is-playing {
+      border-color: #f5b400;
+      cursor: default;
     }
     .yt-thumb-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.25s ease;
       display: block;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .yt-thumb-img.is-loaded { opacity: 1; }
+    .yt-inline-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #000;
+      display: block;
+    }
+    .yt-mp4-cover,
+    .yt-portal-cover {
+      width: 100%;
+      height: 100%;
+      background: #181409;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+    }
+    .yt-mp4-cover-icon,
+    .yt-portal-cover-icon { font-size: 34px; margin-bottom: 6px; }
+    .yt-mp4-cover-label,
+    .yt-portal-cover-domain {
+      font-size: 12px;
+      color: #ffd54f;
+      font-weight: 700;
+      word-break: break-all;
+      max-width: 90%;
     }
     .yt-play-overlay {
       position: absolute;
@@ -233,59 +285,58 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(0, 0, 0, 0.18);
-      opacity: 0;
-      transition: opacity 0.2s;
+      background: rgba(0, 0, 0, 0.22);
     }
-    .yt-card:hover .yt-play-overlay { opacity: 1; }
     .yt-play-circle {
       width: 46px;
       height: 46px;
       border-radius: 50%;
-      background: rgba(245, 180, 0, 0.92);
+      background: #f5b400;
       color: #000;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
-      box-shadow: 0 0 18px rgba(245, 180, 0, 0.7);
     }
     .yt-duration-badge {
       position: absolute;
       bottom: 8px;
       right: 8px;
-      background: rgba(0, 0, 0, 0.86);
+      background: rgba(0, 0, 0, 0.85);
       color: #fff;
       font-size: 11px;
       padding: 2px 6px;
       border-radius: 4px;
       font-weight: 700;
+      pointer-events: none;
     }
     .yt-category-tag {
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(15, 15, 15, 0.85);
+      background: rgba(15, 15, 15, 0.9);
       color: #f5b400;
-      border: 1px solid rgba(245, 180, 0, 0.4);
+      border: 1px solid rgba(245, 180, 0, 0.45);
       font-size: 10px;
       padding: 2px 7px;
       border-radius: 4px;
       font-weight: 800;
       text-transform: uppercase;
+      z-index: 3;
+      pointer-events: none;
     }
     .yt-category-tag.boosted {
       background: #f5b400;
       color: #000;
       border: none;
     }
-    .yt-card-body { display: flex; gap: 11px; align-items: flex-start; }
+    .yt-card-body { display: flex; gap: 11px; align-items: flex-start; cursor: pointer; }
     .yt-avatar {
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #f5b400, #d97706);
+      background: #e09f00;
       color: #000;
       font-weight: 900;
       font-size: 14px;
@@ -307,20 +358,107 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .yt-card-body:hover .yt-card-title { color: #ffd54f; }
     .yt-card-channel { font-size: 12px; color: #aaa; margin-bottom: 2px; }
     .yt-card-stats { font-size: 12px; color: #888; }
 
-    /* Watch Modal */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.94); align-items: flex-start; justify-content: center; padding: 12px; z-index: 50; overflow-y: auto; }
+    /* Pagination / Load More Bar */
+    .load-more-wrap {
+      display: none;
+      justify-content: center;
+      padding: 8px 16px 24px;
+    }
+    .load-more-btn {
+      background: #222;
+      color: #ffd54f;
+      border: 1px solid #f5b400;
+      padding: 11px 26px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .load-more-btn:hover { background: #2f250c; }
+
+    /* Shared Modal Overlay */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); align-items: flex-start; justify-content: center; padding: 14px; z-index: 60; overflow-y: auto; }
     .modal-box { background: #181818; padding: 18px; border-radius: 14px; width: 100%; max-width: 780px; border: 1px solid #2e2e2e; margin: auto; }
+
+    /* Add Link / Portal Pop-up Form Modal */
+    .add-modal-box {
+      background: #181818;
+      padding: 22px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+      border: 1px solid #3a2e10;
+      margin: auto;
+    }
+    .add-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .add-modal-header h2 { font-size: 18px; font-weight: 900; color: #f5b400; }
+    .close-modal-x {
+      background: #272727;
+      color: #fff;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ccc;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #353535;
+      background: #101010;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: #f5b400; }
+    .submit-portal-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #f5b400, #ff9800);
+      color: #000;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .submit-portal-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Watch Modal */
     .watch-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .watch-back-btn { background: #272727; color: #fff; border: none; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .player-aspect { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
-    .player-aspect iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+    .player-aspect iframe,
+    .player-aspect video { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #000; }
 
     .watch-title { font-size: 18px; font-weight: 700; color: #fff; line-height: 1.35; margin-bottom: 10px; }
 
-    /* Channel + Action Pills Row */
     .watch-actions-row {
       display: flex;
       justify-content: space-between;
@@ -346,7 +484,6 @@
       font-weight: 700;
       cursor: pointer;
       margin-left: 6px;
-      transition: all 0.2s;
     }
     .yt-sub-btn.subscribed { background: #272727; color: #f1f1f1; }
 
@@ -363,9 +500,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s;
+      text-decoration: none;
     }
-    .pill-btn:hover { background: #363636; }
     .pill-btn.liked { background: #262010; color: #f5b400; border-color: #f5b400; }
     .pill-btn.tip-pi {
       background: linear-gradient(135deg, #f5b400, #ff9800);
@@ -375,7 +511,6 @@
     }
     .pill-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Description & Comments */
     .watch-desc-box {
       background: #222;
       padding: 10px 12px;
@@ -417,7 +552,6 @@
     .yt-tip-badge { background: #f5b400; color: #000; padding: 1px 6px; border-radius: 4px; font-weight: 800; font-size: 10px; }
     .yt-comment-text { font-size: 13px; color: #f1f1f1; line-height: 1.35; }
 
-    /* Up Next List */
     .up-next-title { font-size: 14px; font-weight: 700; color: #f5b400; margin-bottom: 8px; }
     .up-next-list { display: flex; flex-direction: column; gap: 8px; }
     .up-next-item {
@@ -429,7 +563,6 @@
       cursor: pointer;
       align-items: center;
     }
-    .up-next-item:hover { background: #2a2a2a; }
     .up-next-thumb { width: 110px; aspect-ratio: 16 / 9; border-radius: 6px; object-fit: cover; background: #111; flex-shrink: 0; }
     .up-next-info { flex: 1; min-width: 0; }
     .up-next-vtitle { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
@@ -438,50 +571,31 @@
 </head>
 <body>
 
-  <!-- 3.5-Second Full-Screen Welcome Splash Intro -->
+  <!-- 3.5-Second Welcome Splash Screen -->
   <div id="splashScreen">
     <div class="splash-logo-box">
-      <div class="splash-glow-ring"></div>
       <img
         src="logo.png"
         alt="Pioneer Boost Marketing Hub Logo"
         class="splash-logo-img"
       />
     </div>
-    <h1 class="splash-title">Welcome Pioneer Boost Marketing Hub</h1>
-    <div class="splash-sub">Pi Network Video Stream &amp; Creator Boost</div>
+    <h1 class="splash-title">Welcome Pioneer Boost Marketing Hub App</h1>
+    <div class="splash-sub">Pi Network Video Stream &amp; Creator Portal</div>
     <div class="splash-loader"><div class="splash-loader-bar"></div></div>
   </div>
 
   <!-- Top Navigation Header -->
   <header>
     <div class="logo-wrap" onclick="resetHomeFeed()">
-      <svg class="custom-svg-logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="goldGradHdr" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFF3B0"/>
-            <stop offset="50%" stop-color="#F5B400"/>
-            <stop offset="100%" stop-color="#D97706"/>
-          </linearGradient>
-          <linearGradient id="playGradHdr" x1="40" y1="35" x2="90" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FF512F"/>
-            <stop offset="100%" stop-color="#DD2476"/>
-          </linearGradient>
-        </defs>
-        <circle cx="60" cy="60" r="52" stroke="url(#goldGradHdr)" stroke-width="4"/>
-        <circle cx="60" cy="60" r="44" fill="#171207"/>
-        <path d="M46 36L86 60L46 84V36Z" fill="url(#playGradHdr)"/>
-        <path d="M33 44H81V51H68V76C68 78.5 69.5 79.5 72 79.5H75V86H69C63.5 86 60.5 82.8 60.5 77V51H50.5V86H43V51H33V44Z" fill="url(#goldGradHdr)" stroke="#120D02" stroke-width="1.5"/>
-        <g transform="translate(76, 14) rotate(38)">
-          <path d="M12 0C16 6 18 14 18 22H6C6 14 8 6 12 0Z" fill="#FFD54F"/>
-          <path d="M6 17L1 23H6V17ZM18 17L23 23H18V17Z" fill="#FF6A00"/>
-          <circle cx="12" cy="11" r="2.5" fill="#181818"/>
-          <path d="M9 22L12 30L15 22H9Z" fill="#FF3D00"/>
-        </g>
-      </svg>
+      <img
+        src="logo.png"
+        alt="Pioneer Boost Marketing Hub"
+        class="header-logo-img"
+      />
       <div class="logo-text-wrap">
-        <div class="logo-text">Pioneer <span class="accent">Booster Pi</span></div>
-        <div class="logo-sub">Pi Video &amp; Boost Stream</div>
+        <div class="logo-text">Pioneer Boost <span class="accent">Marketing Hub</span></div>
+        <div class="logo-sub">Pi Video &amp; Portal Stream</div>
       </div>
     </div>
 
@@ -490,7 +604,7 @@
         <input
           type="text"
           id="liveSearchInput"
-          placeholder="Search Sports, Gaming & Apps, Pi Stores, @creator..."
+          placeholder="Search Sports, Gaming & Apps, Pi Stores, Bhakti, Knowledge..."
           oninput="handleLiveSearch(this.value)"
         />
         <button class="clear-search-btn" id="clearSearchBtn" onclick="clearLiveSearch()">✕</button>
@@ -500,48 +614,89 @@
 
     <div class="header-actions">
       <span class="user-pill" id="piUserPill" onclick="authenticatePioneer()" title="Tap to connect Pi Wallet">Connecting Pi...</span>
-      <!-- Direct One-Click Pi Payment Button -->
+      <button class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
       <button class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
     </div>
   </header>
 
-  <!-- YouTube-Style Category Chips -->
+  <!-- Category Filter Chips -->
   <div class="tabs">
     <button class="tab active" id="tab-all" onclick="filterVideos('all', this)">All</button>
     <button class="tab" onclick="filterVideos('sports', this)">🏆 Sports</button>
     <button class="tab" onclick="filterVideos('gaming', this)">🎮 Gaming &amp; Apps</button>
     <button class="tab" onclick="filterVideos('store', this)">🛒 Pi Stores</button>
-    <button class="tab" onclick="filterVideos('pi-network', this)">π Pi Network</button>
+    <button class="tab" onclick="filterVideos('pi-network', this)">π Pi Network Detail</button>
+    <button class="tab" onclick="filterVideos('bhakti', this)">🕉️ Bhakti Song</button>
+    <button class="tab" onclick="filterVideos('knowledge', this)">📚 Knowledgeful Videos</button>
   </div>
 
   <div class="sync-bar">
     <span id="dbStatusText">🟢 Live Global Pi Boost Stream</span>
-    <span id="videoCountText">6 Videos</span>
+    <span id="videoCountText">6 Cards</span>
   </div>
 
-  <!-- YouTube-Style Home Video Feed -->
+  <!-- Home Video & Portal Feed -->
   <div class="feed" id="videoFeed"></div>
+
+  <!-- Load More Pagination Controls -->
+  <div class="load-more-wrap" id="loadMoreWrap">
+    <button class="load-more-btn" id="loadMoreBtn" onclick="loadMoreItems()">Load More (10)</button>
+  </div>
 
   <!-- Live Status Toast -->
   <div id="paymentToast"></div>
 
-  <!-- YouTube Watch Page Modal -->
+  <!-- Pop-up Form Modal: + Add Link / Portal -->
+  <div class="modal" id="addLinkModal" onclick="if(event.target===this) closeAddLinkModal()">
+    <div class="add-modal-box">
+      <div class="add-modal-header">
+        <h2>➕ Add Link / Portal</h2>
+        <button class="close-modal-x" onclick="closeAddLinkModal()">✕</button>
+      </div>
+      <form id="addLinkForm" onsubmit="submitNewLinkPortal(event)">
+        <div class="form-group">
+          <label for="portalTitle">Title</label>
+          <input
+            type="text"
+            id="portalTitle"
+            placeholder="e.g., Pi Marketplace Video or Direct MP4 Stream"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="portalUrl">URL (YouTube Video, Direct MP4, or Portal Link)</label>
+          <input
+            type="url"
+            id="portalUrl"
+            placeholder="https://www.youtube.com/watch?v=... or https://example.com/video.mp4"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="portalCategory">Category</label>
+          <select id="portalCategory" required>
+            <option value="sports">🏆 Sports</option>
+            <option value="gaming">🎮 Gaming &amp; Apps</option>
+            <option value="store">🛒 Pi Stores</option>
+            <option value="pi-network">π Pi Network Detail</option>
+            <option value="bhakti">🕉️ Bhakti Song</option>
+            <option value="knowledge">📚 Knowledgeful Videos</option>
+          </select>
+        </div>
+        <button type="submit" class="submit-portal-btn" id="submitPortalBtn">🚀 Publish Card to Feed</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Watch Page Modal -->
   <div class="modal" id="watchModal">
     <div class="modal-box">
       <div class="watch-top-bar">
         <button class="watch-back-btn" onclick="closeWatchModal()">⬅ Back to Home Feed</button>
-        <span style="font-size:11px; color:#f5b400; font-weight:bold;">● PIONEER BOOSTER PI PLAYER</span>
+        <span style="font-size:11px; color:#f5b400; font-weight:bold;">● PIONEER BOOST MARKETING HUB</span>
       </div>
 
-      <div class="player-aspect">
-        <iframe
-          id="ytPlayerFrame"
-          src=""
-          title="Pi Boost Video Player"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      </div>
+      <div class="player-aspect" id="playerContainer"></div>
 
       <div class="watch-title" id="watchVideoTitle">Video Title</div>
 
@@ -559,10 +714,12 @@
           <button class="pill-btn" id="ytLikeBtn" onclick="toggleLike()">
             👍 <span id="ytLikeCount">410</span>
           </button>
-          <!-- Direct One-Click 1 Pi Tip Button -->
           <button class="pill-btn tip-pi" id="directTipBtn" onclick="directOneClickTip(1)">
             π Tip 1π
           </button>
+          <a class="pill-btn" id="visitExternalLinkBtn" href="#" target="_blank" rel="noopener noreferrer">
+            🌐 Open Link
+          </a>
           <button class="pill-btn" onclick="shareCurrentVideo()">
             ↗ Share
           </button>
@@ -588,7 +745,7 @@
         <div class="yt-comment-list" id="ytCommentList"></div>
       </div>
 
-      <div class="up-next-title">Up Next on Pioneer Booster Pi</div>
+      <div class="up-next-title">Up Next on Pioneer Boost Marketing Hub</div>
       <div class="up-next-list" id="upNextList"></div>
     </div>
   </div>
@@ -596,7 +753,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      getFirestore,
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
       collection,
       addDoc,
       onSnapshot,
@@ -604,6 +763,7 @@
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const RENDER_BACKEND_URL = "https://pi-boost-backend.onrender.com";
+    const PAGE_SIZE = 10;
 
     const firebaseConfig = {
       apiKey: "AIzaSyDBIGIoH99Q64KG0p-3BLx5vPoYtUfU6-8",
@@ -615,8 +775,17 @@
       measurementId: "G-W4H010BQXJ"
     };
 
-    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v4";
-    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v4";
+    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v7";
+    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v7";
+
+    const CATEGORY_LABELS = {
+      "sports": "Sports",
+      "gaming": "Gaming & Apps",
+      "store": "Pi Stores",
+      "pi-network": "Pi Network Detail",
+      "bhakti": "Bhakti Song",
+      "knowledge": "Knowledgeful Videos"
+    };
 
     // Remove Splash Screen cleanly at 3.5 seconds
     setTimeout(() => {
@@ -624,7 +793,7 @@
       if (splash) splash.style.display = "none";
     }, 3500);
 
-    // 6 Default YouTube-Style Video Cards
+    // Default Video & Portal Cards
     const defaultVideos = [
       {
         id: "vid_sports_pioneer11",
@@ -641,20 +810,6 @@
         baseSubs: "32.4K"
       },
       {
-        id: "vid_sports_highlights",
-        title: "IND vs AUS Super Over Thrillers & Live Pi Match Predictions",
-        desc: "Watch top cricket action, ball-by-ball analytics, and Pioneer sports community match breakdown.",
-        creator: "@pisports_hub",
-        views: "41.2K views",
-        timeAgo: "3 days ago",
-        duration: "12:18",
-        category: "sports",
-        categoryLabel: "Sports",
-        url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
-        baseLikes: 1520,
-        baseSubs: "58.1K"
-      },
-      {
         id: "vid_gaming_gridloot",
         title: "Pioneer Golden Grid Loot - Full Gameplay & Pi Reward Strategy",
         desc: "Live walkthrough of Pioneer Golden Grid Loot web game inside Pi Browser. Unlock multipliers and earn Pi rewards.",
@@ -667,20 +822,6 @@
         url: "https://www.youtube.com/watch?v=LXb3EKWsInQ",
         baseLikes: 780,
         baseSubs: "19.2K"
-      },
-      {
-        id: "vid_gaming_ecosystem_apps",
-        title: "Top 10 Pi Browser Web3 Games & Utility Apps You Must Try in 2026",
-        desc: "Exploring the fastest growing play-to-earn games, social apps, and decentralized utilities in the Pi ecosystem.",
-        creator: "@picoreteam",
-        views: "63.9K views",
-        timeAgo: "5 days ago",
-        duration: "10:15",
-        category: "gaming",
-        categoryLabel: "Gaming & Apps",
-        url: "https://www.youtube.com/watch?v=ysz5S6PUM-U",
-        baseLikes: 2890,
-        baseSubs: "1.2M"
       },
       {
         id: "vid_store_pimall",
@@ -697,28 +838,59 @@
         baseSubs: "47.8K"
       },
       {
-        id: "vid_store_herbal_mart",
-        title: "Himalayan Organic Herbal Store - Direct Farm-to-Door Pi Marketplace",
-        desc: "Shop pure Himalayan medicinal herbs, organic honey, and wellness products using instant Pi payments.",
-        creator: "@himalayan_pistore",
-        views: "11.9K views",
-        timeAgo: "6 days ago",
-        duration: "06:50",
-        category: "store",
-        categoryLabel: "Pi Stores",
+        id: "vid_pinetwork_guide",
+        title: "Pi Network Open Mainnet Ecosystem & Wallet Security Complete Guide",
+        desc: "Step-by-step Pi Network details, KYC checklist, node rewards, and ecosystem utility portals.",
+        creator: "@picoreteam",
+        views: "63.9K views",
+        timeAgo: "5 days ago",
+        duration: "10:15",
+        category: "pi-network",
+        categoryLabel: "Pi Network Detail",
         url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
-        baseLikes: 615,
-        baseSubs: "14.6K"
+        baseLikes: 2890,
+        baseSubs: "1.2M"
+      },
+      {
+        id: "vid_bhakti_morning",
+        title: "Morning Peaceful Bhakti Bhajan & Spiritual Mantra Meditation",
+        desc: "Start your day with divine devotional music, soulful bhajans, and calming morning chants.",
+        creator: "@bhakti_sagar",
+        views: "48.1K views",
+        timeAgo: "2 days ago",
+        duration: "14:10",
+        category: "bhakti",
+        categoryLabel: "Bhakti Song",
+        url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        baseLikes: 2150,
+        baseSubs: "84.0K"
+      },
+      {
+        id: "vid_knowledge_web3",
+        title: "How Web3, Blockchain & Digital Marketing Work - Knowledgeful Masterclass",
+        desc: "Educational breakdown of decentralized networks, creator monetization, and smart digital growth.",
+        creator: "@pioneer_academy",
+        views: "19.4K views",
+        timeAgo: "3 days ago",
+        duration: "11:45",
+        category: "knowledge",
+        categoryLabel: "Knowledgeful Videos",
+        url: "https://www.youtube.com/watch?v=LXb3EKWsInQ",
+        baseLikes: 870,
+        baseSubs: "26.5K"
       }
     ];
 
     let activeCategory = "all";
     let searchQuery = "";
+    let visibleLimit = PAGE_SIZE;
     let firebaseVideos = [];
     let currentVideo = null;
+    let activeInlineCardId = null;
     let engagementMap = {};
     let currentUser = null;
     let toastTimer = null;
+    let searchDebounceTimer = null;
 
     function showToast(msg, autoHideMs = 4000) {
       const el = document.getElementById("paymentToast");
@@ -746,20 +918,63 @@
       } catch (_) {}
     }
 
+    // IntersectionObserver for Lazy Loading Images & Deferred Media
+    const lazyMediaObserver = ("IntersectionObserver" in window)
+      ? new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const target = entry.target;
+            if (target.dataset && target.dataset.src) {
+              target.src = target.dataset.src;
+              target.removeAttribute("data-src");
+              target.onload = () => target.classList.add("is-loaded");
+              target.onerror = () => target.classList.add("is-loaded");
+            }
+            obs.unobserve(target);
+          });
+        }, { rootMargin: "200px 0px" })
+      : null;
+
+    function observeLazyImage(img, src) {
+      if (lazyMediaObserver) {
+        img.dataset.src = src;
+        lazyMediaObserver.observe(img);
+      } else {
+        img.src = src;
+        img.classList.add("is-loaded");
+      }
+    }
+
+    // Video & Portal URL Classification Helpers
     function extractYouTubeId(rawUrl) {
-      if (!rawUrl) return "ysz5S6PUM-U";
+      if (!rawUrl) return null;
       const match = rawUrl.match(
-        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/
+        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
       );
-      return match && match[1] ? match[1] : "ysz5S6PUM-U";
+      return match && match[1] ? match[1] : null;
+    }
+
+    function isYouTubeUrl(rawUrl) {
+      return Boolean(extractYouTubeId(rawUrl));
+    }
+
+    function isDirectVideoFile(rawUrl) {
+      if (!rawUrl) return false;
+      return /\.(mp4|webm|ogg|mov|m4v)(\?.*|#.*)?$/i.test(rawUrl.trim());
+    }
+
+    function isPlayableVideo(rawUrl) {
+      return isYouTubeUrl(rawUrl) || isDirectVideoFile(rawUrl);
     }
 
     function getThumbnailUrl(rawUrl) {
-      return `https://i.ytimg.com/vi/${extractYouTubeId(rawUrl)}/hqdefault.jpg`;
+      const ytId = extractYouTubeId(rawUrl);
+      return ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null;
     }
 
     function getEmbedUrl(rawUrl) {
-      return `https://www.youtube.com/embed/${extractYouTubeId(rawUrl)}?autoplay=1&rel=0`;
+      const ytId = extractYouTubeId(rawUrl);
+      return ytId ? `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1` : rawUrl;
     }
 
     function normalizeCategory(rawCat) {
@@ -773,124 +988,273 @@
       return [...firebaseVideos, ...defaultVideos];
     }
 
+    function getFilteredVideos() {
+      const q = searchQuery.trim().toLowerCase();
+      return getAllVideos().filter((vid) => {
+        const normCat = normalizeCategory(vid.category);
+        if (activeCategory !== "all" && normCat !== activeCategory) return false;
+        if (!q) return true;
+        const catLabel = CATEGORY_LABELS[normCat] || normCat;
+        const hay = `${vid.title} ${vid.desc} ${vid.creator} ${normCat} ${catLabel}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    // Mounts an embedded YouTube iframe or HTML5 <video> player directly inside a feed card
+    function mountInlinePlayer(thumbWrap, vid, autoplay = true) {
+      document.querySelectorAll(".yt-thumb-wrap.is-playing").forEach((activeWrap) => {
+        if (activeWrap !== thumbWrap) {
+          activeWrap.classList.remove("is-playing");
+          const oldCard = activeWrap.closest(".yt-card");
+          if (oldCard && oldCard._videoData) {
+            populateThumbPreview(activeWrap, oldCard._videoData);
+          }
+        }
+      });
+
+      activeInlineCardId = vid.id || vid.title;
+      thumbWrap.classList.add("is-playing");
+
+      const normCat = normalizeCategory(vid.category);
+      const catTag = document.createElement("span");
+      catTag.className = vid.promoted ? "yt-category-tag boosted" : "yt-category-tag";
+      catTag.textContent = vid.promoted
+        ? "BOOSTED • 1π"
+        : (vid.categoryLabel || CATEGORY_LABELS[normCat] || normCat);
+
+      thumbWrap.innerHTML = "";
+      thumbWrap.appendChild(catTag);
+
+      if (isYouTubeUrl(vid.url)) {
+        const ytId = extractYouTubeId(vid.url);
+        const iframe = document.createElement("iframe");
+        iframe.className = "yt-inline-player";
+        iframe.loading = "lazy";
+        iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=${autoplay ? 1 : 0}&rel=0&playsinline=1`;
+        iframe.title = vid.title;
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        thumbWrap.appendChild(iframe);
+      } else if (isDirectVideoFile(vid.url)) {
+        const videoEl = document.createElement("video");
+        videoEl.className = "yt-inline-player";
+        videoEl.src = vid.url;
+        videoEl.controls = true;
+        videoEl.playsInline = true;
+        videoEl.preload = "none";
+        if (autoplay) {
+          videoEl.preload = "metadata";
+          videoEl.autoplay = true;
+        }
+        thumbWrap.appendChild(videoEl);
+      }
+    }
+
+    function populateThumbPreview(thumbWrap, vid) {
+      thumbWrap.innerHTML = "";
+      const normCat = normalizeCategory(vid.category);
+      const thumbUrl = getThumbnailUrl(vid.url);
+      const directVid = isDirectVideoFile(vid.url);
+
+      if (thumbUrl) {
+        const img = document.createElement("img");
+        img.className = "yt-thumb-img";
+        img.alt = vid.title;
+        img.loading = "lazy";
+        img.decoding = "async";
+        observeLazyImage(img, thumbUrl);
+        thumbWrap.appendChild(img);
+      } else if (directVid) {
+        const mp4Cover = document.createElement("div");
+        mp4Cover.className = "yt-mp4-cover";
+        mp4Cover.innerHTML = `<div class="yt-mp4-cover-icon">🎬</div><div class="yt-mp4-cover-label">DIRECT VIDEO • TAP TO PLAY</div>`;
+        thumbWrap.appendChild(mp4Cover);
+      } else {
+        let domain = vid.url;
+        try {
+          domain = new URL(vid.url).hostname;
+        } catch (_) {}
+        const portalCover = document.createElement("div");
+        portalCover.className = "yt-portal-cover";
+        portalCover.innerHTML = `<div class="yt-portal-cover-icon">🌐</div><div class="yt-portal-cover-domain">${domain}</div>`;
+        thumbWrap.appendChild(portalCover);
+      }
+
+      const playOverlay = document.createElement("div");
+      playOverlay.className = "yt-play-overlay";
+      playOverlay.innerHTML = `<div class="yt-play-circle">${isPlayableVideo(vid.url) ? "▶" : "↗"}</div>`;
+      thumbWrap.appendChild(playOverlay);
+
+      const catTag = document.createElement("span");
+      catTag.className = vid.promoted ? "yt-category-tag boosted" : "yt-category-tag";
+      catTag.textContent = vid.promoted
+        ? "BOOSTED • 1π"
+        : (vid.categoryLabel || CATEGORY_LABELS[normCat] || normCat);
+      thumbWrap.appendChild(catTag);
+
+      const dur = document.createElement("span");
+      dur.className = "yt-duration-badge";
+      dur.textContent = thumbUrl ? (vid.duration || "HD") : (directVid ? "MP4" : "PORTAL");
+      thumbWrap.appendChild(dur);
+    }
+
+    function buildCardElement(vid) {
+      const card = document.createElement("div");
+      card.className = "yt-card";
+      card._videoData = vid;
+
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "yt-thumb-wrap";
+
+      const cardKey = vid.id || vid.title;
+      // Only auto-mount the single active inline video to prevent heavy multi-iframe lag
+      if (activeInlineCardId && activeInlineCardId === cardKey && isPlayableVideo(vid.url)) {
+        mountInlinePlayer(thumbWrap, vid, true);
+      } else {
+        populateThumbPreview(thumbWrap, vid);
+      }
+
+      thumbWrap.onclick = (e) => {
+        if (thumbWrap.classList.contains("is-playing")) return;
+        e.stopPropagation();
+        if (isPlayableVideo(vid.url)) {
+          mountInlinePlayer(thumbWrap, vid, true);
+        } else {
+          window.openWatchModal(vid);
+        }
+      };
+
+      const body = document.createElement("div");
+      body.className = "yt-card-body";
+      body.onclick = () => window.openWatchModal(vid);
+
+      const avatar = document.createElement("div");
+      avatar.className = "yt-avatar";
+      avatar.textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
+
+      const metaWrap = document.createElement("div");
+      metaWrap.className = "yt-card-meta-wrap";
+
+      const title = document.createElement("div");
+      title.className = "yt-card-title";
+      title.textContent = vid.title;
+
+      const channel = document.createElement("div");
+      channel.className = "yt-card-channel";
+      channel.textContent = `${vid.creator} ✓`;
+
+      const stats = document.createElement("div");
+      stats.className = "yt-card-stats";
+      stats.textContent = `${vid.views || "In-App Stream"} • ${vid.timeAgo || "Just now"}`;
+
+      metaWrap.appendChild(title);
+      metaWrap.appendChild(channel);
+      metaWrap.appendChild(stats);
+
+      body.appendChild(avatar);
+      body.appendChild(metaWrap);
+
+      card.appendChild(thumbWrap);
+      card.appendChild(body);
+      return card;
+    }
+
+    function updateLoadMoreControls(totalFiltered, shownCount) {
+      const wrap = document.getElementById("loadMoreWrap");
+      const btn = document.getElementById("loadMoreBtn");
+      const countText = document.getElementById("videoCountText");
+
+      countText.textContent = totalFiltered > shownCount
+        ? `Showing ${shownCount} of ${totalFiltered} Cards`
+        : `${totalFiltered} Cards`;
+
+      if (totalFiltered > shownCount) {
+        const remaining = totalFiltered - shownCount;
+        const nextBatch = Math.min(PAGE_SIZE, remaining);
+        btn.textContent = `Load More (${nextBatch} of ${remaining} remaining)`;
+        wrap.style.display = "flex";
+      } else {
+        wrap.style.display = "none";
+      }
+    }
+
     function renderFeed() {
       const feed = document.getElementById("videoFeed");
       if (!feed) return;
+
+      const filtered = getFilteredVideos();
+      const slice = filtered.slice(0, visibleLimit);
+
       feed.innerHTML = "";
-      const q = searchQuery.trim().toLowerCase();
-
-      const filtered = getAllVideos().filter((vid) => {
-        const normCat = normalizeCategory(vid.category);
-        const catMatch = activeCategory === "all" || normCat === activeCategory;
-        if (!catMatch) return false;
-        if (!q) return true;
-        const hay = `${vid.title} ${vid.desc} ${vid.creator} ${normCat}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      document.getElementById("videoCountText").textContent = `${filtered.length} Videos`;
+      updateLoadMoreControls(filtered.length, slice.length);
 
       if (filtered.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty-feed";
-        empty.textContent = `No videos found for "${searchQuery}". Try another keyword!`;
+        empty.textContent = `No items found for "${searchQuery}". Try another keyword or add a new link!`;
         feed.appendChild(empty);
         return;
       }
 
-      filtered.forEach((vid) => {
-        const card = document.createElement("div");
-        card.className = "yt-card";
-        card.onclick = () => window.openWatchModal(vid);
-
-        const thumbWrap = document.createElement("div");
-        thumbWrap.className = "yt-thumb-wrap";
-
-        const img = document.createElement("img");
-        img.className = "yt-thumb-img";
-        img.src = getThumbnailUrl(vid.url);
-        img.alt = vid.title;
-        img.loading = "lazy";
-        thumbWrap.appendChild(img);
-
-        const playOverlay = document.createElement("div");
-        playOverlay.className = "yt-play-overlay";
-        playOverlay.innerHTML = `<div class="yt-play-circle">▶</div>`;
-        thumbWrap.appendChild(playOverlay);
-
-        const catTag = document.createElement("span");
-        catTag.className = vid.promoted ? "yt-category-tag boosted" : "yt-category-tag";
-        catTag.textContent = vid.promoted
-          ? "BOOSTED • 1π"
-          : (vid.categoryLabel || normalizeCategory(vid.category));
-        thumbWrap.appendChild(catTag);
-
-        const dur = document.createElement("span");
-        dur.className = "yt-duration-badge";
-        dur.textContent = vid.duration || "HD";
-        thumbWrap.appendChild(dur);
-
-        const body = document.createElement("div");
-        body.className = "yt-card-body";
-
-        const avatar = document.createElement("div");
-        avatar.className = "yt-avatar";
-        avatar.textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
-
-        const metaWrap = document.createElement("div");
-        metaWrap.className = "yt-card-meta-wrap";
-
-        const title = document.createElement("div");
-        title.className = "yt-card-title";
-        title.textContent = vid.title;
-
-        const channel = document.createElement("div");
-        channel.className = "yt-card-channel";
-        channel.textContent = `${vid.creator} ✓`;
-
-        const stats = document.createElement("div");
-        stats.className = "yt-card-stats";
-        stats.textContent = `${vid.views || "2.1K views"} • ${vid.timeAgo || "Recently"}`;
-
-        metaWrap.appendChild(title);
-        metaWrap.appendChild(channel);
-        metaWrap.appendChild(stats);
-
-        body.appendChild(avatar);
-        body.appendChild(metaWrap);
-
-        card.appendChild(thumbWrap);
-        card.appendChild(body);
-        feed.appendChild(card);
+      const fragment = document.createDocumentFragment();
+      slice.forEach((vid) => {
+        fragment.appendChild(buildCardElement(vid));
       });
+      feed.appendChild(fragment);
     }
 
-    // Immediate Render
+    // Append next 10 items smoothly without re-rendering existing cards
+    window.loadMoreItems = () => {
+      const feed = document.getElementById("videoFeed");
+      const filtered = getFilteredVideos();
+      const prevLimit = visibleLimit;
+      visibleLimit += PAGE_SIZE;
+
+      const nextSlice = filtered.slice(prevLimit, visibleLimit);
+      const fragment = document.createDocumentFragment();
+      nextSlice.forEach((vid) => {
+        fragment.appendChild(buildCardElement(vid));
+      });
+      feed.appendChild(fragment);
+
+      updateLoadMoreControls(filtered.length, Math.min(visibleLimit, filtered.length));
+    };
+
+    // Immediate Render of first 10 cards
     renderFeed();
 
-    // Firebase Firestore Live Sync
+    // Firebase Firestore with Persistent IndexedDB Local Cache
     let db = null;
     try {
       const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager()
+        })
+      });
 
       onSnapshot(
         collection(db, "promoted_ads"),
+        { includeMetadataChanges: false },
         (snapshot) => {
           const docs = snapshot.docs.map((doc) => {
             const d = doc.data();
             const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : 0;
+            const normCat = normalizeCategory(d.category);
+            const url = d.url || "https://www.youtube.com/watch?v=ysz5S6PUM-U";
+            const playable = isPlayableVideo(url);
             return {
               id: doc.id,
-              title: d.title || "Pioneer Boosted Video",
-              desc: d.desc || "Verified Pioneer boosted video stream.",
+              title: d.title || "Pioneer Boosted Link",
+              desc: d.desc || `Submitted under ${CATEGORY_LABELS[normCat] || normCat} on Pioneer Boost Marketing Hub.`,
               creator: (d.creator || "@pioneer").split("•")[0].trim(),
-              views: "Boosted • Live",
+              views: d.promoted ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
               timeAgo: "Verified",
-              duration: "HD",
-              category: normalizeCategory(d.category),
-              url: d.url || "https://www.youtube.com/watch?v=ysz5S6PUM-U",
-              promoted: true,
+              duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
+              category: normCat,
+              categoryLabel: CATEGORY_LABELS[normCat] || normCat,
+              url,
+              promoted: Boolean(d.promoted),
               baseLikes: 24,
               baseSubs: "2.1K",
               _ts: ts
@@ -899,21 +1263,130 @@
 
           docs.sort((a, b) => b._ts - a._ts);
           firebaseVideos = docs;
-          localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
+          try {
+            localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
+          } catch (_) {}
           document.getElementById("dbStatusText").textContent = "🟢 Live Global Pi Boost Stream";
           renderFeed();
         },
         () => {
-          document.getElementById("dbStatusText").textContent = "🟢 Pioneer Stream Ready";
+          document.getElementById("dbStatusText").textContent = "🟢 Cached Pioneer Stream Ready";
           renderFeed();
         }
       );
     } catch (_) {
-      document.getElementById("dbStatusText").textContent = "🟢 Pioneer Stream Ready";
+      document.getElementById("dbStatusText").textContent = "🟢 Cached Pioneer Stream Ready";
     }
 
     // =========================================================================
-    // SIMPLIFIED PI SDK AUTHENTICATION & DIRECT ONE-CLICK PI PAYMENT FLOW
+    // POP-UP FORM: + ADD LINK / PORTAL (Embeds Video Player Directly in Card)
+    // =========================================================================
+    window.openAddLinkModal = () => {
+      document.getElementById("addLinkModal").style.display = "flex";
+      setTimeout(() => document.getElementById("portalTitle").focus(), 60);
+    };
+
+    window.closeAddLinkModal = () => {
+      document.getElementById("addLinkModal").style.display = "none";
+    };
+
+    window.submitNewLinkPortal = async (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById("portalTitle");
+      const urlInput = document.getElementById("portalUrl");
+      const catSelect = document.getElementById("portalCategory");
+      const submitBtn = document.getElementById("submitPortalBtn");
+
+      const title = titleInput.value.trim();
+      let url = urlInput.value.trim();
+      const category = catSelect.value;
+
+      if (!title || !url) return;
+      if (!/^https?:\/\//i.test(url)) {
+        url = "https://" + url;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Publishing...";
+
+      const handle = currentUser ? `@${currentUser.username}` : "@pioneer";
+      const categoryLabel = CATEGORY_LABELS[category] || category;
+      const playable = isPlayableVideo(url);
+      const localCardId = "portal_" + Date.now();
+
+      const newCardData = {
+        title,
+        desc: `${categoryLabel} submitted to Pioneer Boost Marketing Hub: ${url}`,
+        creator: handle,
+        category,
+        categoryLabel,
+        url,
+        promoted: false,
+        createdAt: serverTimestamp()
+      };
+
+      if (playable) {
+        activeInlineCardId = localCardId;
+      }
+
+      const prependLocalCard = (idOverride = localCardId) => {
+        if (playable) activeInlineCardId = idOverride;
+        firebaseVideos.unshift({
+          id: idOverride,
+          title,
+          desc: `${categoryLabel} submitted to Pioneer Boost Marketing Hub: ${url}`,
+          creator: handle,
+          category,
+          categoryLabel,
+          url,
+          promoted: false,
+          views: playable ? "In-App Video" : "Community Portal",
+          timeAgo: "Just now",
+          duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
+          baseLikes: 1,
+          baseSubs: "1.0K",
+          _ts: Date.now()
+        });
+        try {
+          localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
+        } catch (_) {}
+        renderFeed();
+      };
+
+      try {
+        if (db) {
+          const docRef = await addDoc(collection(db, "promoted_ads"), newCardData);
+          if (playable && docRef && docRef.id) {
+            activeInlineCardId = docRef.id;
+          }
+        } else {
+          prependLocalCard(localCardId);
+        }
+
+        document.getElementById("addLinkForm").reset();
+        window.closeAddLinkModal();
+        showToast(
+          playable
+            ? `🎬 "${title}" embedded directly in your feed!`
+            : `✅ "${title}" added to ${categoryLabel}!`
+        );
+      } catch (err) {
+        prependLocalCard(localCardId);
+        document.getElementById("addLinkForm").reset();
+        window.closeAddLinkModal();
+        showToast(
+          playable
+            ? `🎬 "${title}" embedded directly in your feed!`
+            : `✅ "${title}" added to your feed!`
+        );
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "🚀 Publish Card to Feed";
+      }
+    };
+
+    // =========================================================================
+    // PI SDK AUTHENTICATION & DIRECT ONE-CLICK PI PAYMENT FLOW
     // =========================================================================
     async function onIncompletePaymentFound(payment) {
       try {
@@ -942,21 +1415,18 @@
         pill.textContent = `@${currentUser.username}`;
         return currentUser;
       } catch (err) {
-        console.warn("Pi auto-auth skipped:", err);
         pill.textContent = "Guest Pioneer";
         return null;
       }
     };
 
-    // Automatic Pi.authenticate on load
     window.addEventListener("load", () => {
       window.authenticatePioneer();
     });
 
-    // Core One-Click Pi.createPayment Handler connected to Render Backend
     async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
       if (!window.Pi) {
-        showToast("⚠️ Open Pioneer Booster Pi inside Pi Browser to pay with Pi.");
+        showToast("⚠️ Open Pioneer Boost Marketing Hub inside Pi Browser to pay with Pi.");
         return;
       }
 
@@ -1019,7 +1489,6 @@
       }
     }
 
-    // 1. Direct One-Click 1 Pi Global Feed Boost (No extra link form steps)
     window.directOneClickBoost = async () => {
       const btn = document.getElementById("directBoostBtn");
       const targetVideo = currentVideo || getAllVideos()[0];
@@ -1042,6 +1511,7 @@
             creator: `${handle} • Tx:${txid.slice(0, 6)}`,
             category: targetVideo.category || "pi-network",
             url: targetVideo.url,
+            promoted: true,
             paymentId,
             txid,
             createdAt: serverTimestamp()
@@ -1055,19 +1525,19 @@
               ...boostedDoc,
               views: "Boosted • Live",
               timeAgo: "Just now",
-              duration: targetVideo.duration || "HD",
-              promoted: true
+              duration: targetVideo.duration || "HD"
             });
-            localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
+            try {
+              localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
+            } catch (_) {}
             renderFeed();
           }
 
-          showToast("✅ 1 Pi Boost Verified! Your video spotlight is now live at the top!");
+          showToast("✅ 1 Pi Boost Verified! Your spotlight is now live at the top!");
         }
       });
     };
 
-    // 2. Direct One-Click 1 Pi Creator Tip inside Watch Player
     window.directOneClickTip = async (amount = 1) => {
       if (!currentVideo) return;
       const btn = document.getElementById("directTipBtn");
@@ -1093,26 +1563,36 @@
     // SEARCH, FILTER, WATCH MODAL & ENGAGEMENT
     // =========================================================================
     window.handleLiveSearch = (val) => {
-      searchQuery = val;
       document.getElementById("clearSearchBtn").style.display = val.trim() ? "flex" : "none";
-      renderFeed();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        searchQuery = val;
+        visibleLimit = PAGE_SIZE;
+        renderFeed();
+      }, 150);
     };
 
     window.clearLiveSearch = () => {
       const input = document.getElementById("liveSearchInput");
       input.value = "";
-      window.handleLiveSearch("");
+      searchQuery = "";
+      visibleLimit = PAGE_SIZE;
+      document.getElementById("clearSearchBtn").style.display = "none";
+      renderFeed();
       input.focus();
     };
 
     window.filterVideos = (category, btn) => {
       activeCategory = category;
+      visibleLimit = PAGE_SIZE;
       document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
       if (btn) btn.classList.add("active");
       renderFeed();
     };
 
     window.resetHomeFeed = () => {
+      activeInlineCardId = null;
+      visibleLimit = PAGE_SIZE;
       window.clearLiveSearch();
       window.filterVideos("all", document.getElementById("tab-all"));
       window.closeWatchModal();
@@ -1126,8 +1606,8 @@
           liked: false,
           subscribed: false,
           comments: [
-            { user: "@pioneer_rahul", time: "1h ago", text: "Awesome video! Pi ecosystem is growing fast 🚀", tip: null },
-            { user: "@himachal_pioneer", time: "3h ago", text: "Liked and subscribed! Keep boosting Pioneer creators.", tip: null }
+            { user: "@pioneer_rahul", time: "1h ago", text: "Awesome! Pi ecosystem is growing fast 🚀", tip: null },
+            { user: "@himachal_pioneer", time: "3h ago", text: "Great share on Pioneer Boost Marketing Hub!", tip: null }
           ]
         };
       }
@@ -1153,6 +1633,7 @@
       document.getElementById("ytCommentCount").textContent = state.comments.length;
       commentList.innerHTML = "";
 
+      const fragment = document.createDocumentFragment();
       state.comments.forEach((c) => {
         const item = document.createElement("div");
         item.className = c.tip ? "yt-comment-item super-tip" : "yt-comment-item";
@@ -1177,24 +1658,40 @@
 
         item.appendChild(userRow);
         item.appendChild(text);
-        commentList.appendChild(item);
+        fragment.appendChild(item);
       });
+      commentList.appendChild(fragment);
     }
 
     function renderUpNext() {
       const list = document.getElementById("upNextList");
       list.innerHTML = "";
       const others = getAllVideos().filter((v) => v.id !== currentVideo.id).slice(0, 4);
+      const fragment = document.createDocumentFragment();
 
       others.forEach((vid) => {
         const item = document.createElement("div");
         item.className = "up-next-item";
         item.onclick = () => window.openWatchModal(vid);
 
-        const img = document.createElement("img");
-        img.className = "up-next-thumb";
-        img.src = getThumbnailUrl(vid.url);
-        img.alt = vid.title;
+        const thumbUrl = getThumbnailUrl(vid.url);
+        if (thumbUrl) {
+          const img = document.createElement("img");
+          img.className = "up-next-thumb";
+          img.src = thumbUrl;
+          img.alt = vid.title;
+          img.loading = "lazy";
+          item.appendChild(img);
+        } else {
+          const fallback = document.createElement("div");
+          fallback.className = "up-next-thumb";
+          fallback.style.display = "flex";
+          fallback.style.alignItems = "center";
+          fallback.style.justifyContent = "center";
+          fallback.style.fontSize = "22px";
+          fallback.textContent = isDirectVideoFile(vid.url) ? "🎬" : "🌐";
+          item.appendChild(fallback);
+        }
 
         const info = document.createElement("div");
         info.className = "up-next-info";
@@ -1209,20 +1706,48 @@
 
         info.appendChild(vtitle);
         info.appendChild(meta);
-        item.appendChild(img);
         item.appendChild(info);
-        list.appendChild(item);
+        fragment.appendChild(item);
       });
+
+      list.appendChild(fragment);
     }
 
     window.openWatchModal = (vid) => {
+      if (activeInlineCardId) {
+        activeInlineCardId = null;
+        renderFeed();
+      }
+
       currentVideo = vid;
-      document.getElementById("ytPlayerFrame").src = getEmbedUrl(vid.url);
+      const container = document.getElementById("playerContainer");
+      container.innerHTML = "";
+
+      if (isDirectVideoFile(vid.url)) {
+        const videoEl = document.createElement("video");
+        videoEl.src = vid.url;
+        videoEl.controls = true;
+        videoEl.autoplay = true;
+        videoEl.playsInline = true;
+        videoEl.preload = "metadata";
+        container.appendChild(videoEl);
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.id = "ytPlayerFrame";
+        iframe.loading = "lazy";
+        iframe.src = getEmbedUrl(vid.url);
+        iframe.title = vid.title || "Pi Boost Video Player";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        container.appendChild(iframe);
+      }
+
       document.getElementById("watchVideoTitle").textContent = vid.title;
       document.getElementById("watchChannelName").textContent = vid.creator;
       document.getElementById("watchChannelAvatar").textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
       document.getElementById("watchVideoStats").textContent = `${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
       document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
+      document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
 
       renderWatchUI();
       renderUpNext();
@@ -1231,7 +1756,8 @@
 
     window.closeWatchModal = () => {
       document.getElementById("watchModal").style.display = "none";
-      document.getElementById("ytPlayerFrame").src = "";
+      const container = document.getElementById("playerContainer");
+      if (container) container.innerHTML = "";
     };
 
     window.toggleLike = () => {
