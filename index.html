@@ -28,8 +28,8 @@
       animation: splashFadeOut 0.4s ease-out 3.1s forwards;
     }
     .splash-logo-box {
-      width: 148px;
-      height: 148px;
+      width: 152px;
+      height: 152px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -38,13 +38,13 @@
       animation: splashEnter 0.6s ease-out forwards;
     }
     .splash-logo-img {
-      width: 140px;
-      height: 140px;
+      width: 144px;
+      height: 144px;
       object-fit: cover;
       border-radius: 50%;
-      border: 2.5px solid #f5b400;
-      box-shadow: 0 0 22px rgba(245, 180, 0, 0.55);
-      background: #120d02;
+      border: 3px solid #f5b400;
+      box-shadow: 0 10px 28px rgba(245, 180, 0, 0.6), inset 0 0 12px rgba(255, 224, 130, 0.45);
+      background: radial-gradient(circle at 30% 30%, #3a2806, #0d0902);
     }
     .splash-title {
       font-size: 24px;
@@ -104,15 +104,29 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .logo-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-wrap { display: flex; align-items: center; gap: 11px; cursor: pointer; }
+    .header-logo-3d-frame {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(145deg, #ffe082, #f5b400 45%, #8d5b00 100%);
+      box-shadow: 0 4px 14px rgba(245, 180, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+      flex-shrink: 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .logo-wrap:hover .header-logo-3d-frame {
+      transform: translateY(-1px) scale(1.04);
+      box-shadow: 0 6px 18px rgba(245, 180, 0, 0.65);
+    }
     .header-logo-img {
-      width: 42px;
-      height: 42px;
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       object-fit: cover;
-      flex-shrink: 0;
-      border: 1.5px solid #f5b400;
-      background: #171207;
+      display: block;
+      background: #120d02;
     }
     .logo-text-wrap { display: flex; flex-direction: column; }
     .logo-text {
@@ -571,13 +585,14 @@
 </head>
 <body>
 
-  <!-- 3.5-Second Welcome Splash Screen -->
+  <!-- 3.5-Second Welcome Splash Screen with 3D Pioneer Boost Pi Logo -->
   <div id="splashScreen">
     <div class="splash-logo-box">
       <img
-        src="logo.png"
-        alt="Pioneer Boost Marketing Hub Logo"
+        src="pioneer-boost-3d-logo.png"
+        alt="Pioneer Boost Pi 3D Logo"
         class="splash-logo-img"
+        onerror="this.onerror=null;this.src=window.__PIONEER_3D_LOGO_SVG__;"
       />
     </div>
     <h1 class="splash-title">Welcome Pioneer Boost Marketing Hub App</h1>
@@ -585,14 +600,17 @@
     <div class="splash-loader"><div class="splash-loader-bar"></div></div>
   </div>
 
-  <!-- Top Navigation Header -->
+  <!-- Top Navigation Header with 3D Pioneer Boost Pi Logo -->
   <header>
     <div class="logo-wrap" onclick="resetHomeFeed()">
-      <img
-        src="logo.png"
-        alt="Pioneer Boost Marketing Hub"
-        class="header-logo-img"
-      />
+      <div class="header-logo-3d-frame">
+        <img
+          src="pioneer-boost-3d-logo.png"
+          alt="Pioneer Boost Pi 3D Logo"
+          class="header-logo-img"
+          onerror="this.onerror=null;this.src=window.__PIONEER_3D_LOGO_SVG__;"
+        />
+      </div>
       <div class="logo-text-wrap">
         <div class="logo-text">Pioneer Boost <span class="accent">Marketing Hub</span></div>
         <div class="logo-sub">Pi Video &amp; Portal Stream</div>
@@ -621,13 +639,13 @@
 
   <!-- Category Filter Chips -->
   <div class="tabs">
-    <button class="tab active" id="tab-all" onclick="filterVideos('all', this)">All</button>
-    <button class="tab" onclick="filterVideos('sports', this)">🏆 Sports</button>
-    <button class="tab" onclick="filterVideos('gaming', this)">🎮 Gaming &amp; Apps</button>
-    <button class="tab" onclick="filterVideos('store', this)">🛒 Pi Stores</button>
-    <button class="tab" onclick="filterVideos('pi-network', this)">π Pi Network Detail</button>
-    <button class="tab" onclick="filterVideos('bhakti', this)">🕉️ Bhakti Song</button>
-    <button class="tab" onclick="filterVideos('knowledge', this)">📚 Knowledgeful Videos</button>
+    <button class="tab active" id="tab-all" data-cat="all" onclick="filterVideos('all', this)">All</button>
+    <button class="tab" id="tab-sports" data-cat="sports" onclick="filterVideos('sports', this)">🏆 Sports</button>
+    <button class="tab" id="tab-gaming" data-cat="gaming" onclick="filterVideos('gaming', this)">🎮 Gaming &amp; Apps</button>
+    <button class="tab" id="tab-store" data-cat="store" onclick="filterVideos('store', this)">🛒 Pi Stores</button>
+    <button class="tab" id="tab-pi-network" data-cat="pi-network" onclick="filterVideos('pi-network', this)">π Pi Network Detail</button>
+    <button class="tab" id="tab-bhakti" data-cat="bhakti" onclick="filterVideos('bhakti', this)">🕉️ Bhakti Song</button>
+    <button class="tab" id="tab-knowledge" data-cat="knowledge" onclick="filterVideos('knowledge', this)">📚 Knowledgeful Videos</button>
   </div>
 
   <div class="sync-bar">
@@ -745,10 +763,40 @@
         <div class="yt-comment-list" id="ytCommentList"></div>
       </div>
 
-      <div class="up-next-title">Up Next on Pioneer Boost Marketing Hub</div>
+      <div class="up-next-title" id="upNextHeading">Up Next in Category</div>
       <div class="up-next-list" id="upNextList"></div>
     </div>
   </div>
+
+  <!-- High-Contrast 3D Metallic Gold Pi Emblem Fallback -->
+  <script>
+    window.__PIONEER_3D_LOGO_SVG__ = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="bg3d" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#3a2806"/>
+            <stop offset="55%" stop-color="#140e03"/>
+            <stop offset="100%" stop-color="#050402"/>
+          </radialGradient>
+          <linearGradient id="gold3d" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff3b0"/>
+            <stop offset="35%" stop-color="#f5b400"/>
+            <stop offset="75%" stop-color="#b87800"/>
+            <stop offset="100%" stop-color="#ffd54f"/>
+          </linearGradient>
+          <filter id="drop3d" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity="0.8"/>
+          </filter>
+        </defs>
+        <circle cx="100" cy="100" r="94" fill="url(#bg3d)" stroke="url(#gold3d)" stroke-width="8"/>
+        <circle cx="100" cy="100" r="82" fill="none" stroke="#ffd54f" stroke-opacity="0.35" stroke-width="2"/>
+        <g filter="url(#drop3d)">
+          <path d="M54 74 C68 62, 128 62, 148 56 L142 74 C126 78, 118 78, 118 78 L118 134 C118 142, 124 146, 134 142 L130 156 C112 162, 102 152, 102 136 L102 78 L84 78 L84 138 C84 148, 76 156, 66 156 L66 140 C70 140, 70 136, 70 130 L70 78 C62 78, 56 82, 52 86 Z" fill="url(#gold3d)"/>
+          <path d="M134 38 L156 44 L148 66 L142 56 L112 84 L104 76 L134 48 Z" fill="#ffe082"/>
+        </g>
+      </svg>
+    `);
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -775,8 +823,10 @@
       measurementId: "G-W4H010BQXJ"
     };
 
-    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v7";
-    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v7";
+    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v8";
+    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v8";
+
+    const VALID_CATEGORIES = ["sports", "gaming", "store", "pi-network", "bhakti", "knowledge"];
 
     const CATEGORY_LABELS = {
       "sports": "Sports",
@@ -793,7 +843,7 @@
       if (splash) splash.style.display = "none";
     }, 3500);
 
-    // Default Video & Portal Cards
+    // Each category has its own distinct, dedicated video stream
     const defaultVideos = [
       {
         id: "vid_sports_pioneer11",
@@ -805,7 +855,7 @@
         duration: "07:32",
         category: "sports",
         categoryLabel: "Sports",
-        url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
         baseLikes: 940,
         baseSubs: "32.4K"
       },
@@ -847,7 +897,7 @@
         duration: "10:15",
         category: "pi-network",
         categoryLabel: "Pi Network Detail",
-        url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
         baseLikes: 2890,
         baseSubs: "1.2M"
       },
@@ -861,7 +911,7 @@
         duration: "14:10",
         category: "bhakti",
         categoryLabel: "Bhakti Song",
-        url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        url: "https://www.youtube.com/watch?v=5qap5aO4i9A",
         baseLikes: 2150,
         baseSubs: "84.0K"
       },
@@ -875,7 +925,7 @@
         duration: "11:45",
         category: "knowledge",
         categoryLabel: "Knowledgeful Videos",
-        url: "https://www.youtube.com/watch?v=LXb3EKWsInQ",
+        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         baseLikes: 870,
         baseSubs: "26.5K"
       }
@@ -918,7 +968,7 @@
       } catch (_) {}
     }
 
-    // IntersectionObserver for Lazy Loading Images & Deferred Media
+    // IntersectionObserver for Lazy Loading Images
     const lazyMediaObserver = ("IntersectionObserver" in window)
       ? new IntersectionObserver((entries, obs) => {
           entries.forEach((entry) => {
@@ -945,11 +995,14 @@
       }
     }
 
-    // Video & Portal URL Classification Helpers
+    // =========================================================================
+    // VIDEO & PORTAL URL CLASSIFICATION + STRICT CATEGORY MATCHING
+    // =========================================================================
     function extractYouTubeId(rawUrl) {
-      if (!rawUrl) return null;
-      const match = rawUrl.match(
-        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+      if (!rawUrl || typeof rawUrl !== "string") return null;
+      const trimmed = rawUrl.trim();
+      const match = trimmed.match(
+        /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
       );
       return match && match[1] ? match[1] : null;
     }
@@ -959,7 +1012,7 @@
     }
 
     function isDirectVideoFile(rawUrl) {
-      if (!rawUrl) return false;
+      if (!rawUrl || typeof rawUrl !== "string") return false;
       return /\.(mp4|webm|ogg|mov|m4v)(\?.*|#.*)?$/i.test(rawUrl.trim());
     }
 
@@ -974,25 +1027,55 @@
 
     function getEmbedUrl(rawUrl) {
       const ytId = extractYouTubeId(rawUrl);
-      return ytId ? `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1` : rawUrl;
+      return ytId
+        ? `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
+        : rawUrl;
     }
 
-    function normalizeCategory(rawCat) {
-      if (!rawCat) return "pi-network";
-      if (rawCat === "app") return "gaming";
-      if (rawCat === "agriculture") return "store";
-      return rawCat;
+    function normalizeCategory(rawCat, title = "", desc = "") {
+      const clean = String(rawCat || "").trim().toLowerCase();
+      if (VALID_CATEGORIES.includes(clean)) return clean;
+      if (clean === "app" || clean === "apps" || clean === "game") return "gaming";
+      if (clean === "agriculture" || clean === "shop" || clean === "mall" || clean === "stores") return "store";
+      if (clean === "pi" || clean === "pinetwork" || clean === "pi network") return "pi-network";
+      if (clean === "bhajan" || clean === "devotional" || clean === "mantra") return "bhakti";
+      if (clean === "education" || clean === "tutorial" || clean === "learn") return "knowledge";
+
+      // Fallback keyword classification only when category field is missing/unknown
+      const hay = `${title} ${desc}`.toLowerCase();
+      if (/\b(cricket|football|sport|match|league|fantasy)\b/.test(hay)) return "sports";
+      if (/\b(game|gaming|app|play|loot|apk)\b/.test(hay)) return "gaming";
+      if (/\b(store|mall|shop|buy|market|ecommerce)\b/.test(hay)) return "store";
+      if (/\b(bhakti|bhajan|mantra|aarti|shiv|krishna|hanuman|ram)\b/.test(hay)) return "bhakti";
+      if (/\b(knowledge|learn|course|tutorial|guide|masterclass|study)\b/.test(hay)) return "knowledge";
+      return "pi-network";
     }
 
     function getAllVideos() {
-      return [...firebaseVideos, ...defaultVideos];
+      const seenIds = new Set();
+      const combined = [];
+      for (const item of [...firebaseVideos, ...defaultVideos]) {
+        const key = item.id || `${item.category}_${item.url}_${item.title}`;
+        if (seenIds.has(key)) continue;
+        seenIds.add(key);
+        const normCat = normalizeCategory(item.category, item.title, item.desc);
+        combined.push({
+          ...item,
+          category: normCat,
+          categoryLabel: CATEGORY_LABELS[normCat]
+        });
+      }
+      return combined;
     }
 
     function getFilteredVideos() {
       const q = searchQuery.trim().toLowerCase();
       return getAllVideos().filter((vid) => {
-        const normCat = normalizeCategory(vid.category);
-        if (activeCategory !== "all" && normCat !== activeCategory) return false;
+        const normCat = normalizeCategory(vid.category, vid.title, vid.desc);
+        // Strict category isolation: when a specific tab is selected, ONLY show items in that exact category
+        if (activeCategory !== "all" && normCat !== activeCategory) {
+          return false;
+        }
         if (!q) return true;
         const catLabel = CATEGORY_LABELS[normCat] || normCat;
         const hay = `${vid.title} ${vid.desc} ${vid.creator} ${normCat} ${catLabel}`.toLowerCase();
@@ -1000,7 +1083,7 @@
       });
     }
 
-    // Mounts an embedded YouTube iframe or HTML5 <video> player directly inside a feed card
+    // Mounts the exact linked YouTube iframe or HTML5 <video> player directly inside its card
     function mountInlinePlayer(thumbWrap, vid, autoplay = true) {
       document.querySelectorAll(".yt-thumb-wrap.is-playing").forEach((activeWrap) => {
         if (activeWrap !== thumbWrap) {
@@ -1015,12 +1098,12 @@
       activeInlineCardId = vid.id || vid.title;
       thumbWrap.classList.add("is-playing");
 
-      const normCat = normalizeCategory(vid.category);
+      const normCat = normalizeCategory(vid.category, vid.title, vid.desc);
       const catTag = document.createElement("span");
       catTag.className = vid.promoted ? "yt-category-tag boosted" : "yt-category-tag";
       catTag.textContent = vid.promoted
-        ? "BOOSTED • 1π"
-        : (vid.categoryLabel || CATEGORY_LABELS[normCat] || normCat);
+        ? `BOOSTED • ${CATEGORY_LABELS[normCat]}`
+        : CATEGORY_LABELS[normCat];
 
       thumbWrap.innerHTML = "";
       thumbWrap.appendChild(catTag);
@@ -1030,7 +1113,7 @@
         const iframe = document.createElement("iframe");
         iframe.className = "yt-inline-player";
         iframe.loading = "lazy";
-        iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=${autoplay ? 1 : 0}&rel=0&playsinline=1`;
+        iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=${autoplay ? 1 : 0}&rel=0&modestbranding=1&playsinline=1`;
         iframe.title = vid.title;
         iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         iframe.allowFullscreen = true;
@@ -1041,9 +1124,8 @@
         videoEl.src = vid.url;
         videoEl.controls = true;
         videoEl.playsInline = true;
-        videoEl.preload = "none";
+        videoEl.preload = autoplay ? "metadata" : "none";
         if (autoplay) {
-          videoEl.preload = "metadata";
           videoEl.autoplay = true;
         }
         thumbWrap.appendChild(videoEl);
@@ -1052,7 +1134,7 @@
 
     function populateThumbPreview(thumbWrap, vid) {
       thumbWrap.innerHTML = "";
-      const normCat = normalizeCategory(vid.category);
+      const normCat = normalizeCategory(vid.category, vid.title, vid.desc);
       const thumbUrl = getThumbnailUrl(vid.url);
       const directVid = isDirectVideoFile(vid.url);
 
@@ -1088,8 +1170,8 @@
       const catTag = document.createElement("span");
       catTag.className = vid.promoted ? "yt-category-tag boosted" : "yt-category-tag";
       catTag.textContent = vid.promoted
-        ? "BOOSTED • 1π"
-        : (vid.categoryLabel || CATEGORY_LABELS[normCat] || normCat);
+        ? `BOOSTED • ${CATEGORY_LABELS[normCat]}`
+        : CATEGORY_LABELS[normCat];
       thumbWrap.appendChild(catTag);
 
       const dur = document.createElement("span");
@@ -1107,7 +1189,6 @@
       thumbWrap.className = "yt-thumb-wrap";
 
       const cardKey = vid.id || vid.title;
-      // Only auto-mount the single active inline video to prevent heavy multi-iframe lag
       if (activeInlineCardId && activeInlineCardId === cardKey && isPlayableVideo(vid.url)) {
         mountInlinePlayer(thumbWrap, vid, true);
       } else {
@@ -1163,10 +1244,11 @@
       const wrap = document.getElementById("loadMoreWrap");
       const btn = document.getElementById("loadMoreBtn");
       const countText = document.getElementById("videoCountText");
+      const activeLabel = activeCategory === "all" ? "All Categories" : CATEGORY_LABELS[activeCategory];
 
       countText.textContent = totalFiltered > shownCount
-        ? `Showing ${shownCount} of ${totalFiltered} Cards`
-        : `${totalFiltered} Cards`;
+        ? `${activeLabel}: Showing ${shownCount} of ${totalFiltered}`
+        : `${activeLabel}: ${totalFiltered} ${totalFiltered === 1 ? "Card" : "Cards"}`;
 
       if (totalFiltered > shownCount) {
         const remaining = totalFiltered - shownCount;
@@ -1191,7 +1273,10 @@
       if (filtered.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty-feed";
-        empty.textContent = `No items found for "${searchQuery}". Try another keyword or add a new link!`;
+        const catName = activeCategory === "all" ? "this feed" : CATEGORY_LABELS[activeCategory];
+        empty.textContent = searchQuery
+          ? `No items found for "${searchQuery}" in ${catName}.`
+          : `No videos or portals in ${catName} yet. Click "+ Add Link / Portal" to publish one!`;
         feed.appendChild(empty);
         return;
       }
@@ -1220,7 +1305,7 @@
       updateLoadMoreControls(filtered.length, Math.min(visibleLimit, filtered.length));
     };
 
-    // Immediate Render of first 10 cards
+    // Immediate Render
     renderFeed();
 
     // Firebase Firestore with Persistent IndexedDB Local Cache
@@ -1240,26 +1325,26 @@
           const docs = snapshot.docs.map((doc) => {
             const d = doc.data();
             const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : 0;
-            const normCat = normalizeCategory(d.category);
-            const url = d.url || "https://www.youtube.com/watch?v=ysz5S6PUM-U";
+            const normCat = normalizeCategory(d.category, d.title, d.desc);
+            const url = (d.url || "").trim();
             const playable = isPlayableVideo(url);
             return {
               id: doc.id,
               title: d.title || "Pioneer Boosted Link",
-              desc: d.desc || `Submitted under ${CATEGORY_LABELS[normCat] || normCat} on Pioneer Boost Marketing Hub.`,
+              desc: d.desc || `Submitted under ${CATEGORY_LABELS[normCat]} on Pioneer Boost Marketing Hub.`,
               creator: (d.creator || "@pioneer").split("•")[0].trim(),
               views: d.promoted ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
               timeAgo: "Verified",
               duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
               category: normCat,
-              categoryLabel: CATEGORY_LABELS[normCat] || normCat,
+              categoryLabel: CATEGORY_LABELS[normCat],
               url,
               promoted: Boolean(d.promoted),
               baseLikes: 24,
               baseSubs: "2.1K",
               _ts: ts
             };
-          });
+          }).filter((item) => Boolean(item.url));
 
           docs.sort((a, b) => b._ts - a._ts);
           firebaseVideos = docs;
@@ -1279,9 +1364,13 @@
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL (Embeds Video Player Directly in Card)
+    // POP-UP FORM: + ADD LINK / PORTAL (Switches directly to matching category)
     // =========================================================================
     window.openAddLinkModal = () => {
+      const catSelect = document.getElementById("portalCategory");
+      if (activeCategory !== "all" && VALID_CATEGORIES.includes(activeCategory)) {
+        catSelect.value = activeCategory;
+      }
       document.getElementById("addLinkModal").style.display = "flex";
       setTimeout(() => document.getElementById("portalTitle").focus(), 60);
     };
@@ -1299,7 +1388,7 @@
 
       const title = titleInput.value.trim();
       let url = urlInput.value.trim();
-      const category = catSelect.value;
+      const category = normalizeCategory(catSelect.value, title);
 
       if (!title || !url) return;
       if (!/^https?:\/\//i.test(url)) {
@@ -1310,7 +1399,7 @@
       submitBtn.textContent = "Publishing...";
 
       const handle = currentUser ? `@${currentUser.username}` : "@pioneer";
-      const categoryLabel = CATEGORY_LABELS[category] || category;
+      const categoryLabel = CATEGORY_LABELS[category];
       const playable = isPlayableVideo(url);
       const localCardId = "portal_" + Date.now();
 
@@ -1324,10 +1413,6 @@
         promoted: false,
         createdAt: serverTimestamp()
       };
-
-      if (playable) {
-        activeInlineCardId = localCardId;
-      }
 
       const prependLocalCard = (idOverride = localCardId) => {
         if (playable) activeInlineCardId = idOverride;
@@ -1350,7 +1435,6 @@
         try {
           localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
         } catch (_) {}
-        renderFeed();
       };
 
       try {
@@ -1362,26 +1446,23 @@
         } else {
           prependLocalCard(localCardId);
         }
-
-        document.getElementById("addLinkForm").reset();
-        window.closeAddLinkModal();
-        showToast(
-          playable
-            ? `🎬 "${title}" embedded directly in your feed!`
-            : `✅ "${title}" added to ${categoryLabel}!`
-        );
       } catch (err) {
         prependLocalCard(localCardId);
-        document.getElementById("addLinkForm").reset();
-        window.closeAddLinkModal();
-        showToast(
-          playable
-            ? `🎬 "${title}" embedded directly in your feed!`
-            : `✅ "${title}" added to your feed!`
-        );
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "🚀 Publish Card to Feed";
+        document.getElementById("addLinkForm").reset();
+        window.closeAddLinkModal();
+
+        // Automatically switch to the exact matching category tab so only matching videos are shown
+        const matchingTabBtn = document.getElementById(`tab-${category}`);
+        window.filterVideos(category, matchingTabBtn);
+
+        showToast(
+          playable
+            ? `🎬 Playing "${title}" inside ${categoryLabel}!`
+            : `✅ "${title}" added to ${categoryLabel}!`
+        );
       }
     };
 
@@ -1491,7 +1572,8 @@
 
     window.directOneClickBoost = async () => {
       const btn = document.getElementById("directBoostBtn");
-      const targetVideo = currentVideo || getAllVideos()[0];
+      const targetVideo = currentVideo || getFilteredVideos()[0] || getAllVideos()[0];
+      const targetCategory = normalizeCategory(targetVideo.category, targetVideo.title, targetVideo.desc);
 
       await triggerDirectPiPayment({
         amount: 1,
@@ -1500,6 +1582,7 @@
           type: "one_click_boost",
           videoId: targetVideo.id,
           title: targetVideo.title,
+          category: targetCategory,
           url: targetVideo.url
         },
         triggerBtn: btn,
@@ -1509,7 +1592,8 @@
             title: `🚀 [BOOSTED] ${targetVideo.title}`,
             desc: targetVideo.desc,
             creator: `${handle} • Tx:${txid.slice(0, 6)}`,
-            category: targetVideo.category || "pi-network",
+            category: targetCategory,
+            categoryLabel: CATEGORY_LABELS[targetCategory],
             url: targetVideo.url,
             promoted: true,
             paymentId,
@@ -1533,7 +1617,7 @@
             renderFeed();
           }
 
-          showToast("✅ 1 Pi Boost Verified! Your spotlight is now live at the top!");
+          showToast(`✅ 1 Pi Boost Verified in ${CATEGORY_LABELS[targetCategory]}!`);
         }
       });
     };
@@ -1560,7 +1644,7 @@
     };
 
     // =========================================================================
-    // SEARCH, FILTER, WATCH MODAL & ENGAGEMENT
+    // SEARCH, CATEGORY FILTERING, WATCH MODAL & ENGAGEMENT
     // =========================================================================
     window.handleLiveSearch = (val) => {
       document.getElementById("clearSearchBtn").style.display = val.trim() ? "flex" : "none";
@@ -1583,17 +1667,31 @@
     };
 
     window.filterVideos = (category, btn) => {
-      activeCategory = category;
+      activeCategory = category === "all" ? "all" : normalizeCategory(category);
       visibleLimit = PAGE_SIZE;
+
+      // Stop any active inline player from a previous category tab
+      if (activeInlineCardId) {
+        const currentPlaying = getAllVideos().find((v) => (v.id || v.title) === activeInlineCardId);
+        if (!currentPlaying || (activeCategory !== "all" && currentPlaying.category !== activeCategory)) {
+          activeInlineCardId = null;
+        }
+      }
+
       document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+      const targetBtn = btn || document.getElementById(`tab-${activeCategory}`);
+      if (targetBtn) targetBtn.classList.add("active");
+
       renderFeed();
     };
 
     window.resetHomeFeed = () => {
       activeInlineCardId = null;
       visibleLimit = PAGE_SIZE;
-      window.clearLiveSearch();
+      const input = document.getElementById("liveSearchInput");
+      input.value = "";
+      searchQuery = "";
+      document.getElementById("clearSearchBtn").style.display = "none";
       window.filterVideos("all", document.getElementById("tab-all"));
       window.closeWatchModal();
     };
@@ -1663,13 +1761,32 @@
       commentList.appendChild(fragment);
     }
 
+    // Only displays related videos from the EXACT SAME matching category
     function renderUpNext() {
       const list = document.getElementById("upNextList");
+      const heading = document.getElementById("upNextHeading");
       list.innerHTML = "";
-      const others = getAllVideos().filter((v) => v.id !== currentVideo.id).slice(0, 4);
+
+      const currentCat = normalizeCategory(currentVideo.category, currentVideo.title, currentVideo.desc);
+      const catLabel = CATEGORY_LABELS[currentCat] || currentCat;
+      heading.textContent = `More in ${catLabel}`;
+
+      const sameCategoryVideos = getAllVideos()
+        .filter((v) => v.id !== currentVideo.id && normalizeCategory(v.category, v.title, v.desc) === currentCat)
+        .slice(0, 4);
+
+      if (sameCategoryVideos.length === 0) {
+        const emptyMsg = document.createElement("div");
+        emptyMsg.style.fontSize = "12px";
+        emptyMsg.style.color = "#888";
+        emptyMsg.textContent = `No other videos in ${catLabel} yet.`;
+        list.appendChild(emptyMsg);
+        return;
+      }
+
       const fragment = document.createDocumentFragment();
 
-      others.forEach((vid) => {
+      sameCategoryVideos.forEach((vid) => {
         const item = document.createElement("div");
         item.className = "up-next-item";
         item.onclick = () => window.openWatchModal(vid);
@@ -1702,7 +1819,7 @@
 
         const meta = document.createElement("div");
         meta.className = "up-next-meta";
-        meta.textContent = `${vid.creator} • ${vid.views || "Recommended"}`;
+        meta.textContent = `${vid.creator} • ${catLabel}`;
 
         info.appendChild(vtitle);
         info.appendChild(meta);
@@ -1737,15 +1854,16 @@
         iframe.loading = "lazy";
         iframe.src = getEmbedUrl(vid.url);
         iframe.title = vid.title || "Pi Boost Video Player";
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         iframe.allowFullscreen = true;
         container.appendChild(iframe);
       }
 
+      const normCat = normalizeCategory(vid.category, vid.title, vid.desc);
       document.getElementById("watchVideoTitle").textContent = vid.title;
       document.getElementById("watchChannelName").textContent = vid.creator;
       document.getElementById("watchChannelAvatar").textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
-      document.getElementById("watchVideoStats").textContent = `${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
+      document.getElementById("watchVideoStats").textContent = `${CATEGORY_LABELS[normCat]} • ${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
       document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
       document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
 
