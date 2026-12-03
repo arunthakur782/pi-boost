@@ -720,7 +720,7 @@
           </select>
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
-          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @1978arun publishes free.
+          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @arunthakur782 publishes free.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitPortalBtn">π Pay 1 Test-Pi &amp; Publish Ad</button>
       </form>
@@ -846,8 +846,8 @@
     const RENDER_BACKEND_URL = "https://pi-boost-backend.onrender.com";
     const PAGE_SIZE = 10;
     const ADMIN_USERNAME = "arunthakur782";
-    const PAYMENT_TIMEOUT_MS = 45000;
-    const BACKEND_REQ_TIMEOUT_MS = 15000;
+    const PAYMENT_TIMEOUT_MS = 120000;
+    const BACKEND_REQ_TIMEOUT_MS = 35000;
 
     // Wake up Render backend during splash screen so Pi payment approvals don't time out
     fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
@@ -1000,8 +1000,7 @@
 
     function isAdminUser(user = currentUser) {
       if (!user) return false;
-      const uname = normalizeHandle(user.username);
-      return uname === ADMIN_USERNAME;
+      return normalizeHandle(user.username) === normalizeHandle(ADMIN_USERNAME);
     }
 
     function syncPortalModalRoleUI() {
@@ -1010,10 +1009,10 @@
       if (!submitBtn || !hintEl) return;
 
       if (isAdminUser()) {
-        hintEl.textContent = "👑 Admin (@1978arun) verified: Publishes directly to the feed for free without Pi payment.";
+        hintEl.textContent = `👑 Admin (@${ADMIN_USERNAME}) verified: Publishes directly to promoted_ads for free without Pi payment.`;
         submitBtn.textContent = "🚀 Publish Link / Portal (Free Admin)";
       } else {
-        hintEl.textContent = "π Non-admin users must complete 1 Test-Pi payment approval & completion via Pi SDK. Admin @1978arun publishes free.";
+        hintEl.textContent = `π Non-admin users must complete 1 Test-Pi payment approval & completion via Pi SDK. Admin @${ADMIN_USERNAME} publishes free.`;
         submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
       }
     }
@@ -1035,16 +1034,7 @@
       }
     }
 
-    function hideToast() {
-      const el = document.getElementById("paymentToast");
-      if (toastTimer) {
-        clearTimeout(toastTimer);
-        toastTimer = null;
-      }
-      if (el) el.style.display = "none";
-    }
-
-    async function postJsonWithTimeout(url, payload, timeoutMs = BACKEND_REQ_TIMEOUT_MS) {
+    async function postJsonSingleAttempt(url, payload, timeoutMs = BACKEND_REQ_TIMEOUT_MS) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = setTimeout(() => {
         if (controller) controller.abort();
@@ -1066,11 +1056,26 @@
         return { ok: res.ok, status: res.status, data };
       } catch (err) {
         if (err && err.name === "AbortError") {
-          throw new Error("Server request timed out. Please try again.");
+          const timeoutErr = new Error("Server request timed out. Please try again.");
+          timeoutErr.retryable = true;
+          throw timeoutErr;
         }
+        err.retryable = true;
         throw err;
       } finally {
         clearTimeout(timer);
+      }
+    }
+
+    async function postJsonWithTimeout(url, payload, timeoutMs = BACKEND_REQ_TIMEOUT_MS) {
+      try {
+        return await postJsonSingleAttempt(url, payload, timeoutMs);
+      } catch (err) {
+        if (err && err.retryable) {
+          showToast("Waking server and retrying...", 8000);
+          return await postJsonSingleAttempt(url, payload, timeoutMs);
+        }
+        throw err;
       }
     }
 
@@ -1595,7 +1600,6 @@
         url = "https://" + url;
       }
 
-      // Ensure authentication is resolved before checking admin status
       if (!currentUser && window.Pi) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Verifying Pi Account...";
@@ -1603,7 +1607,7 @@
       }
       syncPortalModalRoleUI();
 
-      // Admin @1978arun publishes directly for free without Pi.createPayment
+      // Admin @arunthakur782 publishes directly for free without Pi.createPayment
       if (isAdminUser()) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Publishing Free (Admin)...";
@@ -1659,7 +1663,7 @@
         return null;
       }
 
-      if (currentUser) {
+      if (currentUser && currentUser.username) {
         pill.textContent = `@${normalizeHandle(currentUser.username)}`;
         syncPortalModalRoleUI();
         return currentUser;
@@ -1675,7 +1679,7 @@
           const auth = await Promise.race([
             Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
             new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("Pi authentication timed out.")), 15000)
+              setTimeout(() => reject(new Error("Pi authentication timed out.")), 20000)
             )
           ]);
           if (auth && auth.user && auth.user.username) {
@@ -1690,6 +1694,7 @@
           }
           throw new Error("Missing Pi username.");
         } catch (err) {
+          currentUser = null;
           pill.textContent = "Guest Pioneer";
           syncPortalModalRoleUI();
           if (showFeedback) showToast(`⚠️ ${err.message || "Pi login cancelled."}`);
@@ -1736,25 +1741,31 @@
         }
 
         if (triggerBtn) triggerBtn.textContent = "Confirm in Pi...";
-        showToast("Opening Pi Wallet payment...", 8000);
+        showToast("Opening Pi Wallet payment...", 10000);
 
         await new Promise((resolve, reject) => {
           const finishResolve = (val) => {
             if (settled) return;
             settled = true;
-            if (timeoutHandle) clearTimeout(timeoutHandle);
+            if (timeoutHandle) {
+              clearTimeout(timeoutHandle);
+              timeoutHandle = null;
+            }
             resolve(val);
           };
 
           const finishReject = (err) => {
             if (settled) return;
             settled = true;
-            if (timeoutHandle) clearTimeout(timeoutHandle);
+            if (timeoutHandle) {
+              clearTimeout(timeoutHandle);
+              timeoutHandle = null;
+            }
             reject(err instanceof Error ? err : new Error(String(err || "Pi payment failed.")));
           };
 
           timeoutHandle = setTimeout(() => {
-            finishReject(new Error("Pi payment timed out. Please try again."));
+            finishReject(new Error("Pi payment timed out. Check Pi Wallet for pending transactions."));
           }, PAYMENT_TIMEOUT_MS);
 
           try {
@@ -1764,7 +1775,7 @@
                 onReadyForServerApproval: async (paymentId) => {
                   if (settled) return;
                   try {
-                    showToast("Approving payment on server...", 10000);
+                    showToast("Approving payment on server...", 12000);
                     const res = await postJsonWithTimeout(
                       `${RENDER_BACKEND_URL}/api/pi/approve`,
                       { paymentId }
@@ -1779,7 +1790,7 @@
                 onReadyForServerCompletion: async (paymentId, txid) => {
                   if (settled) return;
                   try {
-                    showToast("Completing Pi transaction...", 10000);
+                    showToast("Completing Pi transaction...", 12000);
                     const res = await postJsonWithTimeout(
                       `${RENDER_BACKEND_URL}/api/pi/complete`,
                       { paymentId, txid, metadata }
@@ -1804,8 +1815,12 @@
           }
         });
       } catch (err) {
-        showToast(`❌ ${err.message || "Payment failed."}`, 4500);
+        showToast(`❌ ${err.message || "Payment failed."}`, 5000);
       } finally {
+        if (timeoutHandle) {
+          clearTimeout(timeoutHandle);
+          timeoutHandle = null;
+        }
         isPaymentInFlight = false;
         if (triggerBtn) {
           triggerBtn.disabled = false;
