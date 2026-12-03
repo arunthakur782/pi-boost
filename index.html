@@ -720,7 +720,7 @@
           </select>
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
-          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @arunthakur782 publishes free.
+          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @1978arun publishes free.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitPortalBtn">π Pay 1 Test-Pi &amp; Publish Ad</button>
       </form>
@@ -1010,10 +1010,10 @@
       if (!submitBtn || !hintEl) return;
 
       if (isAdminUser()) {
-        hintEl.textContent = "👑 Admin (@arunthakur782) verified: Publishes directly to the feed for free without Pi payment.";
+        hintEl.textContent = "👑 Admin (@1978arun) verified: Publishes directly to the feed for free without Pi payment.";
         submitBtn.textContent = "🚀 Publish Link / Portal (Free Admin)";
       } else {
-        hintEl.textContent = "π Non-admin users must complete 1 Test-Pi payment approval & completion via Pi SDK. Admin @arunthakur782 publishes free.";
+        hintEl.textContent = "π Non-admin users must complete 1 Test-Pi payment approval & completion via Pi SDK. Admin @1978arun publishes free.";
         submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
       }
     }
@@ -1603,7 +1603,7 @@
       }
       syncPortalModalRoleUI();
 
-      // Admin @arunthakur782 publishes directly for free without Pi.createPayment
+      // Admin @1978arun publishes directly for free without Pi.createPayment
       if (isAdminUser()) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Publishing Free (Admin)...";
