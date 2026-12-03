@@ -1026,9 +1026,10 @@
 
     function isAdminUser(user = currentUser) {
       if (hasAdminOverrideParam()) return true;
-      if (!user) return false;
-      const uname = normalizeHandle(user.username);
-      return Boolean(uname) && uname === normalizeHandle(ADMIN_USERNAME);
+      const candidate = user && typeof user === "object"
+        ? (user.username || user.user?.username || "")
+        : user;
+      return normalizeHandle(candidate) === normalizeHandle(ADMIN_USERNAME);
     }
 
     function syncPortalModalRoleUI() {
@@ -1629,7 +1630,7 @@
         url = "https://" + url;
       }
 
-      if (!currentUser && window.Pi) {
+      if (!isAdminUser() && window.Pi) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Verifying Pi Account...";
         await window.authenticatePioneer(false);
