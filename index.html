@@ -833,6 +833,19 @@
     const RENDER_BACKEND_URL = "https://pi-boost-backend.onrender.com";
     const PAGE_SIZE = 10;
 
+    // Wake up Render backend during splash screen so Pi payment approvals don't time out
+    fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
+
+    // Initialize Pi SDK once on startup in Testnet Sandbox mode (sandbox: true)
+    let piSdkInitialized = false;
+    function initPiSdkOnce() {
+      if (window.Pi && !piSdkInitialized) {
+        Pi.init({ version: "2.0", sandbox: true });
+        piSdkInitialized = true;
+      }
+    }
+    initPiSdkOnce();
+
     const firebaseConfig = {
       apiKey: "AIzaSyDBIGIoH99Q64KG0p-3BLx5vPoYtUfU6-8",
       authDomain: "pi-boost-1c4aa.firebaseapp.com",
@@ -1498,7 +1511,7 @@
     };
 
     // =========================================================================
-    // PI SDK AUTHENTICATION & DIRECT ONE-CLICK PI MAINNET PAYMENT FLOW
+    // PI SDK AUTHENTICATION & DIRECT ONE-CLICK PI TESTNET PAYMENT FLOW
     // =========================================================================
     async function onIncompletePaymentFound(payment) {
       try {
@@ -1521,7 +1534,7 @@
       if (currentUser) return currentUser;
 
       try {
-        Pi.init({ version: "2.0", sandbox: false });
+        initPiSdkOnce();
         const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
         currentUser = auth.user;
         pill.textContent = `@${currentUser.username}`;
@@ -1754,7 +1767,6 @@
       const handle = currentUser ? `@${currentUser.username}` : "@GuestPioneer";
       const state = ensureEngagementState(currentVideo);
 
-      // Optimistic local update
       state.comments.unshift({
         user: handle,
         time: "Just now",
@@ -1768,7 +1780,6 @@
       saveEngagement();
       renderWatchUI();
 
-      // Persist to Firestore subcollection
       if (db) {
         try {
           const docId = getVideoDocId(currentVideo);
