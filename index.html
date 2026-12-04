@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
     /* 10-Second Video Logo Opening Splash Screen */
@@ -918,11 +918,12 @@
     // Wake up Render backend during splash screen so Pi payment approvals don't time out
     fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
 
-    // Initialize Pi SDK once on startup in Testnet Sandbox mode (sandbox: true)
+    // Initialize Pi SDK once on startup: sandbox=true only on sandbox.minepi.com, false on mobile Pi Browser (Testnet & Mainnet)
     let piSdkInitialized = false;
     function initPiSdkOnce() {
       if (window.Pi && !piSdkInitialized) {
-        Pi.init({ version: "2.0", sandbox: true });
+        const isDesktopSandbox = window.location.hostname === "sandbox.minepi.com";
+        Pi.init({ version: "2.0", sandbox: isDesktopSandbox });
         piSdkInitialized = true;
       }
     }
@@ -1074,6 +1075,7 @@
     let activeInlineCardId = null;
     let engagementMap = {};
     let currentUser = null;
+    let currentAccessToken = null;
     let authPromise = null;
     let isPaymentInFlight = false;
     let toastTimer = null;
@@ -1254,9 +1256,13 @@
       }, timeoutMs);
 
       try {
+        const headers = { "Content-Type": "application/json" };
+        if (currentAccessToken) {
+          headers["Authorization"] = `Bearer ${currentAccessToken}`;
+        }
         const res = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify(payload),
           signal: controller ? controller.signal : undefined
         });
@@ -1862,7 +1868,13 @@
     // =========================================================================
     async function onIncompletePaymentFound(payment) {
       try {
-        await postJsonWithTimeout(`${RENDER_BACKEND_URL}/api/pi/incomplete`, { payment });
+        const paymentId = payment?.identifier || payment?.paymentId || "";
+        const txid = payment?.transaction?.txid || "";
+        await postJsonWithTimeout(`${RENDER_BACKEND_URL}/api/pi/incomplete`, {
+          payment,
+          paymentId,
+          txid
+        });
       } catch (err) {
         console.error("Incomplete payment recovery error:", err);
       }
@@ -1890,11 +1902,12 @@
           const auth = await Promise.race([
             Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
             new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("Pi authentication timed out.")), 20000)
+              setTimeout(() => reject(new Error("Pi authentication timed out.")), 25000)
             )
           ]);
           const uname = extractAuthenticatedUsername(auth);
           if (uname) {
+            currentAccessToken = auth.accessToken || null;
             currentUser = {
               ...(auth.user || {}),
               username: uname
@@ -1910,6 +1923,7 @@
           throw new Error("Missing Pi username.");
         } catch (err) {
           currentUser = null;
+          currentAccessToken = null;
           syncPortalModalRoleUI();
           if (showFeedback) showToast(`⚠️ ${err.message || "Pi login cancelled."}`);
           return null;
@@ -1948,6 +1962,7 @@
       let timeoutHandle = null;
 
       try {
+        initPiSdkOnce();
         if (!currentUser) {
           await window.authenticatePioneer(false);
         }
@@ -1985,7 +2000,7 @@
 
           try {
             Pi.createPayment(
-              { amount, memo, metadata },
+              { amount: Number(amount), memo, metadata },
               {
                 onReadyForServerApproval: async (paymentId) => {
                   if (settled) return;
@@ -1993,13 +2008,18 @@
                     showToast("Approving payment on server...", 12000);
                     const res = await postJsonWithTimeout(
                       `${RENDER_BACKEND_URL}/api/pi/approve`,
-                      { paymentId }
+                      {
+                        paymentId,
+                        accessToken: currentAccessToken,
+                        uid: currentUser?.uid,
+                        username: currentUser?.username
+                      }
                     );
                     if (!res.ok) {
-                      throw new Error(res.data?.error || `Server approval failed (${res.status})`);
+                      console.warn("Approval attempt returned non-OK, Pi SDK will retry if needed:", res.status, res.data);
                     }
                   } catch (err) {
-                    finishReject(err);
+                    console.warn("Approval network retry pending:", err);
                   }
                 },
                 onReadyForServerCompletion: async (paymentId, txid) => {
@@ -2008,9 +2028,16 @@
                     showToast("Completing Pi transaction...", 12000);
                     const res = await postJsonWithTimeout(
                       `${RENDER_BACKEND_URL}/api/pi/complete`,
-                      { paymentId, txid, metadata }
+                      {
+                        paymentId,
+                        txid,
+                        metadata,
+                        accessToken: currentAccessToken,
+                        uid: currentUser?.uid,
+                        username: currentUser?.username
+                      }
                     );
-                    if (!res.ok || !res.data || res.data.verified === false) {
+                    if (!res.ok || (res.data && res.data.verified === false)) {
                       throw new Error(res.data?.error || "Payment verification failed");
                     }
                     if (typeof onSuccess === "function") {
