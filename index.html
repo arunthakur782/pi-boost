@@ -12,7 +12,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
-    /* 5-Second Video Logo Opening Splash Screen */
+    /* 10-Second Video Logo Opening Splash Screen */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -25,7 +25,7 @@
       text-align: center;
       padding: 24px;
       will-change: opacity;
-      animation: splashFadeOut 0.5s ease-out 4.5s forwards;
+      animation: splashFadeOut 0.5s ease-out 9.5s forwards;
     }
     .splash-logo-box {
       width: 172px;
@@ -77,7 +77,7 @@
       background: linear-gradient(90deg, #f5b400, #ff9800);
       transform-origin: left center;
       will-change: transform;
-      animation: loadScale 5s linear forwards;
+      animation: loadScale 10s linear forwards;
     }
     @keyframes splashEnter {
       from { opacity: 0; transform: scale(0.92) translateY(8px); }
@@ -633,7 +633,7 @@
 </head>
 <body>
 
-  <!-- 5-Second Opening Splash Screen Video Logo -->
+  <!-- 10-Second Opening Splash Screen Video Logo -->
   <div id="splashScreen">
     <div class="splash-logo-box">
       <video
@@ -950,7 +950,7 @@
       "knowledge": "Knowledgeful Videos"
     };
 
-    // Start 5-second splash video immediately and transition to main home page at 5 seconds
+    // Start 10-second splash video immediately and transition to main home page at 10 seconds
     const splashVideoEl = document.getElementById("splashLogoVideo");
     if (splashVideoEl) {
       splashVideoEl.play().catch(() => {});
@@ -961,7 +961,7 @@
         if (splashVideoEl) splashVideoEl.pause();
         splash.style.display = "none";
       }
-    }, 5000);
+    }, 10000);
 
     const defaultVideos = [
       {
