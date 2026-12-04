@@ -174,6 +174,18 @@
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; cursor: pointer; }
+    .admin-free-btn {
+      background: linear-gradient(135deg, #2e7d32, #4caf50);
+      color: #fff;
+      border: 1px solid #81c784;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .admin-free-btn:hover { filter: brightness(1.08); }
     .add-portal-btn {
       background: #222;
       color: #ffd54f;
@@ -472,6 +484,10 @@
       cursor: pointer;
       margin-top: 4px;
     }
+    .submit-portal-btn.admin-mode {
+      background: linear-gradient(135deg, #2e7d32, #4caf50);
+      color: #fff;
+    }
     .submit-portal-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* Watch Modal */
@@ -650,6 +666,7 @@
 
     <div class="header-actions">
       <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet">Connecting Pi...</span>
+      <button class="admin-free-btn" id="adminFreePublishBtn" onclick="openAdminFreePublishModal()" style="display: none;">👑 Admin Free Publish</button>
       <button class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
       <button class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
     </div>
@@ -686,7 +703,7 @@
   <div class="modal" id="addLinkModal" onclick="if(event.target===this) closeAddLinkModal()">
     <div class="add-modal-box">
       <div class="add-modal-header">
-        <h2>➕ Add Link / Portal</h2>
+        <h2 id="addModalHeading">➕ Add Link / Portal</h2>
         <button class="close-modal-x" onclick="closeAddLinkModal()">✕</button>
       </div>
       <form id="addLinkForm" onsubmit="submitNewLinkPortal(event)">
@@ -704,7 +721,7 @@
           <input
             type="url"
             id="portalUrl"
-            placeholder="https://www.youtube.com/watch?v=... or https://example.com/video.mp4"
+            placeholder="https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4"
             required
           />
         </div>
@@ -883,17 +900,11 @@
           if (controller) controller.abort();
         }, 25000);
         try {
-          await fetch(`${RENDER_BACKEND_URL}/health`, {
+          await fetch(RENDER_BACKEND_URL, {
             method: "GET",
-            mode: "cors",
+            mode: "no-cors",
             signal: controller ? controller.signal : undefined
-          }).catch(() =>
-            fetch(RENDER_BACKEND_URL, {
-              method: "GET",
-              mode: "no-cors",
-              signal: controller ? controller.signal : undefined
-            })
-          );
+          });
           return true;
         } catch (_) {
           return false;
@@ -917,8 +928,8 @@
       measurementId: "G-W4H010BQXJ"
     };
 
-    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v8";
-    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v8";
+    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v9";
+    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v9";
     const VALID_CATEGORIES = ["sports", "gaming", "store", "pi-network", "bhakti", "knowledge"];
 
     const CATEGORY_LABELS = {
@@ -1089,17 +1100,29 @@
       return normalizeHandle(candidate) === normalizeHandle(ADMIN_USERNAME);
     }
 
-    function syncPortalModalRoleUI() {
+    function syncRoleUI() {
+      const adminBtn = document.getElementById("adminFreePublishBtn");
       const submitBtn = document.getElementById("submitPortalBtn");
       const hintEl = document.getElementById("portalPublishHint");
+      const headingEl = document.getElementById("addModalHeading");
+      const adminActive = isAdminUser();
+
+      if (adminBtn) {
+        adminBtn.style.display = adminActive ? "inline-flex" : "none";
+      }
+
       if (!submitBtn || !hintEl) return;
 
-      if (isAdminUser()) {
+      if (adminActive) {
+        if (headingEl) headingEl.textContent = "👑 Admin Free Link / Portal";
         hintEl.textContent = `Admin (@${ADMIN_USERNAME}) verified: Publishes directly to promoted_ads for free without Pi payment.`;
-        submitBtn.textContent = "Publish Link / Portal (Free Admin)";
+        submitBtn.textContent = "👑 Publish Free to promoted_ads (Admin)";
+        submitBtn.classList.add("admin-mode");
       } else {
+        if (headingEl) headingEl.textContent = "➕ Add Link / Portal";
         hintEl.textContent = `Publishing an ad requires 1 Test-Pi payment approval & completion via Pi SDK. Admin @${ADMIN_USERNAME} publishes free.`;
-        submitBtn.textContent = "Pay 1 Test-Pi & Publish Ad";
+        submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
+        submitBtn.classList.remove("admin-mode");
       }
     }
 
@@ -1511,6 +1534,7 @@
       updateLoadMoreControls(filtered.length, Math.min(visibleLimit, filtered.length));
     };
 
+    syncRoleUI();
     renderFeed();
 
     let db = null;
@@ -1568,7 +1592,7 @@
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL (ADMIN FREE PUBLISH vs TEST-PI PAYMENT)
+    // POP-UP FORM: + ADD LINK / PORTAL & ADMIN FREE PUBLISH TO promoted_ads
     // =========================================================================
     window.openAddLinkModal = async () => {
       const catSelect = document.getElementById("portalCategory");
@@ -1578,7 +1602,28 @@
       if (!currentUser) {
         await window.authenticatePioneer(false);
       }
-      syncPortalModalRoleUI();
+      syncRoleUI();
+      document.getElementById("addLinkModal").style.display = "flex";
+      setTimeout(() => document.getElementById("portalTitle").focus(), 60);
+    };
+
+    window.openAdminFreePublishModal = async () => {
+      if (!currentUser) {
+        await window.authenticatePioneer(false);
+      }
+      if (!isAdminUser()) {
+        showToast(`Admin free publish is restricted to @${ADMIN_USERNAME}.`);
+        return;
+      }
+      const urlInput = document.getElementById("portalUrl");
+      if (urlInput && !urlInput.value.trim()) {
+        urlInput.value = "https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4";
+      }
+      const catSelect = document.getElementById("portalCategory");
+      if (activeCategory !== "all" && VALID_CATEGORIES.includes(activeCategory)) {
+        catSelect.value = activeCategory;
+      }
+      syncRoleUI();
       document.getElementById("addLinkModal").style.display = "flex";
       setTimeout(() => document.getElementById("portalTitle").focus(), 60);
     };
@@ -1605,7 +1650,8 @@
         category,
         categoryLabel,
         url,
-        promoted: Boolean(paymentProof),
+        promoted: true,
+        adminFreePublish: Boolean(adminBypass && !paymentProof),
         ...(paymentProof ? { paymentId: paymentProof.paymentId, txid: paymentProof.txid } : {}),
         createdAt: serverTimestamp()
       };
@@ -1620,7 +1666,7 @@
           category,
           categoryLabel,
           url,
-          promoted: Boolean(paymentProof),
+          promoted: true,
           views: paymentProof ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
           timeAgo: "Just now",
           duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
@@ -1653,9 +1699,9 @@
       window.filterVideos(category, matchingTabBtn);
 
       showToast(
-        playable
-          ? `Playing "${title}" inside ${categoryLabel}!`
-          : `"${title}" added to ${categoryLabel}!`
+        adminBypass && !paymentProof
+          ? `Published "${title}" free to promoted_ads as @${ADMIN_USERNAME}!`
+          : (playable ? `Playing "${title}" inside ${categoryLabel}!` : `"${title}" added to ${categoryLabel}!`)
       );
     }
 
@@ -1680,7 +1726,7 @@
         submitBtn.textContent = "Verifying Pi Account...";
         await window.authenticatePioneer(false);
       }
-      syncPortalModalRoleUI();
+      syncRoleUI();
 
       if (isAdminUser()) {
         submitBtn.disabled = true;
@@ -1689,7 +1735,7 @@
           await publishAdToFirestore({ title, url, category, paymentProof: null });
         } finally {
           submitBtn.disabled = false;
-          syncPortalModalRoleUI();
+          syncRoleUI();
         }
         return;
       }
@@ -1713,7 +1759,7 @@
           });
         }
       });
-      syncPortalModalRoleUI();
+      syncRoleUI();
     };
 
     // =========================================================================
@@ -1723,7 +1769,7 @@
       const paymentId = payment?.identifier || payment?.id || payment?.paymentId;
       try {
         showToast("Resolving incomplete Pi payment...", 8000);
-        await postBackendJson("/api/pi/incomplete", { paymentId, payment });
+        await postBackendJson("/incomplete", { paymentId, payment });
       } catch (err) {
         console.error("Incomplete payment recovery error:", err);
       }
@@ -1740,14 +1786,14 @@
         } else {
           pill.textContent = "Guest Pioneer";
         }
-        syncPortalModalRoleUI();
+        syncRoleUI();
         if (showFeedback) showToast("Open in Pi Browser to connect Pi Wallet.");
         return currentUser;
       }
 
       if (currentUser && currentUser.username) {
         pill.textContent = `@${normalizeHandle(currentUser.username)}`;
-        syncPortalModalRoleUI();
+        syncRoleUI();
         return currentUser;
       }
 
@@ -1777,14 +1823,14 @@
             accessToken: auth.accessToken || null,
             username: uname
           };
-          pill.textContent = `@${currentUser.username}`;
-          syncPortalModalRoleUI();
+          pill.textContent = isAdminUser(currentUser) ? `@${currentUser.username} (Admin)` : `@${currentUser.username}`;
+          syncRoleUI();
           if (showFeedback) showToast(`Connected as @${currentUser.username}`);
           return currentUser;
         } catch (err) {
           currentUser = null;
           pill.textContent = hasAdminOverrideParam() ? `@${normalizeHandle(ADMIN_USERNAME)} (Admin)` : "Guest Pioneer";
-          syncPortalModalRoleUI();
+          syncRoleUI();
           if (showFeedback) showToast(`${err.message || "Pi login failed."}`);
           return null;
         } finally {
@@ -1871,7 +1917,7 @@
                   try {
                     if (triggerBtn) triggerBtn.textContent = "Approving...";
                     showToast("Approving payment with Render backend...", 15000);
-                    const res = await postBackendJson("/api/pi/approve", {
+                    const res = await postBackendJson("/approve", {
                       paymentId,
                       username: currentUser.username
                     });
@@ -1887,7 +1933,7 @@
                   try {
                     if (triggerBtn) triggerBtn.textContent = "Completing...";
                     showToast("Completing & verifying Pi transaction...", 15000);
-                    const res = await postBackendJson("/api/pi/complete", {
+                    const res = await postBackendJson("/complete", {
                       paymentId,
                       txid,
                       username: currentUser.username,
