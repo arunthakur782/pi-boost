@@ -649,7 +649,7 @@
 <body>
 
   <!-- 10-Second Opening Splash Screen Video Logo -->
-  <div id="splashScreen">
+  <div id="splashScreen" onclick="unmuteAndChimeSplash()">
     <div class="splash-logo-box">
       <video
         id="splashLogoVideo"
@@ -784,6 +784,7 @@
             type="text"
             id="portalTitle"
             placeholder="e.g., Pi Marketplace Video or Direct MP4 Stream"
+            oninput="autoDetectFormCategory()"
             required
           />
         </div>
@@ -793,12 +794,14 @@
             type="url"
             id="portalUrl"
             placeholder="https://www.youtube.com/watch?v=... or https://example.com/video.mp4"
+            oninput="autoDetectFormCategory()"
+            onpaste="setTimeout(autoDetectFormCategory, 20)"
             required
           />
         </div>
         <div class="form-group">
           <label for="portalCategory">Category</label>
-          <select id="portalCategory" required>
+          <select id="portalCategory" onchange="portalCategoryManuallyChanged = true" required>
             <option value="sports">🏆 Sports</option>
             <option value="gaming">🎮 Gaming &amp; Apps</option>
             <option value="store">🛒 Pi Stores</option>
@@ -971,11 +974,68 @@
       "cartoons": "Cartoons"
     };
 
-    // Start 10-second splash video immediately and transition to main home page at 10 seconds
-    const splashVideoEl = document.getElementById("splashLogoVideo");
-    if (splashVideoEl) {
-      splashVideoEl.play().catch(() => {});
+    // Clean Web Audio API Startup Chime + Splash Video Unmute
+    let startupChimePlayed = false;
+    function playWelcomeChime() {
+      if (startupChimePlayed) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const now = ctx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 0.6);
+        });
+        if (ctx.state === "running") {
+          startupChimePlayed = true;
+        }
+      } catch (_) {}
     }
+
+    const splashVideoEl = document.getElementById("splashLogoVideo");
+    window.unmuteAndChimeSplash = () => {
+      playWelcomeChime();
+      if (splashVideoEl) {
+        splashVideoEl.muted = false;
+        splashVideoEl.volume = 0.85;
+        splashVideoEl.play().catch(() => {});
+      }
+    };
+
+    if (splashVideoEl) {
+      splashVideoEl.muted = false;
+      splashVideoEl.volume = 0.85;
+      splashVideoEl.play().then(() => {
+        playWelcomeChime();
+      }).catch(() => {
+        splashVideoEl.muted = true;
+        splashVideoEl.play().catch(() => {});
+      });
+    }
+    playWelcomeChime();
+    ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        const splash = document.getElementById("splashScreen");
+        if (splash && splash.style.display !== "none") {
+          window.unmuteAndChimeSplash();
+        }
+      }, { once: true, passive: true });
+    });
+
     setTimeout(() => {
       const splash = document.getElementById("splashScreen");
       if (splash) {
@@ -1115,6 +1175,7 @@
     let searchDebounceTimer = null;
     let unsubStatsListener = null;
     let unsubCommentsListener = null;
+    window.portalCategoryManuallyChanged = false;
 
     let manualAdminUnlocked = false;
     let loggedOutFromPiAdmin = false;
@@ -1413,7 +1474,33 @@
         : rawUrl;
     }
 
-    function normalizeCategory(rawCat, title = "", desc = "") {
+    function detectCategoryFromKeywords(text = "", url = "") {
+      const hay = `${text} ${url}`.toLowerCase();
+      if (/\b(cartoon|cartoons|animation|animated|anime|kids|nursery|rhymes|chhota bheem|tom and jerry|doraemon|motu patlu|peppa|mickey|disney|pixar|cocofelon|cocomelon)\b/.test(hay)) {
+        return "cartoons";
+      }
+      if (/\b(cricket|football|soccer|sport|sports|match|ipl|t20|world cup|league|fantasy|tennis|kabaddi|badminton|olympic|espn|icc)\b/.test(hay)) {
+        return "sports";
+      }
+      if (/\b(bhakti|bhajan|mantra|aarti|chalisa|shiv|krishna|hanuman|ram|durga|ganesh|kirtan|devotional|temple|stotra)\b/.test(hay)) {
+        return "bhakti";
+      }
+      if (/\b(agriculture|farming|farmer|kisan|crop|harvest|tractor|organic|store|mall|shop|buy|sell|market|marketplace|ecommerce|product|unboxing|gadget)\b/.test(hay)) {
+        return "store";
+      }
+      if (/\b(game|gaming|gameplay|app|apps|play|loot|apk|unreal|unity|pubg|bgmi|freefire|minecraft|roblox|steam)\b/.test(hay)) {
+        return "gaming";
+      }
+      if (/\b(knowledge|learn|learning|course|tutorial|guide|masterclass|study|science|history|tech|technology|coding|programming|lecture|education|explained)\b/.test(hay)) {
+        return "knowledge";
+      }
+      if (/\b(pi network|minepi|pinetwork|pi browser|pi coin|mainnet|kyc|pioneer|picoin|web3)\b/.test(hay)) {
+        return "pi-network";
+      }
+      return null;
+    }
+
+    function normalizeCategory(rawCat, title = "", desc = "", url = "") {
       const clean = String(rawCat || "").trim().toLowerCase();
       if (VALID_CATEGORIES.includes(clean)) return clean;
       if (clean === "app" || clean === "apps" || clean === "game") return "gaming";
@@ -1423,15 +1510,20 @@
       if (clean === "education" || clean === "tutorial" || clean === "learn") return "knowledge";
       if (clean === "cartoon" || clean === "animation" || clean === "kids") return "cartoons";
 
-      const hay = `${title} ${desc}`.toLowerCase();
-      if (/\b(cricket|football|sport|match|league|fantasy)\b/.test(hay)) return "sports";
-      if (/\b(game|gaming|app|play|loot|apk)\b/.test(hay)) return "gaming";
-      if (/\b(store|mall|shop|buy|market|ecommerce)\b/.test(hay)) return "store";
-      if (/\b(bhakti|bhajan|mantra|aarti|shiv|krishna|hanuman|ram)\b/.test(hay)) return "bhakti";
-      if (/\b(knowledge|learn|course|tutorial|guide|masterclass|study)\b/.test(hay)) return "knowledge";
-      if (/\b(cartoon|cartoons|animation|animated|anime|kids|chhota bheem|tom and jerry)\b/.test(hay)) return "cartoons";
-      return "pi-network";
+      return detectCategoryFromKeywords(`${title} ${desc}`, url) || "pi-network";
     }
+
+    window.autoDetectFormCategory = () => {
+      if (window.portalCategoryManuallyChanged) return;
+      const titleVal = document.getElementById("portalTitle")?.value || "";
+      const urlVal = document.getElementById("portalUrl")?.value || "";
+      const catSelect = document.getElementById("portalCategory");
+      if (!catSelect) return;
+      const detected = detectCategoryFromKeywords(titleVal, urlVal);
+      if (detected && VALID_CATEGORIES.includes(detected)) {
+        catSelect.value = detected;
+      }
+    };
 
     function getVideoDocId(vid) {
       const raw = String(vid.id || vid.title || "default_item");
@@ -1455,7 +1547,7 @@
         const key = item.id || `${item.category}_${item.url}_${item.title}`;
         if (seenIds.has(key)) continue;
         seenIds.add(key);
-        const normCat = normalizeCategory(item.category, item.title, item.desc);
+        const normCat = normalizeCategory(item.category, item.title, item.desc, item.url);
         combined.push({
           ...item,
           category: normCat,
@@ -1468,7 +1560,7 @@
     function getFilteredVideos() {
       const q = searchQuery.trim().toLowerCase();
       return getAllVideos().filter((vid) => {
-        const normCat = normalizeCategory(vid.category, vid.title, vid.desc);
+        const normCat = normalizeCategory(vid.category, vid.title, vid.desc, vid.url);
         if (activeCategory !== "all" && normCat !== activeCategory) {
           return false;
         }
@@ -1529,7 +1621,7 @@
       activeInlineCardId = vid.id || vid.title;
       thumbWrap.classList.add("is-playing");
 
-      const normCat = normalizeCategory(vid.category, vid.title, vid.desc);
+      const normCat = normalizeCategory(vid.category, vid.title, vid.desc, vid.url);
       const catTag = document.createElement("span");
       catTag.className = vid.promoted ? "yt-category-tag boosted" : "yt-category-tag";
       catTag.textContent = vid.promoted
@@ -1565,7 +1657,7 @@
 
     function populateThumbPreview(thumbWrap, vid) {
       thumbWrap.innerHTML = "";
-      const normCat = normalizeCategory(vid.category, vid.title, vid.desc);
+      const normCat = normalizeCategory(vid.category, vid.title, vid.desc, vid.url);
       const thumbUrl = getThumbnailUrl(vid.url);
       const directVid = isDirectVideoFile(vid.url);
 
@@ -1762,8 +1854,8 @@
           const docs = snapshot.docs.map((docSnap) => {
             const d = docSnap.data();
             const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : Date.now();
-            const normCat = normalizeCategory(d.category, d.title, d.desc);
             const url = (d.url || "").trim();
+            const normCat = normalizeCategory(d.category, d.title, d.desc, url);
             const playable = isPlayableVideo(url);
             return {
               id: docSnap.id,
@@ -1804,6 +1896,7 @@
     // POP-UP FORM: + ADD LINK / PORTAL (ADMIN FREE PUBLISH vs TEST-PI PAYMENT)
     // =========================================================================
     window.openAddLinkModal = async () => {
+      window.portalCategoryManuallyChanged = false;
       const catSelect = document.getElementById("portalCategory");
       if (activeCategory !== "all" && VALID_CATEGORIES.includes(activeCategory)) {
         catSelect.value = activeCategory;
@@ -1884,6 +1977,7 @@
       }
 
       document.getElementById("addLinkForm").reset();
+      window.portalCategoryManuallyChanged = false;
       window.closeAddLinkModal();
 
       const matchingTabBtn = document.getElementById(`tab-${category}`);
@@ -1905,12 +1999,15 @@
 
       const title = titleInput.value.trim();
       let url = urlInput.value.trim();
-      const category = normalizeCategory(catSelect.value, title);
-
       if (!title || !url) return;
       if (!/^https?:\/\//i.test(url)) {
         url = "https://" + url;
       }
+
+      const detectedCat = !window.portalCategoryManuallyChanged
+        ? detectCategoryFromKeywords(title, url)
+        : null;
+      const category = normalizeCategory(detectedCat || catSelect.value, title, "", url);
 
       if (!isAdminUser() && window.Pi) {
         submitBtn.disabled = true;
@@ -2166,7 +2263,7 @@
     window.directOneClickBoost = async () => {
       const btn = document.getElementById("directBoostBtn");
       const targetVideo = currentVideo || getFilteredVideos()[0] || getAllVideos()[0];
-      const targetCategory = normalizeCategory(targetVideo.category, targetVideo.title, targetVideo.desc);
+      const targetCategory = normalizeCategory(targetVideo.category, targetVideo.title, targetVideo.desc, targetVideo.url);
 
       await triggerDirectPiPayment({
         amount: 1,
@@ -2492,12 +2589,12 @@
       const heading = document.getElementById("upNextHeading");
       list.innerHTML = "";
 
-      const currentCat = normalizeCategory(currentVideo.category, currentVideo.title, currentVideo.desc);
+      const currentCat = normalizeCategory(currentVideo.category, currentVideo.title, currentVideo.desc, currentVideo.url);
       const catLabel = CATEGORY_LABELS[currentCat] || currentCat;
       heading.textContent = `More in ${catLabel}`;
 
       const sameCategoryVideos = getAllVideos()
-        .filter((v) => v.id !== currentVideo.id && normalizeCategory(v.category, v.title, v.desc) === currentCat)
+        .filter((v) => v.id !== currentVideo.id && normalizeCategory(v.category, v.title, v.desc, v.url) === currentCat)
         .slice(0, 4);
 
       if (sameCategoryVideos.length === 0) {
@@ -2584,7 +2681,7 @@
         container.appendChild(iframe);
       }
 
-      const normCat = normalizeCategory(vid.category, vid.title, vid.desc);
+      const normCat = normalizeCategory(vid.category, vid.title, vid.desc, vid.url);
       document.getElementById("watchVideoTitle").textContent = vid.title;
       document.getElementById("watchChannelName").textContent = vid.creator;
       document.getElementById("watchChannelAvatar").textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
