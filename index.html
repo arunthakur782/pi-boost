@@ -120,7 +120,8 @@
       transform: translateY(-1px) scale(1.04);
       box-shadow: 0 6px 18px rgba(245, 180, 0, 0.65);
     }
-    .header-logo-img {
+    .header-logo-img,
+    .header-logo-video {
       width: 100%;
       height: 100%;
       border-radius: 50%;
@@ -174,6 +175,23 @@
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; cursor: pointer; }
+    .admin-auth-btn {
+      background: #1d1d1d;
+      color: #ffd54f;
+      border: 1px solid #7a5c0c;
+      padding: 8px 13px;
+      border-radius: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .admin-auth-btn:hover { background: #2a220c; }
+    .admin-auth-btn.unlocked {
+      background: #1b3820;
+      color: #a5d6a7;
+      border-color: #4caf50;
+    }
     .admin-free-btn {
       background: linear-gradient(135deg, #2e7d32, #4caf50);
       color: #fff;
@@ -410,7 +428,7 @@
     .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); align-items: flex-start; justify-content: center; padding: 14px; z-index: 60; overflow-y: auto; }
     .modal-box { background: #181818; padding: 18px; border-radius: 14px; width: 100%; max-width: 780px; border: 1px solid #2e2e2e; margin: auto; }
 
-    /* Add Link / Portal Pop-up Form Modal */
+    /* Add Link / Admin Login Pop-up Form Modal */
     .add-modal-box {
       background: #181818;
       padding: 22px;
@@ -489,6 +507,18 @@
       color: #fff;
     }
     .submit-portal-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .logout-admin-btn {
+      width: 100%;
+      background: #261414;
+      color: #ff8a80;
+      border: 1px solid #7f1d1d;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
 
     /* Watch Modal */
     .watch-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -623,7 +653,7 @@
   <div id="splashScreen">
     <div class="splash-logo-box">
       <img
-        src="pioneer-boost-3d-logo.png"
+        src="pioneer-boost-3d-logo.png?v=20261204"
         alt="Pioneer Boost Pi 3D Logo"
         class="splash-logo-img"
         onerror="this.onerror=null;this.src=window.__PIONEER_3D_LOGO_SVG__;"
@@ -634,16 +664,19 @@
     <div class="splash-loader"><div class="splash-loader-bar"></div></div>
   </div>
 
-  <!-- Top Navigation Header with 3D Pioneer Boost Pi Logo -->
+  <!-- Top Navigation Header with Animated Video Logo -->
   <header>
     <div class="logo-wrap" onclick="resetHomeFeed()">
       <div class="header-logo-3d-frame">
-        <img
-          src="pioneer-boost-3d-logo.png"
-          alt="Pioneer Boost Pi 3D Logo"
-          class="header-logo-img"
-          onerror="this.onerror=null;this.src=window.__PIONEER_3D_LOGO_SVG__;"
-        />
+        <video
+          src="https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4"
+          class="header-logo-video"
+          autoplay
+          loop
+          muted
+          playsinline
+          aria-label="Pioneer Boost Animated Logo"
+        ></video>
       </div>
       <div class="logo-text-wrap">
         <div class="logo-text">Pioneer Boost <span class="accent">Marketing Hub</span></div>
@@ -666,6 +699,7 @@
 
     <div class="header-actions">
       <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet">Connecting Pi...</span>
+      <button class="admin-auth-btn" id="adminLoginBtn" onclick="openAdminLoginModal()">🔐 Admin Login</button>
       <button class="admin-free-btn" id="adminFreePublishBtn" onclick="openAdminFreePublishModal()" style="display: none;">👑 Admin Free Publish</button>
       <button class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
       <button class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
@@ -698,6 +732,41 @@
 
   <!-- Live Status Toast -->
   <div id="paymentToast"></div>
+
+  <!-- Pop-up Form Modal: In-App Admin Login with Password -->
+  <div class="modal" id="adminLoginModal" onclick="if(event.target===this) closeAdminLoginModal()">
+    <div class="add-modal-box">
+      <div class="add-modal-header">
+        <h2>🔐 Admin Login (@1978arun)</h2>
+        <button class="close-modal-x" onclick="closeAdminLoginModal()">✕</button>
+      </div>
+      <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
+        <div class="form-group">
+          <label for="adminUsernameInput">Admin Pi Username</label>
+          <input
+            type="text"
+            id="adminUsernameInput"
+            value="1978arun"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="adminPasswordInput">Admin Password</label>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            placeholder="Enter admin password"
+            required
+          />
+        </div>
+        <div class="portal-publish-hint">
+          Pi username <strong>@1978arun</strong> auto-unlocks Admin Free Publish in Pi Browser. Outside Pi Browser, enter your password here to unlock admin publishing for this session.
+        </div>
+        <button type="submit" class="submit-portal-btn admin-mode">Unlock Admin Access</button>
+        <button type="button" class="logout-admin-btn" id="logoutAdminBtn" onclick="logoutAdminSession()" style="display: none;">Lock / Sign Out Admin Session</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Pop-up Form Modal: + Add Link / Portal -->
   <div class="modal" id="addLinkModal" onclick="if(event.target===this) closeAddLinkModal()">
@@ -737,7 +806,7 @@
           </select>
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
-          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @arunthakur782 publishes free.
+          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @1978arun publishes free.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitPortalBtn">π Pay 1 Test-Pi &amp; Publish Ad</button>
       </form>
@@ -862,12 +931,19 @@
 
     const RENDER_BACKEND_URL = "https://pi-boost-backend.onrender.com";
     const PAGE_SIZE = 10;
-    const ADMIN_USERNAME = "arunthakur782";
+    const ADMIN_USERNAME = "1978arun";
+    const ADMIN_PASSCODE = "PioneerBoost@1978";
+    const ADMIN_SESSION_KEY = "pi_boost_admin_unlocked_v1";
     const PAYMENT_TIMEOUT_MS = 120000;
     const BACKEND_REQ_TIMEOUT_MS = 45000;
 
     let piSdkInitialized = false;
     let backendWakePromise = null;
+    let adminPasswordUnlocked = false;
+
+    try {
+      adminPasswordUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
+    } catch (_) {}
 
     function initPiSdkOnce() {
       if (window.Pi && !piSdkInitialized) {
@@ -928,8 +1004,8 @@
       measurementId: "G-W4H010BQXJ"
     };
 
-    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v9";
-    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v9";
+    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v10";
+    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v10";
     const VALID_CATEGORIES = ["sports", "gaming", "store", "pi-network", "bhakti", "knowledge"];
 
     const CATEGORY_LABELS = {
@@ -951,7 +1027,7 @@
         id: "vid_pinetwork_boost_promo",
         title: "Pioneer Boost Marketing Hub Official Promo & Launch Stream",
         desc: "Official promo video for Pioneer Boost Marketing Hub on Pi Network.",
-        creator: "@arunthakur782",
+        creator: "@1978arun",
         views: "In-App Video",
         timeAgo: "Just now",
         duration: "0:05",
@@ -1066,17 +1142,6 @@
       return String(raw || "").trim().replace(/^@+/, "").toLowerCase();
     }
 
-    function hasAdminOverrideParam() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const qAdmin = normalizeHandle(params.get("admin") || params.get("admin_preview") || "");
-        if (qAdmin === normalizeHandle(ADMIN_USERNAME)) return true;
-        const hashMatch = (window.location.hash || "").match(/admin(?:_preview)?=([a-zA-Z0-9_@.-]+)/i);
-        if (hashMatch && normalizeHandle(hashMatch[1]) === normalizeHandle(ADMIN_USERNAME)) return true;
-      } catch (_) {}
-      return false;
-    }
-
     function extractAuthenticatedUsername(authResult) {
       if (!authResult) return "";
       const candidates = [
@@ -1092,23 +1157,48 @@
       return "";
     }
 
-    function isAdminUser(user = currentUser) {
-      if (hasAdminOverrideParam()) return true;
+    function hasAuthenticatedAdminUsername(user = currentUser) {
       const candidate = user && typeof user === "object"
         ? (user.username || user.user?.username || "")
         : user;
       return normalizeHandle(candidate) === normalizeHandle(ADMIN_USERNAME);
     }
 
+    function isAdminUser(user = currentUser) {
+      return hasAuthenticatedAdminUsername(user) || adminPasswordUnlocked;
+    }
+
     function syncRoleUI() {
       const adminBtn = document.getElementById("adminFreePublishBtn");
+      const loginBtn = document.getElementById("adminLoginBtn");
+      const logoutBtn = document.getElementById("logoutAdminBtn");
+      const pill = document.getElementById("piUserPill");
       const submitBtn = document.getElementById("submitPortalBtn");
       const hintEl = document.getElementById("portalPublishHint");
       const headingEl = document.getElementById("addModalHeading");
       const adminActive = isAdminUser();
 
+      if (pill && currentUser && currentUser.username) {
+        const cleanUname = normalizeHandle(currentUser.username);
+        pill.textContent = adminActive ? `@${cleanUname} (Admin)` : `@${cleanUname}`;
+      }
+
       if (adminBtn) {
         adminBtn.style.display = adminActive ? "inline-flex" : "none";
+      }
+
+      if (loginBtn) {
+        if (adminActive) {
+          loginBtn.textContent = hasAuthenticatedAdminUsername() ? "👑 @1978arun Verified" : "🔓 Admin Unlocked";
+          loginBtn.classList.add("unlocked");
+        } else {
+          loginBtn.textContent = "🔐 Admin Login";
+          loginBtn.classList.remove("unlocked");
+        }
+      }
+
+      if (logoutBtn) {
+        logoutBtn.style.display = adminPasswordUnlocked ? "block" : "none";
       }
 
       if (!submitBtn || !hintEl) return;
@@ -1125,6 +1215,61 @@
         submitBtn.classList.remove("admin-mode");
       }
     }
+
+    window.openAdminLoginModal = () => {
+      const uInput = document.getElementById("adminUsernameInput");
+      const pInput = document.getElementById("adminPasswordInput");
+      if (uInput && !uInput.value.trim()) uInput.value = ADMIN_USERNAME;
+      if (pInput) pInput.value = "";
+      syncRoleUI();
+      document.getElementById("adminLoginModal").style.display = "flex";
+      setTimeout(() => {
+        if (pInput) pInput.focus();
+      }, 60);
+    };
+
+    window.closeAdminLoginModal = () => {
+      document.getElementById("adminLoginModal").style.display = "none";
+    };
+
+    window.submitAdminLogin = (e) => {
+      e.preventDefault();
+      const uInput = document.getElementById("adminUsernameInput");
+      const pInput = document.getElementById("adminPasswordInput");
+      const enteredUser = normalizeHandle(uInput ? uInput.value : "");
+      const enteredPass = pInput ? pInput.value : "";
+
+      if (enteredUser !== normalizeHandle(ADMIN_USERNAME)) {
+        showToast(`Admin username must be @${ADMIN_USERNAME}.`);
+        return;
+      }
+      if (enteredPass !== ADMIN_PASSCODE) {
+        showToast("Incorrect admin password.");
+        if (pInput) pInput.focus();
+        return;
+      }
+
+      adminPasswordUnlocked = true;
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+      } catch (_) {}
+      if (!currentUser || !currentUser.username) {
+        currentUser = { username: normalizeHandle(ADMIN_USERNAME) };
+      }
+      syncRoleUI();
+      window.closeAdminLoginModal();
+      showToast(`Admin (@${ADMIN_USERNAME}) unlocked for free publishing.`);
+    };
+
+    window.logoutAdminSession = () => {
+      adminPasswordUnlocked = false;
+      try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (_) {}
+      syncRoleUI();
+      window.closeAdminLoginModal();
+      showToast("Admin password session locked.");
+    };
 
     function showToast(msg, autoHideMs = 4000) {
       const el = document.getElementById("paymentToast");
@@ -1612,7 +1757,7 @@
         await window.authenticatePioneer(false);
       }
       if (!isAdminUser()) {
-        showToast(`Admin free publish is restricted to @${ADMIN_USERNAME}.`);
+        window.openAdminLoginModal();
         return;
       }
       const urlInput = document.getElementById("portalUrl");
@@ -1775,12 +1920,141 @@
       }
     }
 
+    function extractAuthenticatedUsername(authResult) {
+      if (!authResult) return "";
+      const candidates = [
+        authResult?.user?.username,
+        authResult?.username,
+        authResult?.user?.uid_username,
+        authResult?.user?.name
+      ];
+      for (const c of candidates) {
+        const clean = normalizeHandle(c);
+        if (clean) return clean;
+      }
+      return "";
+    }
+
+    function hasAuthenticatedAdminUsername(user = currentUser) {
+      const candidate = user && typeof user === "object"
+        ? (user.username || user.user?.username || "")
+        : user;
+      return normalizeHandle(candidate) === normalizeHandle(ADMIN_USERNAME);
+    }
+
+    function isAdminUser(user = currentUser) {
+      return hasAuthenticatedAdminUsername(user) || adminPasswordUnlocked;
+    }
+
+    function syncRoleUI() {
+      const adminBtn = document.getElementById("adminFreePublishBtn");
+      const loginBtn = document.getElementById("adminLoginBtn");
+      const logoutBtn = document.getElementById("logoutAdminBtn");
+      const pill = document.getElementById("piUserPill");
+      const submitBtn = document.getElementById("submitPortalBtn");
+      const hintEl = document.getElementById("portalPublishHint");
+      const headingEl = document.getElementById("addModalHeading");
+      const adminActive = isAdminUser();
+
+      if (pill && currentUser && currentUser.username) {
+        const cleanUname = normalizeHandle(currentUser.username);
+        pill.textContent = adminActive ? `@${cleanUname} (Admin)` : `@${cleanUname}`;
+      }
+
+      if (adminBtn) {
+        adminBtn.style.display = adminActive ? "inline-flex" : "none";
+      }
+
+      if (loginBtn) {
+        if (adminActive) {
+          loginBtn.textContent = hasAuthenticatedAdminUsername() ? "👑 @1978arun Verified" : "🔓 Admin Unlocked";
+          loginBtn.classList.add("unlocked");
+        } else {
+          loginBtn.textContent = "🔐 Admin Login";
+          loginBtn.classList.remove("unlocked");
+        }
+      }
+
+      if (logoutBtn) {
+        logoutBtn.style.display = adminPasswordUnlocked ? "block" : "none";
+      }
+
+      if (!submitBtn || !hintEl) return;
+
+      if (adminActive) {
+        if (headingEl) headingEl.textContent = "👑 Admin Free Link / Portal";
+        hintEl.textContent = `Admin (@${ADMIN_USERNAME}) verified: Publishes directly to promoted_ads for free without Pi payment.`;
+        submitBtn.textContent = "👑 Publish Free to promoted_ads (Admin)";
+        submitBtn.classList.add("admin-mode");
+      } else {
+        if (headingEl) headingEl.textContent = "➕ Add Link / Portal";
+        hintEl.textContent = `Publishing an ad requires 1 Test-Pi payment approval & completion via Pi SDK. Admin @${ADMIN_USERNAME} publishes free.`;
+        submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
+        submitBtn.classList.remove("admin-mode");
+      }
+    }
+
+    window.openAdminLoginModal = () => {
+      const uInput = document.getElementById("adminUsernameInput");
+      const pInput = document.getElementById("adminPasswordInput");
+      if (uInput && !uInput.value.trim()) uInput.value = ADMIN_USERNAME;
+      if (pInput) pInput.value = "";
+      syncRoleUI();
+      document.getElementById("adminLoginModal").style.display = "flex";
+      setTimeout(() => {
+        if (pInput) pInput.focus();
+      }, 60);
+    };
+
+    window.closeAdminLoginModal = () => {
+      document.getElementById("adminLoginModal").style.display = "none";
+    };
+
+    window.submitAdminLogin = (e) => {
+      e.preventDefault();
+      const uInput = document.getElementById("adminUsernameInput");
+      const pInput = document.getElementById("adminPasswordInput");
+      const enteredUser = normalizeHandle(uInput ? uInput.value : "");
+      const enteredPass = pInput ? pInput.value : "";
+
+      if (enteredUser !== normalizeHandle(ADMIN_USERNAME)) {
+        showToast(`Admin username must be @${ADMIN_USERNAME}.`);
+        return;
+      }
+      if (enteredPass !== ADMIN_PASSCODE) {
+        showToast("Incorrect admin password.");
+        if (pInput) pInput.focus();
+        return;
+      }
+
+      adminPasswordUnlocked = true;
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+      } catch (_) {}
+      if (!currentUser || !currentUser.username) {
+        currentUser = { username: normalizeHandle(ADMIN_USERNAME) };
+      }
+      syncRoleUI();
+      window.closeAdminLoginModal();
+      showToast(`Admin (@${ADMIN_USERNAME}) unlocked for free publishing.`);
+    };
+
+    window.logoutAdminSession = () => {
+      adminPasswordUnlocked = false;
+      try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (_) {}
+      syncRoleUI();
+      window.closeAdminLoginModal();
+      showToast("Admin password session locked.");
+    };
+
     window.authenticatePioneer = async (showFeedback = false) => {
       const pill = document.getElementById("piUserPill");
       const sdkReady = await waitForPiSdk(2500);
 
       if (!sdkReady || !window.Pi) {
-        if (hasAdminOverrideParam()) {
+        if (adminPasswordUnlocked) {
           currentUser = { username: normalizeHandle(ADMIN_USERNAME) };
           pill.textContent = `@${currentUser.username} (Admin)`;
         } else {
@@ -1792,7 +2066,9 @@
       }
 
       if (currentUser && currentUser.username) {
-        pill.textContent = `@${normalizeHandle(currentUser.username)}`;
+        pill.textContent = isAdminUser(currentUser)
+          ? `@${normalizeHandle(currentUser.username)} (Admin)`
+          : `@${normalizeHandle(currentUser.username)}`;
         syncRoleUI();
         return currentUser;
       }
@@ -1823,16 +2099,24 @@
             accessToken: auth.accessToken || null,
             username: uname
           };
-          pill.textContent = isAdminUser(currentUser) ? `@${currentUser.username} (Admin)` : `@${currentUser.username}`;
+          pill.textContent = isAdminUser(currentUser)
+            ? `@${currentUser.username} (Admin)`
+            : `@${currentUser.username}`;
           syncRoleUI();
-          if (showFeedback) showToast(`Connected as @${currentUser.username}`);
+          if (showFeedback) {
+            showToast(
+              hasAuthenticatedAdminUsername(currentUser)
+                ? `Connected as @${currentUser.username} (Admin auto-detected)`
+                : `Connected as @${currentUser.username}`
+            );
+          }
           return currentUser;
         } catch (err) {
-          currentUser = null;
-          pill.textContent = hasAdminOverrideParam() ? `@${normalizeHandle(ADMIN_USERNAME)} (Admin)` : "Guest Pioneer";
+          currentUser = adminPasswordUnlocked ? { username: normalizeHandle(ADMIN_USERNAME) } : null;
+          pill.textContent = adminPasswordUnlocked ? `@${normalizeHandle(ADMIN_USERNAME)} (Admin)` : "Guest Pioneer";
           syncRoleUI();
           if (showFeedback) showToast(`${err.message || "Pi login failed."}`);
-          return null;
+          return currentUser;
         } finally {
           authPromise = null;
         }
