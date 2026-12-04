@@ -395,6 +395,19 @@
     .yt-card-body:hover .yt-card-title { color: #ffd54f; }
     .yt-card-channel { font-size: 12px; color: #aaa; margin-bottom: 2px; }
     .yt-card-stats { font-size: 12px; color: #888; }
+    .yt-delete-btn {
+      background: #272727;
+      color: #ff6b6b;
+      border: 1px solid #3f2222;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .yt-delete-btn:hover { background: #3b1919; border-color: #ff6b6b; }
 
     /* Pagination / Load More Bar */
     .load-more-wrap {
@@ -676,7 +689,7 @@
         <input
           type="text"
           id="liveSearchInput"
-          placeholder="Search Sports, Gaming & Apps, Pi Stores, Bhakti, Knowledge..."
+          placeholder="Search Sports, Gaming & Apps, Pi Stores, Bhakti, Knowledge, Cartoons..."
           oninput="handleLiveSearch(this.value)"
         />
         <button class="clear-search-btn" id="clearSearchBtn" onclick="clearLiveSearch()">✕</button>
@@ -701,11 +714,12 @@
     <button class="tab" id="tab-pi-network" data-cat="pi-network" onclick="filterVideos('pi-network', this)">π Pi Network Detail</button>
     <button class="tab" id="tab-bhakti" data-cat="bhakti" onclick="filterVideos('bhakti', this)">🕉️ Bhakti Song</button>
     <button class="tab" id="tab-knowledge" data-cat="knowledge" onclick="filterVideos('knowledge', this)">📚 Knowledgeful Videos</button>
+    <button class="tab" id="tab-cartoons" data-cat="cartoons" onclick="filterVideos('cartoons', this)">🧸 Cartoons</button>
   </div>
 
   <div class="sync-bar">
     <span id="dbStatusText">🟢 Live Global Pi Boost Stream</span>
-    <span id="videoCountText">7 Cards</span>
+    <span id="videoCountText">8 Cards</span>
   </div>
 
   <!-- Home Video & Portal Feed -->
@@ -791,6 +805,7 @@
             <option value="pi-network">π Pi Network Detail</option>
             <option value="bhakti">🕉️ Bhakti Song</option>
             <option value="knowledge">📚 Knowledgeful Videos</option>
+            <option value="cartoons">🧸 Cartoons</option>
           </select>
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
@@ -899,6 +914,7 @@
       doc,
       addDoc,
       setDoc,
+      deleteDoc,
       onSnapshot,
       query,
       orderBy,
@@ -940,9 +956,10 @@
     };
 
     const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v8";
+    const HIDDEN_DEFAULTS_KEY = "pi_boost_hidden_defaults_v1";
     const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v8";
 
-    const VALID_CATEGORIES = ["sports", "gaming", "store", "pi-network", "bhakti", "knowledge"];
+    const VALID_CATEGORIES = ["sports", "gaming", "store", "pi-network", "bhakti", "knowledge", "cartoons"];
 
     const CATEGORY_LABELS = {
       "sports": "Sports",
@@ -950,7 +967,8 @@
       "store": "Pi Stores",
       "pi-network": "Pi Network Detail",
       "bhakti": "Bhakti Song",
-      "knowledge": "Knowledgeful Videos"
+      "knowledge": "Knowledgeful Videos",
+      "cartoons": "Cartoons"
     };
 
     // Start 10-second splash video immediately and transition to main home page at 10 seconds
@@ -1064,6 +1082,20 @@
         url: "https://www.youtube.com/watch?v=bBC-nXj3Ng4",
         baseLikes: 1870,
         baseSubs: "6.8M"
+      },
+      {
+        id: "vid_cartoons_classic",
+        title: "Big Buck Bunny 60fps 4K - Classic Open Animated Short Film",
+        desc: "Enjoy classic family-friendly 3D animated cartoon adventures and funny forest characters.",
+        creator: "@BlenderFoundation",
+        views: "5.2M views",
+        timeAgo: "3 days ago",
+        duration: "10:34",
+        category: "cartoons",
+        categoryLabel: "Cartoons",
+        url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        baseLikes: 3120,
+        baseSubs: "1.2M"
       }
     ];
 
@@ -1071,6 +1103,7 @@
     let searchQuery = "";
     let visibleLimit = PAGE_SIZE;
     let firebaseVideos = [];
+    let hiddenDefaultIds = new Set();
     let currentVideo = null;
     let activeInlineCardId = null;
     let engagementMap = {};
@@ -1301,6 +1334,8 @@
     try {
       const cached = localStorage.getItem(STORAGE_CACHE_KEY);
       if (cached) firebaseVideos = JSON.parse(cached);
+      const hiddenSaved = localStorage.getItem(HIDDEN_DEFAULTS_KEY);
+      if (hiddenSaved) hiddenDefaultIds = new Set(JSON.parse(hiddenSaved));
       const savedEng = localStorage.getItem(ENGAGEMENT_STORAGE_KEY);
       if (savedEng) engagementMap = JSON.parse(savedEng);
     } catch (_) {}
@@ -1308,6 +1343,12 @@
     function saveEngagement() {
       try {
         localStorage.setItem(ENGAGEMENT_STORAGE_KEY, JSON.stringify(engagementMap));
+      } catch (_) {}
+    }
+
+    function saveHiddenDefaults() {
+      try {
+        localStorage.setItem(HIDDEN_DEFAULTS_KEY, JSON.stringify(Array.from(hiddenDefaultIds)));
       } catch (_) {}
     }
 
@@ -1380,6 +1421,7 @@
       if (clean === "pi" || clean === "pinetwork" || clean === "pi network") return "pi-network";
       if (clean === "bhajan" || clean === "devotional" || clean === "mantra") return "bhakti";
       if (clean === "education" || clean === "tutorial" || clean === "learn") return "knowledge";
+      if (clean === "cartoon" || clean === "animation" || clean === "kids") return "cartoons";
 
       const hay = `${title} ${desc}`.toLowerCase();
       if (/\b(cricket|football|sport|match|league|fantasy)\b/.test(hay)) return "sports";
@@ -1387,6 +1429,7 @@
       if (/\b(store|mall|shop|buy|market|ecommerce)\b/.test(hay)) return "store";
       if (/\b(bhakti|bhajan|mantra|aarti|shiv|krishna|hanuman|ram)\b/.test(hay)) return "bhakti";
       if (/\b(knowledge|learn|course|tutorial|guide|masterclass|study)\b/.test(hay)) return "knowledge";
+      if (/\b(cartoon|cartoons|animation|animated|anime|kids|chhota bheem|tom and jerry)\b/.test(hay)) return "cartoons";
       return "pi-network";
     }
 
@@ -1407,7 +1450,8 @@
     function getAllVideos() {
       const seenIds = new Set();
       const combined = [];
-      for (const item of [...firebaseVideos, ...defaultVideos]) {
+      const activeDefaults = defaultVideos.filter((item) => !hiddenDefaultIds.has(item.id));
+      for (const item of [...firebaseVideos, ...activeDefaults]) {
         const key = item.id || `${item.category}_${item.url}_${item.title}`;
         if (seenIds.has(key)) continue;
         seenIds.add(key);
@@ -1434,6 +1478,42 @@
         return hay.includes(q);
       });
     }
+
+    window.deleteVideoCard = async (vid, event) => {
+      if (event) event.stopPropagation();
+      const cardId = vid.id;
+      const cardKey = vid.id || vid.title;
+
+      if (activeInlineCardId === cardKey) {
+        activeInlineCardId = null;
+      }
+      if (currentVideo && (currentVideo.id || currentVideo.title) === cardKey) {
+        window.closeWatchModal();
+      }
+
+      const isDefaultItem = defaultVideos.some((d) => d.id === cardId);
+      if (isDefaultItem) {
+        hiddenDefaultIds.add(cardId);
+        saveHiddenDefaults();
+      }
+
+      firebaseVideos = firebaseVideos.filter((v) => v.id !== cardId);
+      try {
+        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
+      } catch (_) {}
+
+      renderFeed();
+
+      if (db && cardId && !isDefaultItem && !String(cardId).startsWith("portal_") && !String(cardId).startsWith("boost_")) {
+        try {
+          await deleteDoc(doc(db, "promoted_ads", cardId));
+        } catch (err) {
+          console.error("Firestore delete error:", err);
+        }
+      }
+
+      showToast(`🗑️ Deleted "${vid.title}"`);
+    };
 
     function mountInlinePlayer(thumbWrap, vid, autoplay = true) {
       document.querySelectorAll(".yt-thumb-wrap.is-playing").forEach((activeWrap) => {
@@ -1583,8 +1663,16 @@
       metaWrap.appendChild(channel);
       metaWrap.appendChild(stats);
 
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "yt-delete-btn";
+      delBtn.title = "Delete video";
+      delBtn.textContent = "🗑️ Delete";
+      delBtn.onclick = (e) => window.deleteVideoCard(vid, e);
+
       body.appendChild(avatar);
       body.appendChild(metaWrap);
+      body.appendChild(delBtn);
 
       card.appendChild(thumbWrap);
       card.appendChild(body);
@@ -1673,7 +1761,7 @@
         (snapshot) => {
           const docs = snapshot.docs.map((docSnap) => {
             const d = docSnap.data();
-            const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : 0;
+            const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : Date.now();
             const normCat = normalizeCategory(d.category, d.title, d.desc);
             const url = (d.url || "").trim();
             const playable = isPlayableVideo(url);
@@ -1757,6 +1845,7 @@
 
       const prependLocalCard = (idOverride = localCardId) => {
         if (playable) activeInlineCardId = idOverride;
+        firebaseVideos = firebaseVideos.filter((item) => item.id !== idOverride);
         firebaseVideos.unshift({
           id: idOverride,
           title,
@@ -1778,17 +1867,20 @@
         } catch (_) {}
       };
 
+      prependLocalCard(localCardId);
+
       try {
         if (db) {
           const docRef = await addDoc(collection(db, "promoted_ads"), newCardData);
-          if (playable && docRef && docRef.id) {
-            activeInlineCardId = docRef.id;
+          if (docRef && docRef.id) {
+            firebaseVideos = firebaseVideos.filter((item) => item.id !== localCardId);
+            if (playable) {
+              activeInlineCardId = docRef.id;
+            }
           }
-        } else {
-          prependLocalCard(localCardId);
         }
       } catch (err) {
-        prependLocalCard(localCardId);
+        console.error("Firestore publish error:", err);
       }
 
       document.getElementById("addLinkForm").reset();
@@ -1799,8 +1891,8 @@
 
       showToast(
         playable
-          ? `🎬 Playing "${title}" inside ${categoryLabel}!`
-          : `✅ "${title}" added to ${categoryLabel}!`
+          ? `🎬 Live in ${categoryLabel}: Playing "${title}"!`
+          : `✅ Live in ${categoryLabel}: "${title}" published!`
       );
     }
 
