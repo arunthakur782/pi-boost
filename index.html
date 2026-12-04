@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
     /* Lightweight 3.5-Second Welcome Splash Screen */
@@ -44,7 +44,7 @@
       border-radius: 50%;
       border: 3px solid #f5b400;
       box-shadow: 0 10px 28px rgba(245, 180, 0, 0.6), inset 0 0 12px rgba(255, 224, 130, 0.45);
-      background: radial-gradient(circle at 30% 30%, #3a2806, #0d0902);
+      background: #d8c39e;
     }
     .splash-title {
       font-size: 24px;
@@ -126,7 +126,7 @@
       border-radius: 50%;
       object-fit: cover;
       display: block;
-      background: #120d02;
+      background: #d8c39e;
     }
     .logo-text-wrap { display: flex; flex-direction: column; }
     .logo-text {
@@ -174,6 +174,23 @@
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; cursor: pointer; }
+    .admin-login-btn {
+      background: #1d1629;
+      color: #d8b4fe;
+      border: 1px solid #7e3af2;
+      padding: 8px 13px;
+      border-radius: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .admin-login-btn:hover { background: #2b1f40; }
+    .admin-login-btn.is-admin {
+      background: #2b1f07;
+      color: #ffd54f;
+      border-color: #f5b400;
+    }
     .add-portal-btn {
       background: #222;
       color: #ffd54f;
@@ -398,7 +415,7 @@
     .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); align-items: flex-start; justify-content: center; padding: 14px; z-index: 60; overflow-y: auto; }
     .modal-box { background: #181818; padding: 18px; border-radius: 14px; width: 100%; max-width: 780px; border: 1px solid #2e2e2e; margin: auto; }
 
-    /* Add Link / Portal Pop-up Form Modal */
+    /* Add Link / Portal & Admin Login Pop-up Form Modal */
     .add-modal-box {
       background: #181818;
       padding: 22px;
@@ -473,6 +490,18 @@
       margin-top: 4px;
     }
     .submit-portal-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .logout-admin-btn {
+      width: 100%;
+      background: #262626;
+      color: #f1f1f1;
+      border: 1px solid #444;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
 
     /* Watch Modal */
     .watch-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -603,12 +632,12 @@
 </head>
 <body>
 
-  <!-- 3.5-Second Welcome Splash Screen with 3D Pioneer Boost Pi Logo -->
+  <!-- 3.5-Second Welcome Splash Screen with Pioneer Boost Marketing Hub Logo -->
   <div id="splashScreen">
     <div class="splash-logo-box">
       <img
-        src="pioneer-boost-3d-logo.png"
-        alt="Pioneer Boost Pi 3D Logo"
+        src="./pioneer-boost-3d-logo.png?v=20261204"
+        alt="Pioneer Boost Marketing Hub Logo"
         class="splash-logo-img"
         onerror="this.onerror=null;this.src=window.__PIONEER_3D_LOGO_SVG__;"
       />
@@ -618,13 +647,13 @@
     <div class="splash-loader"><div class="splash-loader-bar"></div></div>
   </div>
 
-  <!-- Top Navigation Header with 3D Pioneer Boost Pi Logo -->
+  <!-- Top Navigation Header with Pioneer Boost Marketing Hub Logo -->
   <header>
     <div class="logo-wrap" onclick="resetHomeFeed()">
       <div class="header-logo-3d-frame">
         <img
-          src="pioneer-boost-3d-logo.png"
-          alt="Pioneer Boost Pi 3D Logo"
+          src="./pioneer-boost-3d-logo.png?v=20261204"
+          alt="Pioneer Boost Marketing Hub Logo"
           class="header-logo-img"
           onerror="this.onerror=null;this.src=window.__PIONEER_3D_LOGO_SVG__;"
         />
@@ -650,6 +679,7 @@
 
     <div class="header-actions">
       <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet">Connecting Pi...</span>
+      <button class="admin-login-btn" id="adminLoginBtn" onclick="openAdminLoginModal()">🔐 Admin Login</button>
       <button class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
       <button class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
     </div>
@@ -681,6 +711,43 @@
 
   <!-- Live Status Toast -->
   <div id="paymentToast"></div>
+
+  <!-- Pop-up Form Modal: In-App Admin Password Login -->
+  <div class="modal" id="adminLoginModal" onclick="if(event.target===this) closeAdminLoginModal()">
+    <div class="add-modal-box">
+      <div class="add-modal-header">
+        <h2>🔐 Admin Login</h2>
+        <button class="close-modal-x" onclick="closeAdminLoginModal()">✕</button>
+      </div>
+      <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
+        <div class="form-group">
+          <label for="adminUsernameInput">Admin Pi Handle</label>
+          <input
+            type="text"
+            id="adminUsernameInput"
+            value="@1978arun"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="adminPasswordInput">Admin Password</label>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            placeholder="Enter admin password"
+            required
+          />
+        </div>
+        <div class="portal-publish-hint" id="adminStatusHint">
+          Auto-detects Pi username <strong>@1978arun</strong> on Pi login, or sign in here with your admin password.
+        </div>
+        <button type="submit" class="submit-portal-btn" id="submitAdminLoginBtn">🔓 Unlock Admin Mode</button>
+        <button type="button" class="logout-admin-btn" id="logoutAdminBtn" onclick="logoutAdminSession()" style="display:none;">
+          🔒 Lock / Exit Admin Session
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- Pop-up Form Modal: + Add Link / Portal -->
   <div class="modal" id="addLinkModal" onclick="if(event.target===this) closeAddLinkModal()">
@@ -720,7 +787,7 @@
           </select>
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
-          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @arunthakur782 publishes free.
+          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @1978arun publishes free.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitPortalBtn">π Pay 1 Test-Pi &amp; Publish Ad</button>
       </form>
@@ -795,32 +862,22 @@
     </div>
   </div>
 
-  <!-- High-Contrast 3D Metallic Gold Pi Emblem Fallback -->
+  <!-- Pioneer Boost Marketing Hub Logo Fallback (Purple Pi + Gold Rocket + Purple Flame on Baingni) -->
   <script>
     window.__PIONEER_3D_LOGO_SVG__ = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-        <defs>
-          <radialGradient id="bg3d" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#3a2806"/>
-            <stop offset="55%" stop-color="#140e03"/>
-            <stop offset="100%" stop-color="#050402"/>
-          </radialGradient>
-          <linearGradient id="gold3d" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fff3b0"/>
-            <stop offset="35%" stop-color="#f5b400"/>
-            <stop offset="75%" stop-color="#b87800"/>
-            <stop offset="100%" stop-color="#ffd54f"/>
-          </linearGradient>
-          <filter id="drop3d" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity="0.8"/>
-          </filter>
-        </defs>
-        <circle cx="100" cy="100" r="94" fill="url(#bg3d)" stroke="url(#gold3d)" stroke-width="8"/>
-        <circle cx="100" cy="100" r="82" fill="none" stroke="#ffd54f" stroke-opacity="0.35" stroke-width="2"/>
-        <g filter="url(#drop3d)">
-          <path d="M54 74 C68 62, 128 62, 148 56 L142 74 C126 78, 118 78, 118 78 L118 134 C118 142, 124 146, 134 142 L130 156 C112 162, 102 152, 102 136 L102 78 L84 78 L84 138 C84 148, 76 156, 66 156 L66 140 C70 140, 70 136, 70 130 L70 78 C62 78, 56 82, 52 86 Z" fill="url(#gold3d)"/>
-          <path d="M134 38 L156 44 L148 66 L142 56 L112 84 L104 76 L134 48 Z" fill="#ffe082"/>
+        <rect width="200" height="200" fill="#d8c39e"/>
+        <rect x="18" y="18" width="164" height="164" rx="32" fill="#cbb288"/>
+        <path d="M46 64 C62 52, 124 52, 144 48 L138 66 C122 70, 114 70, 114 70 L114 116 C114 124, 120 128, 130 124 L126 136 C108 142, 98 132, 98 116 L98 70 L80 70 L80 120 C80 130, 72 136, 62 136 L62 122 C66 122, 66 118, 66 112 L66 70 C58 70, 52 74, 48 78 Z" fill="#3b1d5e"/>
+        <g transform="translate(128, 68) rotate(36)">
+          <path d="M0 -34 C12 -20, 14 4, 12 18 L-12 18 C-14 4, -12 -20, 0 -34 Z" fill="#e6b84c"/>
+          <path d="M-11 10 L-22 22 L-10 20 Z" fill="#c9962b"/>
+          <path d="M11 10 L22 22 L10 20 Z" fill="#c9962b"/>
+          <circle cx="0" cy="-6" r="5.5" fill="#5b2c86"/>
+          <path d="M-6 18 Q0 36 6 18 Q3 26 0 32 Q-3 26 -6 18 Z" fill="#7e3af2"/>
         </g>
+        <text x="100" y="156" text-anchor="middle" fill="#3b1d5e" font-family="Roboto, Arial, sans-serif" font-size="12.5" font-weight="900">PIONEER BOOST</text>
+        <text x="100" y="170" text-anchor="middle" fill="#3b1d5e" font-family="Roboto, Arial, sans-serif" font-size="9.5" font-weight="800">MARKETING HUB</text>
       </svg>
     `);
   </script>
@@ -845,7 +902,9 @@
 
     const RENDER_BACKEND_URL = "https://pi-boost-backend.onrender.com";
     const PAGE_SIZE = 10;
-    const ADMIN_USERNAME = "arunthakur782";
+    const ADMIN_USERNAME = "1978arun";
+    const ADMIN_PASSCODE = "PiBoostAdmin@1978";
+    const ADMIN_SESSION_KEY = "pi_boost_admin_unlocked_v1";
     const PAYMENT_TIMEOUT_MS = 120000;
     const BACKEND_REQ_TIMEOUT_MS = 35000;
 
@@ -897,7 +956,7 @@
         id: "vid_pinetwork_boost_promo",
         title: "Pioneer Boost Marketing Hub Official Promo & Launch Stream",
         desc: "Official promo video for Pioneer Boost Marketing Hub on Pi Network.",
-        creator: "@arunthakur782",
+        creator: "@1978arun",
         views: "In-App Video",
         timeAgo: "Just now",
         duration: "0:05",
@@ -1008,19 +1067,13 @@
     let unsubStatsListener = null;
     let unsubCommentsListener = null;
 
+    let manualAdminUnlocked = false;
+    try {
+      manualAdminUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+    } catch (_) {}
+
     function normalizeHandle(raw) {
       return String(raw || "").trim().replace(/^@+/, "").toLowerCase();
-    }
-
-    function hasAdminOverrideParam() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const qAdmin = normalizeHandle(params.get("admin") || params.get("admin_preview") || "");
-        if (qAdmin === normalizeHandle(ADMIN_USERNAME)) return true;
-        const hashMatch = (window.location.hash || "").match(/admin(?:_preview)?=([a-zA-Z0-9_@.-]+)/i);
-        if (hashMatch && normalizeHandle(hashMatch[1]) === normalizeHandle(ADMIN_USERNAME)) return true;
-      } catch (_) {}
-      return false;
     }
 
     function extractAuthenticatedUsername(authResult) {
@@ -1038,17 +1091,58 @@
       return "";
     }
 
-    function isAdminUser(user = currentUser) {
-      if (hasAdminOverrideParam()) return true;
+    function isPiAdminDetected(user = currentUser) {
       const candidate = user && typeof user === "object"
         ? (user.username || user.user?.username || "")
         : user;
       return normalizeHandle(candidate) === normalizeHandle(ADMIN_USERNAME);
     }
 
+    function isAdminUser(user = currentUser) {
+      return Boolean(manualAdminUnlocked || isPiAdminDetected(user));
+    }
+
+    function updateUserPillDisplay() {
+      const pill = document.getElementById("piUserPill");
+      if (!pill) return;
+      if (currentUser && currentUser.username) {
+        const uname = normalizeHandle(currentUser.username);
+        pill.textContent = isAdminUser() ? `@${uname} • Admin` : `@${uname}`;
+      } else if (manualAdminUnlocked) {
+        pill.textContent = `@${normalizeHandle(ADMIN_USERNAME)} • Admin`;
+      } else {
+        pill.textContent = window.Pi ? "Connect Pi" : "Guest Pioneer";
+      }
+    }
+
     function syncPortalModalRoleUI() {
       const submitBtn = document.getElementById("submitPortalBtn");
       const hintEl = document.getElementById("portalPublishHint");
+      const adminBtn = document.getElementById("adminLoginBtn");
+      const logoutBtn = document.getElementById("logoutAdminBtn");
+      const adminHint = document.getElementById("adminStatusHint");
+
+      updateUserPillDisplay();
+
+      if (adminBtn) {
+        adminBtn.classList.toggle("is-admin", isAdminUser());
+        adminBtn.textContent = isAdminUser() ? `👑 Admin (@${ADMIN_USERNAME})` : "🔐 Admin Login";
+      }
+
+      if (logoutBtn) {
+        logoutBtn.style.display = manualAdminUnlocked ? "block" : "none";
+      }
+
+      if (adminHint) {
+        if (isPiAdminDetected()) {
+          adminHint.innerHTML = `✅ Auto-detected Pi username <strong>@${ADMIN_USERNAME}</strong> — Admin privileges are active.`;
+        } else if (manualAdminUnlocked) {
+          adminHint.innerHTML = `🔓 Password-authenticated admin session active for <strong>@${ADMIN_USERNAME}</strong>.`;
+        } else {
+          adminHint.innerHTML = `Auto-detects Pi username <strong>@${ADMIN_USERNAME}</strong> on Pi login, or sign in here with your admin password.`;
+        }
+      }
+
       if (!submitBtn || !hintEl) return;
 
       if (isAdminUser()) {
@@ -1059,6 +1153,52 @@
         submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
       }
     }
+
+    window.openAdminLoginModal = () => {
+      syncPortalModalRoleUI();
+      document.getElementById("adminPasswordInput").value = "";
+      document.getElementById("adminLoginModal").style.display = "flex";
+      setTimeout(() => document.getElementById("adminPasswordInput").focus(), 60);
+    };
+
+    window.closeAdminLoginModal = () => {
+      document.getElementById("adminLoginModal").style.display = "none";
+    };
+
+    window.submitAdminLogin = (e) => {
+      e.preventDefault();
+      const handleVal = normalizeHandle(document.getElementById("adminUsernameInput").value);
+      const passVal = document.getElementById("adminPasswordInput").value;
+
+      if (handleVal !== normalizeHandle(ADMIN_USERNAME)) {
+        showToast(`❌ Admin handle must be @${ADMIN_USERNAME}.`);
+        return;
+      }
+
+      if (passVal !== ADMIN_PASSCODE) {
+        showToast("❌ Invalid admin password.");
+        return;
+      }
+
+      manualAdminUnlocked = true;
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      } catch (_) {}
+
+      syncPortalModalRoleUI();
+      window.closeAdminLoginModal();
+      showToast(`👑 Admin (@${ADMIN_USERNAME}) unlocked!`);
+    };
+
+    window.logoutAdminSession = () => {
+      manualAdminUnlocked = false;
+      try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (_) {}
+      syncPortalModalRoleUI();
+      window.closeAdminLoginModal();
+      showToast("🔒 Admin session locked.");
+    };
 
     function showToast(msg, autoHideMs = 4000) {
       const el = document.getElementById("paymentToast");
@@ -1651,7 +1791,7 @@
       }
       syncPortalModalRoleUI();
 
-      // Admin @arunthakur782 publishes directly for free without Pi.createPayment
+      // Admin @1978arun publishes directly for free without Pi.createPayment
       if (isAdminUser()) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Publishing Free (Admin)...";
@@ -1699,21 +1839,13 @@
     }
 
     window.authenticatePioneer = async (showFeedback = false) => {
-      const pill = document.getElementById("piUserPill");
       if (!window.Pi) {
-        if (hasAdminOverrideParam()) {
-          currentUser = { username: normalizeHandle(ADMIN_USERNAME) };
-          pill.textContent = `@${currentUser.username} (Admin)`;
-        } else {
-          pill.textContent = "Guest Pioneer";
-        }
         syncPortalModalRoleUI();
-        if (showFeedback) showToast("⚠️ Open in Pi Browser to connect Pi Wallet.");
+        if (showFeedback) showToast("⚠️ Open in Pi Browser to connect Pi Wallet (or use Admin Login).");
         return currentUser;
       }
 
       if (currentUser && currentUser.username) {
-        pill.textContent = `@${normalizeHandle(currentUser.username)}`;
         syncPortalModalRoleUI();
         return currentUser;
       }
@@ -1737,15 +1869,17 @@
               ...(auth.user || {}),
               username: uname
             };
-            pill.textContent = `@${currentUser.username}`;
             syncPortalModalRoleUI();
-            if (showFeedback) showToast(`✅ Connected as @${currentUser.username}`);
+            if (isPiAdminDetected(currentUser)) {
+              showToast(`👑 Auto-detected Admin @${uname}!`);
+            } else if (showFeedback) {
+              showToast(`✅ Connected as @${uname}`);
+            }
             return currentUser;
           }
           throw new Error("Missing Pi username.");
         } catch (err) {
           currentUser = null;
-          pill.textContent = hasAdminOverrideParam() ? `@${normalizeHandle(ADMIN_USERNAME)} (Admin)` : "Guest Pioneer";
           syncPortalModalRoleUI();
           if (showFeedback) showToast(`⚠️ ${err.message || "Pi login cancelled."}`);
           return null;
@@ -1758,6 +1892,7 @@
     };
 
     window.addEventListener("load", () => {
+      syncPortalModalRoleUI();
       window.authenticatePioneer(false);
     });
 
