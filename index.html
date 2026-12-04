@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
     /* Lightweight 3.5-Second Welcome Splash Screen */
@@ -174,18 +174,6 @@
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; cursor: pointer; }
-    .admin-free-btn {
-      background: linear-gradient(135deg, #2e7d32, #4caf50);
-      color: #fff;
-      border: 1px solid #81c784;
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-    .admin-free-btn:hover { filter: brightness(1.08); }
     .add-portal-btn {
       background: #222;
       color: #ffd54f;
@@ -484,10 +472,6 @@
       cursor: pointer;
       margin-top: 4px;
     }
-    .submit-portal-btn.admin-mode {
-      background: linear-gradient(135deg, #2e7d32, #4caf50);
-      color: #fff;
-    }
     .submit-portal-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* Watch Modal */
@@ -666,7 +650,6 @@
 
     <div class="header-actions">
       <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet">Connecting Pi...</span>
-      <button class="admin-free-btn" id="adminFreePublishBtn" onclick="openAdminFreePublishModal()" style="display: none;">👑 Admin Free Publish</button>
       <button class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
       <button class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
     </div>
@@ -703,7 +686,7 @@
   <div class="modal" id="addLinkModal" onclick="if(event.target===this) closeAddLinkModal()">
     <div class="add-modal-box">
       <div class="add-modal-header">
-        <h2 id="addModalHeading">➕ Add Link / Portal</h2>
+        <h2>➕ Add Link / Portal</h2>
         <button class="close-modal-x" onclick="closeAddLinkModal()">✕</button>
       </div>
       <form id="addLinkForm" onsubmit="submitNewLinkPortal(event)">
@@ -721,7 +704,7 @@
           <input
             type="url"
             id="portalUrl"
-            placeholder="https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4"
+            placeholder="https://www.youtube.com/watch?v=... or https://example.com/video.mp4"
             required
           />
         </div>
@@ -864,59 +847,20 @@
     const PAGE_SIZE = 10;
     const ADMIN_USERNAME = "arunthakur782";
     const PAYMENT_TIMEOUT_MS = 120000;
-    const BACKEND_REQ_TIMEOUT_MS = 45000;
+    const BACKEND_REQ_TIMEOUT_MS = 35000;
 
+    // Wake up Render backend during splash screen so Pi payment approvals don't time out
+    fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
+
+    // Initialize Pi SDK once on startup in Testnet Sandbox mode (sandbox: true)
     let piSdkInitialized = false;
-    let backendWakePromise = null;
-
     function initPiSdkOnce() {
       if (window.Pi && !piSdkInitialized) {
         Pi.init({ version: "2.0", sandbox: true });
         piSdkInitialized = true;
       }
     }
-
-    async function waitForPiSdk(maxWaitMs = 2500) {
-      if (window.Pi) {
-        initPiSdkOnce();
-        return true;
-      }
-      const start = Date.now();
-      while (Date.now() - start < maxWaitMs) {
-        await new Promise((r) => setTimeout(r, 100));
-        if (window.Pi) {
-          initPiSdkOnce();
-          return true;
-        }
-      }
-      return false;
-    }
-
-    async function ensureBackendAwake() {
-      if (backendWakePromise) return backendWakePromise;
-      backendWakePromise = (async () => {
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = setTimeout(() => {
-          if (controller) controller.abort();
-        }, 25000);
-        try {
-          await fetch(RENDER_BACKEND_URL, {
-            method: "GET",
-            mode: "no-cors",
-            signal: controller ? controller.signal : undefined
-          });
-          return true;
-        } catch (_) {
-          return false;
-        } finally {
-          clearTimeout(timer);
-          backendWakePromise = null;
-        }
-      })();
-      return backendWakePromise;
-    }
-
-    ensureBackendAwake();
+    initPiSdkOnce();
 
     const firebaseConfig = {
       apiKey: "AIzaSyDBIGIoH99Q64KG0p-3BLx5vPoYtUfU6-8",
@@ -928,8 +872,9 @@
       measurementId: "G-W4H010BQXJ"
     };
 
-    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v9";
-    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v9";
+    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v8";
+    const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v8";
+
     const VALID_CATEGORIES = ["sports", "gaming", "store", "pi-network", "bhakti", "knowledge"];
 
     const CATEGORY_LABELS = {
@@ -941,6 +886,7 @@
       "knowledge": "Knowledgeful Videos"
     };
 
+    // Remove Splash Screen cleanly at 3.5 seconds
     setTimeout(() => {
       const splash = document.getElementById("splashScreen");
       if (splash) splash.style.display = "none";
@@ -1100,29 +1046,17 @@
       return normalizeHandle(candidate) === normalizeHandle(ADMIN_USERNAME);
     }
 
-    function syncRoleUI() {
-      const adminBtn = document.getElementById("adminFreePublishBtn");
+    function syncPortalModalRoleUI() {
       const submitBtn = document.getElementById("submitPortalBtn");
       const hintEl = document.getElementById("portalPublishHint");
-      const headingEl = document.getElementById("addModalHeading");
-      const adminActive = isAdminUser();
-
-      if (adminBtn) {
-        adminBtn.style.display = adminActive ? "inline-flex" : "none";
-      }
-
       if (!submitBtn || !hintEl) return;
 
-      if (adminActive) {
-        if (headingEl) headingEl.textContent = "👑 Admin Free Link / Portal";
-        hintEl.textContent = `Admin (@${ADMIN_USERNAME}) verified: Publishes directly to promoted_ads for free without Pi payment.`;
-        submitBtn.textContent = "👑 Publish Free to promoted_ads (Admin)";
-        submitBtn.classList.add("admin-mode");
+      if (isAdminUser()) {
+        hintEl.textContent = `👑 Admin (@${ADMIN_USERNAME}) verified: Publishes directly to promoted_ads for free without Pi payment.`;
+        submitBtn.textContent = "🚀 Publish Link / Portal (Free Admin)";
       } else {
-        if (headingEl) headingEl.textContent = "➕ Add Link / Portal";
-        hintEl.textContent = `Publishing an ad requires 1 Test-Pi payment approval & completion via Pi SDK. Admin @${ADMIN_USERNAME} publishes free.`;
+        hintEl.textContent = `π Non-admin users must complete 1 Test-Pi payment approval & completion via Pi SDK. Admin @${ADMIN_USERNAME} publishes free.`;
         submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
-        submitBtn.classList.remove("admin-mode");
       }
     }
 
@@ -1143,38 +1077,48 @@
       }
     }
 
-    async function postBackendJson(path, payload, timeoutMs = BACKEND_REQ_TIMEOUT_MS) {
-      await ensureBackendAwake();
-
+    async function postJsonSingleAttempt(url, payload, timeoutMs = BACKEND_REQ_TIMEOUT_MS) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = setTimeout(() => {
         if (controller) controller.abort();
       }, timeoutMs);
 
       try {
-        const res = await fetch(`${RENDER_BACKEND_URL}${path}`, {
+        const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
           signal: controller ? controller.signal : undefined
         });
-        const rawText = await res.text();
         let data = {};
-        if (rawText) {
-          try {
-            data = JSON.parse(rawText);
-          } catch (_) {
-            data = { error: rawText.slice(0, 180) };
-          }
+        try {
+          data = await res.json();
+        } catch (_) {
+          data = {};
         }
         return { ok: res.ok, status: res.status, data };
       } catch (err) {
         if (err && err.name === "AbortError") {
-          throw new Error(`Render backend timed out calling ${path} (${Math.round(timeoutMs / 1000)}s).`);
+          const timeoutErr = new Error("Server request timed out. Please try again.");
+          timeoutErr.retryable = true;
+          throw timeoutErr;
         }
-        throw new Error(`Cannot reach Render backend (${path}): ${err && err.message ? err.message : "Network error"}`);
+        err.retryable = true;
+        throw err;
       } finally {
         clearTimeout(timer);
+      }
+    }
+
+    async function postJsonWithTimeout(url, payload, timeoutMs = BACKEND_REQ_TIMEOUT_MS) {
+      try {
+        return await postJsonSingleAttempt(url, payload, timeoutMs);
+      } catch (err) {
+        if (err && err.retryable) {
+          showToast("Waking server and retrying...", 8000);
+          return await postJsonSingleAttempt(url, payload, timeoutMs);
+        }
+        throw err;
       }
     }
 
@@ -1191,6 +1135,7 @@
       } catch (_) {}
     }
 
+    // IntersectionObserver for Lazy Loading Images
     const lazyMediaObserver = ("IntersectionObserver" in window)
       ? new IntersectionObserver((entries, obs) => {
           entries.forEach((entry) => {
@@ -1534,9 +1479,9 @@
       updateLoadMoreControls(filtered.length, Math.min(visibleLimit, filtered.length));
     };
 
-    syncRoleUI();
     renderFeed();
 
+    // Firebase Firestore with Persistent IndexedDB Local Cache
     let db = null;
     try {
       const app = initializeApp(firebaseConfig);
@@ -1592,38 +1537,17 @@
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL & ADMIN FREE PUBLISH TO promoted_ads
+    // POP-UP FORM: + ADD LINK / PORTAL (ADMIN FREE PUBLISH vs TEST-PI PAYMENT)
     // =========================================================================
     window.openAddLinkModal = async () => {
       const catSelect = document.getElementById("portalCategory");
       if (activeCategory !== "all" && VALID_CATEGORIES.includes(activeCategory)) {
         catSelect.value = activeCategory;
       }
-      if (!currentUser) {
+      if (!currentUser && window.Pi) {
         await window.authenticatePioneer(false);
       }
-      syncRoleUI();
-      document.getElementById("addLinkModal").style.display = "flex";
-      setTimeout(() => document.getElementById("portalTitle").focus(), 60);
-    };
-
-    window.openAdminFreePublishModal = async () => {
-      if (!currentUser) {
-        await window.authenticatePioneer(false);
-      }
-      if (!isAdminUser()) {
-        showToast(`Admin free publish is restricted to @${ADMIN_USERNAME}.`);
-        return;
-      }
-      const urlInput = document.getElementById("portalUrl");
-      if (urlInput && !urlInput.value.trim()) {
-        urlInput.value = "https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4";
-      }
-      const catSelect = document.getElementById("portalCategory");
-      if (activeCategory !== "all" && VALID_CATEGORIES.includes(activeCategory)) {
-        catSelect.value = activeCategory;
-      }
-      syncRoleUI();
+      syncPortalModalRoleUI();
       document.getElementById("addLinkModal").style.display = "flex";
       setTimeout(() => document.getElementById("portalTitle").focus(), 60);
     };
@@ -1650,8 +1574,7 @@
         category,
         categoryLabel,
         url,
-        promoted: true,
-        adminFreePublish: Boolean(adminBypass && !paymentProof),
+        promoted: Boolean(paymentProof),
         ...(paymentProof ? { paymentId: paymentProof.paymentId, txid: paymentProof.txid } : {}),
         createdAt: serverTimestamp()
       };
@@ -1666,7 +1589,7 @@
           category,
           categoryLabel,
           url,
-          promoted: true,
+          promoted: Boolean(paymentProof),
           views: paymentProof ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
           timeAgo: "Just now",
           duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
@@ -1699,9 +1622,9 @@
       window.filterVideos(category, matchingTabBtn);
 
       showToast(
-        adminBypass && !paymentProof
-          ? `Published "${title}" free to promoted_ads as @${ADMIN_USERNAME}!`
-          : (playable ? `Playing "${title}" inside ${categoryLabel}!` : `"${title}" added to ${categoryLabel}!`)
+        playable
+          ? `🎬 Playing "${title}" inside ${categoryLabel}!`
+          : `✅ "${title}" added to ${categoryLabel}!`
       );
     }
 
@@ -1721,13 +1644,14 @@
         url = "https://" + url;
       }
 
-      if (!isAdminUser()) {
+      if (!isAdminUser() && window.Pi) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Verifying Pi Account...";
         await window.authenticatePioneer(false);
       }
-      syncRoleUI();
+      syncPortalModalRoleUI();
 
+      // Admin @arunthakur782 publishes directly for free without Pi.createPayment
       if (isAdminUser()) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Publishing Free (Admin)...";
@@ -1735,11 +1659,12 @@
           await publishAdToFirestore({ title, url, category, paymentProof: null });
         } finally {
           submitBtn.disabled = false;
-          syncRoleUI();
+          syncPortalModalRoleUI();
         }
         return;
       }
 
+      // Non-admin users complete 1 Test-Pi payment approval & completion via Pi SDK
       await triggerDirectPiPayment({
         amount: 1,
         memo: `Pi Portal Ad Publish: ${title}`,
@@ -1759,17 +1684,15 @@
           });
         }
       });
-      syncRoleUI();
+      syncPortalModalRoleUI();
     };
 
     // =========================================================================
-    // PI SDK AUTHENTICATION & RENDER BACKEND PAYMENT APPROVAL / COMPLETION
+    // PI SDK AUTHENTICATION & UNSTUCK ONE-CLICK PI TESTNET PAYMENT FLOW
     // =========================================================================
     async function onIncompletePaymentFound(payment) {
-      const paymentId = payment?.identifier || payment?.id || payment?.paymentId;
       try {
-        showToast("Resolving incomplete Pi payment...", 8000);
-        await postBackendJson("/incomplete", { paymentId, payment });
+        await postJsonWithTimeout(`${RENDER_BACKEND_URL}/api/pi/incomplete`, { payment });
       } catch (err) {
         console.error("Incomplete payment recovery error:", err);
       }
@@ -1777,23 +1700,21 @@
 
     window.authenticatePioneer = async (showFeedback = false) => {
       const pill = document.getElementById("piUserPill");
-      const sdkReady = await waitForPiSdk(2500);
-
-      if (!sdkReady || !window.Pi) {
+      if (!window.Pi) {
         if (hasAdminOverrideParam()) {
           currentUser = { username: normalizeHandle(ADMIN_USERNAME) };
           pill.textContent = `@${currentUser.username} (Admin)`;
         } else {
           pill.textContent = "Guest Pioneer";
         }
-        syncRoleUI();
-        if (showFeedback) showToast("Open in Pi Browser to connect Pi Wallet.");
+        syncPortalModalRoleUI();
+        if (showFeedback) showToast("⚠️ Open in Pi Browser to connect Pi Wallet.");
         return currentUser;
       }
 
       if (currentUser && currentUser.username) {
         pill.textContent = `@${normalizeHandle(currentUser.username)}`;
-        syncRoleUI();
+        syncPortalModalRoleUI();
         return currentUser;
       }
 
@@ -1804,34 +1725,29 @@
       authPromise = (async () => {
         try {
           initPiSdkOnce();
-          ensureBackendAwake();
-
           const auth = await Promise.race([
             Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
             new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("Pi.authenticate timed out after 25s.")), 25000)
+              setTimeout(() => reject(new Error("Pi authentication timed out.")), 20000)
             )
           ]);
-
           const uname = extractAuthenticatedUsername(auth);
-          if (!uname) {
-            throw new Error("Pi.authenticate did not return a username.");
+          if (uname) {
+            currentUser = {
+              ...(auth.user || {}),
+              username: uname
+            };
+            pill.textContent = `@${currentUser.username}`;
+            syncPortalModalRoleUI();
+            if (showFeedback) showToast(`✅ Connected as @${currentUser.username}`);
+            return currentUser;
           }
-
-          currentUser = {
-            ...(auth.user || {}),
-            accessToken: auth.accessToken || null,
-            username: uname
-          };
-          pill.textContent = isAdminUser(currentUser) ? `@${currentUser.username} (Admin)` : `@${currentUser.username}`;
-          syncRoleUI();
-          if (showFeedback) showToast(`Connected as @${currentUser.username}`);
-          return currentUser;
+          throw new Error("Missing Pi username.");
         } catch (err) {
           currentUser = null;
           pill.textContent = hasAdminOverrideParam() ? `@${normalizeHandle(ADMIN_USERNAME)} (Admin)` : "Guest Pioneer";
-          syncRoleUI();
-          if (showFeedback) showToast(`${err.message || "Pi login failed."}`);
+          syncPortalModalRoleUI();
+          if (showFeedback) showToast(`⚠️ ${err.message || "Pi login cancelled."}`);
           return null;
         } finally {
           authPromise = null;
@@ -1846,14 +1762,13 @@
     });
 
     async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
-      const sdkReady = await waitForPiSdk(2500);
-      if (!sdkReady || !window.Pi) {
-        showToast("Open Pioneer Boost Marketing Hub inside Pi Browser to pay with Pi.");
+      if (!window.Pi) {
+        showToast("⚠️ Open Pioneer Boost Marketing Hub inside Pi Browser to pay with Pi.");
         return;
       }
 
       if (isPaymentInFlight) {
-        showToast("A Pi payment is already in progress...");
+        showToast("⏳ A Pi payment is already in progress...");
         return;
       }
 
@@ -1868,20 +1783,15 @@
       let timeoutHandle = null;
 
       try {
-        if (!currentUser || !currentUser.username) {
-          if (triggerBtn) triggerBtn.textContent = "Authenticating Pi...";
+        if (!currentUser) {
           await window.authenticatePioneer(false);
         }
-        if (!currentUser || !currentUser.username) {
-          throw new Error("Pi authentication is required before creating a payment.");
+        if (!currentUser) {
+          throw new Error("Pi authentication required.");
         }
 
-        if (triggerBtn) triggerBtn.textContent = "Waking Server...";
-        showToast("Preparing Pi payment & waking server...", 10000);
-        await ensureBackendAwake();
-
         if (triggerBtn) triggerBtn.textContent = "Confirm in Pi...";
-        showToast("Confirm payment in your Pi Wallet...", 12000);
+        showToast("Opening Pi Wallet payment...", 10000);
 
         await new Promise((resolve, reject) => {
           const finishResolve = (val) => {
@@ -1915,14 +1825,13 @@
                 onReadyForServerApproval: async (paymentId) => {
                   if (settled) return;
                   try {
-                    if (triggerBtn) triggerBtn.textContent = "Approving...";
-                    showToast("Approving payment with Render backend...", 15000);
-                    const res = await postBackendJson("/approve", {
-                      paymentId,
-                      username: currentUser.username
-                    });
+                    showToast("Approving payment on server...", 12000);
+                    const res = await postJsonWithTimeout(
+                      `${RENDER_BACKEND_URL}/api/pi/approve`,
+                      { paymentId }
+                    );
                     if (!res.ok) {
-                      throw new Error(res.data?.error || res.data?.message || `Approval failed (HTTP ${res.status})`);
+                      throw new Error(res.data?.error || `Server approval failed (${res.status})`);
                     }
                   } catch (err) {
                     finishReject(err);
@@ -1931,16 +1840,13 @@
                 onReadyForServerCompletion: async (paymentId, txid) => {
                   if (settled) return;
                   try {
-                    if (triggerBtn) triggerBtn.textContent = "Completing...";
-                    showToast("Completing & verifying Pi transaction...", 15000);
-                    const res = await postBackendJson("/complete", {
-                      paymentId,
-                      txid,
-                      username: currentUser.username,
-                      metadata
-                    });
-                    if (!res.ok || (res.data && res.data.verified === false)) {
-                      throw new Error(res.data?.error || res.data?.message || `Completion failed (HTTP ${res.status})`);
+                    showToast("Completing Pi transaction...", 12000);
+                    const res = await postJsonWithTimeout(
+                      `${RENDER_BACKEND_URL}/api/pi/complete`,
+                      { paymentId, txid, metadata }
+                    );
+                    if (!res.ok || !res.data || res.data.verified === false) {
+                      throw new Error(res.data?.error || "Payment verification failed");
                     }
                     if (typeof onSuccess === "function") {
                       await onSuccess({ paymentId, txid, data: res.data });
@@ -1950,14 +1856,8 @@
                     finishReject(err);
                   }
                 },
-                onCancel: (paymentId) => {
-                  finishReject(new Error(paymentId ? `Payment ${paymentId} cancelled.` : "Payment cancelled in Pi Wallet."));
-                },
-                onError: (err, payment) => {
-                  const detail = err && err.message ? err.message : (typeof err === "string" ? err : "Pi SDK payment error.");
-                  const pid = payment && payment.identifier ? ` (${payment.identifier})` : "";
-                  finishReject(new Error(`${detail}${pid}`));
-                }
+                onCancel: () => finishReject(new Error("Payment cancelled.")),
+                onError: (err) => finishReject(err || new Error("Pi payment error."))
               }
             );
           } catch (sdkErr) {
@@ -1965,7 +1865,7 @@
           }
         });
       } catch (err) {
-        showToast(`${err.message || "Payment failed."}`, 6000);
+        showToast(`❌ ${err.message || "Payment failed."}`, 5000);
       } finally {
         if (timeoutHandle) {
           clearTimeout(timeoutHandle);
@@ -1998,7 +1898,7 @@
         onSuccess: async ({ paymentId, txid }) => {
           const handle = currentUser ? `@${normalizeHandle(currentUser.username)}` : "@pioneer";
           const boostedDoc = {
-            title: `[BOOSTED] ${targetVideo.title}`,
+            title: `🚀 [BOOSTED] ${targetVideo.title}`,
             desc: targetVideo.desc,
             creator: `${handle} • Tx:${txid.slice(0, 6)}`,
             category: targetCategory,
@@ -2026,7 +1926,7 @@
             renderFeed();
           }
 
-          showToast(`1 Pi Boost Verified in ${CATEGORY_LABELS[targetCategory]}!`);
+          showToast(`✅ 1 Pi Boost Verified in ${CATEGORY_LABELS[targetCategory]}!`);
         }
       });
     };
@@ -2042,7 +1942,7 @@
           liked: false,
           subscribed: false,
           comments: [
-            { user: "@pioneer_rahul", time: "1h ago", text: "Awesome! Pi ecosystem is growing fast", tip: null },
+            { user: "@pioneer_rahul", time: "1h ago", text: "Awesome! Pi ecosystem is growing fast 🚀", tip: null },
             { user: "@himachal_pioneer", time: "3h ago", text: "Great share on Pioneer Boost Marketing Hub!", tip: null }
           ]
         };
@@ -2107,7 +2007,7 @@
           }).filter((c) => Boolean(c.text));
 
           const seedComments = [
-            { user: "@pioneer_rahul", time: "1h ago", text: "Awesome! Pi ecosystem is growing fast", tip: null },
+            { user: "@pioneer_rahul", time: "1h ago", text: "Awesome! Pi ecosystem is growing fast 🚀", tip: null },
             { user: "@himachal_pioneer", time: "3h ago", text: "Great share on Pioneer Boost Marketing Hub!", tip: null }
           ];
 
@@ -2171,7 +2071,7 @@
       const typedNote = input ? input.value.trim() : "";
 
       if (attachCustomInput && !typedNote) {
-        showToast("Type your comment first, then tap Tip 1π + Comment.");
+        showToast("✍️ Type your comment first, then tap π Tip 1π + Comment.");
         if (input) input.focus();
         return;
       }
@@ -2182,7 +2082,7 @@
 
       const finalTipMessage = typedNote
         ? typedNote
-        : `Sent a ${amount} π Super Tip to ${currentVideo.creator}!`;
+        : `Sent a ${amount} π Super Tip to ${currentVideo.creator}! 🚀`;
 
       await triggerDirectPiPayment({
         amount,
@@ -2197,7 +2097,7 @@
         triggerBtn: btn,
         onSuccess: async () => {
           await createCommentEntry(amount, finalTipMessage);
-          showToast(`${amount} Pi Super Tip posted to ${currentVideo.creator}!`);
+          showToast(`✅ ${amount} Pi Super Tip posted to ${currentVideo.creator}!`);
         }
       });
     };
@@ -2335,15 +2235,133 @@
         const thumbUrl = getThumbnailUrl(vid.url);
         if (thumbUrl) {
           const img = document.createElement("img");
-...
+          img.className = "up-next-thumb";
+          img.src = thumbUrl;
+          img.alt = vid.title;
+          img.loading = "lazy";
+          item.appendChild(img);
+        } else {
+          const fallback = document.createElement("div");
+          fallback.className = "up-next-thumb";
+          fallback.style.display = "flex";
+          fallback.style.alignItems = "center";
+          fallback.style.justifyContent = "center";
+          fallback.style.fontSize = "22px";
+          fallback.textContent = isDirectVideoFile(vid.url) ? "🎬" : "🌐";
+          item.appendChild(fallback);
+        }
 
-[Message clipped]  View entire message
-Attachments area
-Preview YouTube video ALIVE | Canada 4KPreview YouTube video ALIVE | Canada 4K
+        const info = document.createElement("div");
+        info.className = "up-next-info";
 
-Preview YouTube video Unreal Engine 5 Revealed! | Next-Gen Real-Time Demo Running on PlayStation 5Preview YouTube video Unreal Engine 5 Revealed! | Next-Gen Real-Time Demo Running on PlayStation 5
+        const vtitle = document.createElement("div");
+        vtitle.className = "up-next-vtitle";
+        vtitle.textContent = vid.title;
 
-Preview YouTube video श्री हनुमान चालीसा 🌺🙏| Shree Hanuman Chalisa Original Video |🙏🌺| GULSHAN KUMAR | HARIHARAN | 8KPreview YouTube video श्री हनुमान चालीसा 🌺🙏| Shree Hanuman Chalisa Original Video |🙏🌺| GULSHAN KUMAR | HARIHARAN | 8K
+        const meta = document.createElement("div");
+        meta.className = "up-next-meta";
+        meta.textContent = `${vid.creator} • ${catLabel}`;
 
-Preview YouTube video But how does bitcoin actually work?Preview YouTube video But how does bitcoin actually work?
+        info.appendChild(vtitle);
+        info.appendChild(meta);
+        item.appendChild(info);
+        fragment.appendChild(item);
+      });
 
+      list.appendChild(fragment);
+    }
+
+    window.openWatchModal = (vid) => {
+      if (activeInlineCardId) {
+        activeInlineCardId = null;
+        renderFeed();
+      }
+
+      currentVideo = vid;
+      const container = document.getElementById("playerContainer");
+      container.innerHTML = "";
+
+      if (isDirectVideoFile(vid.url)) {
+        const videoEl = document.createElement("video");
+        videoEl.src = vid.url;
+        videoEl.controls = true;
+        videoEl.autoplay = true;
+        videoEl.playsInline = true;
+        videoEl.preload = "metadata";
+        container.appendChild(videoEl);
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.id = "ytPlayerFrame";
+        iframe.loading = "lazy";
+        iframe.src = getEmbedUrl(vid.url);
+        iframe.title = vid.title || "Pi Boost Video Player";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        container.appendChild(iframe);
+      }
+
+      const normCat = normalizeCategory(vid.category, vid.title, vid.desc);
+      document.getElementById("watchVideoTitle").textContent = vid.title;
+      document.getElementById("watchChannelName").textContent = vid.creator;
+      document.getElementById("watchChannelAvatar").textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
+      document.getElementById("watchVideoStats").textContent = `${CATEGORY_LABELS[normCat]} • ${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
+      document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
+      document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
+
+      renderWatchUI();
+      attachWatchEngagementSync(vid);
+      renderUpNext();
+      document.getElementById("watchModal").style.display = "flex";
+    };
+
+    window.closeWatchModal = () => {
+      detachWatchListeners();
+      document.getElementById("watchModal").style.display = "none";
+      const container = document.getElementById("playerContainer");
+      if (container) container.innerHTML = "";
+    };
+
+    window.toggleLike = async () => {
+      if (!currentVideo) return;
+      const state = ensureEngagementState(currentVideo);
+      state.liked = !state.liked;
+      const delta = state.liked ? 1 : -1;
+      state.likes = Math.max(0, state.likes + delta);
+      saveEngagement();
+      renderWatchUI();
+
+      if (db) {
+        try {
+          const docId = getVideoDocId(currentVideo);
+          await setDoc(
+            doc(db, "video_engagement", docId),
+            {
+              likeDelta: increment(delta),
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error("Like sync error:", err);
+        }
+      }
+    };
+
+    window.toggleSubscribe = () => {
+      if (!currentVideo) return;
+      const state = ensureEngagementState(currentVideo);
+      state.subscribed = !state.subscribed;
+      saveEngagement();
+      renderWatchUI();
+    };
+
+    window.shareCurrentVideo = () => {
+      if (!currentVideo) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(currentVideo.url || window.location.href).catch(() => {});
+      }
+      showToast(`🔗 Link copied: ${currentVideo.title}`);
+    };
+  </script>
+</body>
+</html>
