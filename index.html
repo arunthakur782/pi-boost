@@ -28,8 +28,8 @@
       animation: splashFadeOut 0.5s ease-out 9.5s forwards;
     }
     .splash-logo-box {
-      width: 172px;
-      height: 172px;
+      width: 300px;
+      height: auto;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -38,10 +38,11 @@
       animation: splashEnter 0.6s ease-out forwards;
     }
     .splash-logo-video {
-      width: 164px;
-      height: 164px;
+      width: 300px;
+      height: auto;
+      max-width: 100%;
       object-fit: cover;
-      border-radius: 50%;
+      border-radius: 24px;
       border: 3px solid #f5b400;
       box-shadow: 0 10px 28px rgba(245, 180, 0, 0.6), inset 0 0 12px rgba(255, 224, 130, 0.45);
       background: #0d0902;
@@ -179,11 +180,12 @@
       background: #1d1629;
       color: #d8b4fe;
       border: 1px solid #7e3af2;
-      padding: 8px 13px;
+      padding: 8px 12px;
       border-radius: 20px;
       font-weight: 800;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 14px;
+      line-height: 1;
       white-space: nowrap;
     }
     .admin-login-btn:hover { background: #2b1f40; }
@@ -684,7 +686,7 @@
 
     <div class="header-actions">
       <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet">Connecting Pi...</span>
-      <button class="admin-login-btn" id="adminLoginBtn" onclick="openAdminLoginModal()">🔐 Admin Login</button>
+      <button class="admin-login-btn" id="adminLoginBtn" onclick="handleAdminLockButtonClick()" title="Admin Login / Logout">🔒</button>
       <button class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
       <button class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
     </div>
@@ -721,7 +723,7 @@
   <div class="modal" id="adminLoginModal" onclick="if(event.target===this) closeAdminLoginModal()">
     <div class="add-modal-box">
       <div class="add-modal-header">
-        <h2>🔐 Admin Login</h2>
+        <h2>🔒 Admin Login</h2>
         <button class="close-modal-x" onclick="closeAdminLoginModal()">✕</button>
       </div>
       <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
@@ -1080,6 +1082,7 @@
     let unsubCommentsListener = null;
 
     let manualAdminUnlocked = false;
+    let loggedOutFromPiAdmin = false;
     try {
       manualAdminUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
     } catch (_) {}
@@ -1104,6 +1107,7 @@
     }
 
     function isPiAdminDetected(user = currentUser) {
+      if (loggedOutFromPiAdmin) return false;
       const candidate = user && typeof user === "object"
         ? (user.username || user.user?.username || "")
         : user;
@@ -1137,12 +1141,16 @@
       updateUserPillDisplay();
 
       if (adminBtn) {
-        adminBtn.classList.toggle("is-admin", isAdminUser());
-        adminBtn.textContent = isAdminUser() ? `👑 Admin (@${ADMIN_USERNAME})` : "🔐 Admin Login";
+        const activeAdmin = isAdminUser();
+        adminBtn.classList.toggle("is-admin", activeAdmin);
+        adminBtn.textContent = activeAdmin ? "🔓" : "🔒";
+        adminBtn.title = activeAdmin
+          ? `Logged in as Admin (@${ADMIN_USERNAME}) — Click to log out`
+          : "Admin Login";
       }
 
       if (logoutBtn) {
-        logoutBtn.style.display = manualAdminUnlocked ? "block" : "none";
+        logoutBtn.style.display = isAdminUser() ? "block" : "none";
       }
 
       if (adminHint) {
@@ -1165,6 +1173,14 @@
         submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
       }
     }
+
+    window.handleAdminLockButtonClick = () => {
+      if (isAdminUser()) {
+        window.logoutAdminSession();
+        return;
+      }
+      window.openAdminLoginModal();
+    };
 
     window.openAdminLoginModal = () => {
       syncPortalModalRoleUI();
@@ -1193,23 +1209,25 @@
       }
 
       manualAdminUnlocked = true;
+      loggedOutFromPiAdmin = false;
       try {
         sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
       } catch (_) {}
 
       syncPortalModalRoleUI();
       window.closeAdminLoginModal();
-      showToast(`👑 Admin (@${ADMIN_USERNAME}) unlocked!`);
+      showToast(`🔓 Admin (@${ADMIN_USERNAME}) unlocked!`);
     };
 
     window.logoutAdminSession = () => {
       manualAdminUnlocked = false;
+      loggedOutFromPiAdmin = true;
       try {
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
       } catch (_) {}
       syncPortalModalRoleUI();
       window.closeAdminLoginModal();
-      showToast("🔒 Admin session locked.");
+      showToast("🔒 Logged out of Admin mode.");
     };
 
     function showToast(msg, autoHideMs = 4000) {
@@ -1883,7 +1901,7 @@
             };
             syncPortalModalRoleUI();
             if (isPiAdminDetected(currentUser)) {
-              showToast(`👑 Auto-detected Admin @${uname}!`);
+              showToast(`🔓 Auto-detected Admin @${uname}!`);
             } else if (showFeedback) {
               showToast(`✅ Connected as @${uname}`);
             }
