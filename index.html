@@ -12,7 +12,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
-    /* Lightweight 3.5-Second Welcome Splash Screen */
+    /* 5-Second Video Logo Opening Splash Screen */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -25,11 +25,11 @@
       text-align: center;
       padding: 24px;
       will-change: opacity;
-      animation: splashFadeOut 0.4s ease-out 3.1s forwards;
+      animation: splashFadeOut 0.5s ease-out 4.5s forwards;
     }
     .splash-logo-box {
-      width: 152px;
-      height: 152px;
+      width: 172px;
+      height: 172px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -37,14 +37,15 @@
       will-change: transform, opacity;
       animation: splashEnter 0.6s ease-out forwards;
     }
-    .splash-logo-img {
-      width: 144px;
-      height: 144px;
+    .splash-logo-video {
+      width: 164px;
+      height: 164px;
       object-fit: cover;
       border-radius: 50%;
       border: 3px solid #f5b400;
       box-shadow: 0 10px 28px rgba(245, 180, 0, 0.6), inset 0 0 12px rgba(255, 224, 130, 0.45);
-      background: #d8c39e;
+      background: #0d0902;
+      display: block;
     }
     .splash-title {
       font-size: 24px;
@@ -76,7 +77,7 @@
       background: linear-gradient(90deg, #f5b400, #ff9800);
       transform-origin: left center;
       will-change: transform;
-      animation: loadScale 3.1s linear forwards;
+      animation: loadScale 5s linear forwards;
     }
     @keyframes splashEnter {
       from { opacity: 0; transform: scale(0.92) translateY(8px); }
@@ -632,15 +633,19 @@
 </head>
 <body>
 
-  <!-- 3.5-Second Welcome Splash Screen with Pioneer Boost Marketing Hub Logo -->
+  <!-- 5-Second Opening Splash Screen Video Logo -->
   <div id="splashScreen">
     <div class="splash-logo-box">
-      <img
-        src="./pioneer-boost-3d-logo.png?v=20261204"
-        alt="Pioneer Boost Marketing Hub Logo"
-        class="splash-logo-img"
-        onerror="this.onerror=null;this.src=window.__PIONEER_3D_LOGO_SVG__;"
-      />
+      <video
+        id="splashLogoVideo"
+        src="https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4"
+        class="splash-logo-video"
+        autoplay
+        muted
+        playsinline
+        loop
+        preload="auto"
+      ></video>
     </div>
     <h1 class="splash-title">Welcome Pioneer Boost Marketing Hub App</h1>
     <div class="splash-sub">Pi Network Video Stream &amp; Creator Portal</div>
@@ -945,11 +950,18 @@
       "knowledge": "Knowledgeful Videos"
     };
 
-    // Remove Splash Screen cleanly at 3.5 seconds
+    // Start 5-second splash video immediately and transition to main home page at 5 seconds
+    const splashVideoEl = document.getElementById("splashLogoVideo");
+    if (splashVideoEl) {
+      splashVideoEl.play().catch(() => {});
+    }
     setTimeout(() => {
       const splash = document.getElementById("splashScreen");
-      if (splash) splash.style.display = "none";
-    }, 3500);
+      if (splash) {
+        if (splashVideoEl) splashVideoEl.pause();
+        splash.style.display = "none";
+      }
+    }, 5000);
 
     const defaultVideos = [
       {
