@@ -2743,6 +2743,13 @@
       }
       showToast(`🔗 Link copied: ${currentVideo.title}`);
     };
+    window.addEventListener('load', () => {
+  const msg = new SpeechSynthesisUtterance("Welcome to Pioneer Boost Marketing Advertisement Hub");
+  const voices = speechSynthesis.getVoices();
+  msg.voice = voices.find(v => /female|zira|heera|samantha|google/i.test(v.name)) || voices[0];
+  speechSynthesis.speak(msg);
+});
+
   </script>
 </body>
 </html>
