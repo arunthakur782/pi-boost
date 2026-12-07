@@ -399,15 +399,18 @@
       background: #272727;
       color: #ff6b6b;
       border: 1px solid #3f2222;
-      padding: 4px 8px;
+      padding: 5px 9px;
       border-radius: 8px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
       margin-top: 2px;
+      position: relative;
+      z-index: 5;
     }
     .yt-delete-btn:hover { background: #3b1919; border-color: #ff6b6b; }
+    .yt-delete-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* Pagination / Load More Bar */
     .load-more-wrap {
@@ -918,6 +921,8 @@
       addDoc,
       setDoc,
       deleteDoc,
+      getDocs,
+      where,
       onSnapshot,
       query,
       orderBy,
@@ -960,6 +965,7 @@
 
     const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v8";
     const HIDDEN_DEFAULTS_KEY = "pi_boost_hidden_defaults_v1";
+    const DELETED_ADS_KEY = "pi_boost_deleted_ads_v1";
     const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v8";
 
     const VALID_CATEGORIES = ["sports", "gaming", "store", "pi-network", "bhakti", "knowledge", "cartoons"];
@@ -1164,6 +1170,7 @@
     let visibleLimit = PAGE_SIZE;
     let firebaseVideos = [];
     let hiddenDefaultIds = new Set();
+    let deletedAdIds = new Set();
     let currentVideo = null;
     let activeInlineCardId = null;
     let engagementMap = {};
@@ -1397,6 +1404,8 @@
       if (cached) firebaseVideos = JSON.parse(cached);
       const hiddenSaved = localStorage.getItem(HIDDEN_DEFAULTS_KEY);
       if (hiddenSaved) hiddenDefaultIds = new Set(JSON.parse(hiddenSaved));
+      const deletedSaved = localStorage.getItem(DELETED_ADS_KEY);
+      if (deletedSaved) deletedAdIds = new Set(JSON.parse(deletedSaved));
       const savedEng = localStorage.getItem(ENGAGEMENT_STORAGE_KEY);
       if (savedEng) engagementMap = JSON.parse(savedEng);
     } catch (_) {}
@@ -1410,6 +1419,12 @@
     function saveHiddenDefaults() {
       try {
         localStorage.setItem(HIDDEN_DEFAULTS_KEY, JSON.stringify(Array.from(hiddenDefaultIds)));
+      } catch (_) {}
+    }
+
+    function saveDeletedAdIds() {
+      try {
+        localStorage.setItem(DELETED_ADS_KEY, JSON.stringify(Array.from(deletedAdIds)));
       } catch (_) {}
     }
 
@@ -1543,7 +1558,8 @@
       const seenIds = new Set();
       const combined = [];
       const activeDefaults = defaultVideos.filter((item) => !hiddenDefaultIds.has(item.id));
-      for (const item of [...firebaseVideos, ...activeDefaults]) {
+      const activeFirebase = firebaseVideos.filter((item) => !deletedAdIds.has(item.id));
+      for (const item of [...activeFirebase, ...activeDefaults]) {
         const key = item.id || `${item.category}_${item.url}_${item.title}`;
         if (seenIds.has(key)) continue;
         seenIds.add(key);
@@ -1572,9 +1588,20 @@
     }
 
     window.deleteVideoCard = async (vid, event) => {
-      if (event) event.stopPropagation();
-      const cardId = vid.id;
-      const cardKey = vid.id || vid.title;
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      if (!vid) return;
+
+      const btn = event && event.currentTarget ? event.currentTarget : null;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Deleting...";
+      }
+
+      const cardId = String(vid.id || "");
+      const cardKey = cardId || vid.title;
 
       if (activeInlineCardId === cardKey) {
         activeInlineCardId = null;
@@ -1587,20 +1614,44 @@
       if (isDefaultItem) {
         hiddenDefaultIds.add(cardId);
         saveHiddenDefaults();
+      } else if (cardId) {
+        deletedAdIds.add(cardId);
+        saveDeletedAdIds();
       }
 
-      firebaseVideos = firebaseVideos.filter((v) => v.id !== cardId);
+      firebaseVideos = firebaseVideos.filter((v) => v.id !== cardId && !(v.url === vid.url && v.title === vid.title));
       try {
         localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
       } catch (_) {}
 
       renderFeed();
 
-      if (db && cardId && !isDefaultItem && !String(cardId).startsWith("portal_") && !String(cardId).startsWith("boost_")) {
+      if (db && !isDefaultItem) {
         try {
-          await deleteDoc(doc(db, "promoted_ads", cardId));
+          const isTempLocalId = !cardId || cardId.startsWith("portal_") || cardId.startsWith("boost_");
+          if (!isTempLocalId) {
+            await deleteDoc(doc(db, "promoted_ads", cardId));
+          } else if (vid.url) {
+            const matchSnap = await getDocs(
+              query(collection(db, "promoted_ads"), where("url", "==", vid.url))
+            );
+            const deletions = [];
+            matchSnap.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (!vid.title || d.title === vid.title) {
+                deletedAdIds.add(docSnap.id);
+                deletions.push(deleteDoc(doc(db, "promoted_ads", docSnap.id)));
+              }
+            });
+            saveDeletedAdIds();
+            if (deletions.length > 0) {
+              await Promise.all(deletions);
+            }
+          }
         } catch (err) {
           console.error("Firestore delete error:", err);
+          showToast(`⚠️ Removed locally (Firestore: ${err.code || err.message || "permission denied"})`, 5000);
+          return;
         }
       }
 
@@ -1730,7 +1781,10 @@
 
       const body = document.createElement("div");
       body.className = "yt-card-body";
-      body.onclick = () => window.openWatchModal(vid);
+      body.onclick = (e) => {
+        if (e.target.closest(".yt-delete-btn")) return;
+        window.openWatchModal(vid);
+      };
 
       const avatar = document.createElement("div");
       avatar.className = "yt-avatar";
@@ -1760,7 +1814,11 @@
       delBtn.className = "yt-delete-btn";
       delBtn.title = "Delete video";
       delBtn.textContent = "🗑️ Delete";
-      delBtn.onclick = (e) => window.deleteVideoCard(vid, e);
+      delBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.deleteVideoCard(vid, e);
+      });
 
       body.appendChild(avatar);
       body.appendChild(metaWrap);
@@ -1851,29 +1909,32 @@
         collection(db, "promoted_ads"),
         { includeMetadataChanges: false },
         (snapshot) => {
-          const docs = snapshot.docs.map((docSnap) => {
-            const d = docSnap.data();
-            const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : Date.now();
-            const url = (d.url || "").trim();
-            const normCat = normalizeCategory(d.category, d.title, d.desc, url);
-            const playable = isPlayableVideo(url);
-            return {
-              id: docSnap.id,
-              title: d.title || "Pioneer Boosted Link",
-              desc: d.desc || `Submitted under ${CATEGORY_LABELS[normCat]} on Pioneer Boost Marketing Hub.`,
-              creator: (d.creator || "@pioneer").split("•")[0].trim(),
-              views: d.promoted ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
-              timeAgo: "Verified",
-              duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
-              category: normCat,
-              categoryLabel: CATEGORY_LABELS[normCat],
-              url,
-              promoted: Boolean(d.promoted),
-              baseLikes: 24,
-              baseSubs: "2.1K",
-              _ts: ts
-            };
-          }).filter((item) => Boolean(item.url));
+          const docs = snapshot.docs
+            .filter((docSnap) => !deletedAdIds.has(docSnap.id))
+            .map((docSnap) => {
+              const d = docSnap.data();
+              const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : Date.now();
+              const url = (d.url || "").trim();
+              const normCat = normalizeCategory(d.category, d.title, d.desc, url);
+              const playable = isPlayableVideo(url);
+              return {
+                id: docSnap.id,
+                title: d.title || "Pioneer Boosted Link",
+                desc: d.desc || `Submitted under ${CATEGORY_LABELS[normCat]} on Pioneer Boost Marketing Hub.`,
+                creator: (d.creator || "@pioneer").split("•")[0].trim(),
+                views: d.promoted ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
+                timeAgo: "Verified",
+                duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
+                category: normCat,
+                categoryLabel: CATEGORY_LABELS[normCat],
+                url,
+                promoted: Boolean(d.promoted),
+                baseLikes: 24,
+                baseSubs: "2.1K",
+                _ts: ts
+              };
+            })
+            .filter((item) => Boolean(item.url));
 
           docs.sort((a, b) => b._ts - a._ts);
           firebaseVideos = docs;
@@ -1966,7 +2027,12 @@
         if (db) {
           const docRef = await addDoc(collection(db, "promoted_ads"), newCardData);
           if (docRef && docRef.id) {
-            firebaseVideos = firebaseVideos.filter((item) => item.id !== localCardId);
+            firebaseVideos = firebaseVideos.map((item) =>
+              item.id === localCardId ? { ...item, id: docRef.id } : item
+            );
+            try {
+              localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
+            } catch (_) {}
             if (playable) {
               activeInlineCardId = docRef.id;
             }
