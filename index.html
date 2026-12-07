@@ -668,6 +668,42 @@
     }
     .form-group input:focus,
     .form-group select:focus { border-color: #f5b400; }
+    .file-upload-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed #5c4608;
+      background: #14120c;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .file-upload-box:hover {
+      border-color: #f5b400;
+      background: #1d190e;
+    }
+    .file-upload-label-text {
+      font-size: 12px;
+      color: #ffd54f;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-upload-clear {
+      background: #2b1919;
+      color: #ff8080;
+      border: 1px solid #522929;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      flex-shrink: 0;
+    }
     .portal-publish-hint {
       font-size: 12px;
       color: #c7b279;
@@ -1079,22 +1115,36 @@
       </div>
       <form id="addLinkForm" onsubmit="submitNewLinkPortal(event)">
         <div class="form-group">
-          <label for="portalTitle">Title</label>
+          <label for="portalTitle">Title (Optional)</label>
           <input
             type="text"
             id="portalTitle"
-            placeholder="e.g., Pi Marketplace Video or Direct MP4 Stream"
-            required
+            placeholder="Optional — auto-named if left blank"
           />
         </div>
         <div class="form-group">
-          <label for="portalUrl">URL (YouTube Video, Direct MP4, or Portal Link)</label>
+          <label for="portalUrl">URL or Local Video File</label>
           <input
             type="url"
             id="portalUrl"
-            placeholder="https://www.youtube.com/watch?v=... or https://example.com/video.mp4"
-            required
+            placeholder="https://www.youtube.com/watch?v=... or upload a video below"
           />
+          <input
+            type="file"
+            id="portalVideoFile"
+            accept="video/mp4,video/webm,video/ogg,video/quicktime,video/*"
+            style="display:none;"
+            onchange="handleLocalVideoFileSelect(this)"
+          />
+          <div class="file-upload-box" onclick="document.getElementById('portalVideoFile').click()">
+            <span class="file-upload-label-text" id="portalVideoFileLabel">📁 Choose Local Video File (MP4, WebM, MOV)</span>
+            <button
+              type="button"
+              class="file-upload-clear"
+              id="clearVideoFileBtn"
+              onclick="event.stopPropagation(); clearLocalVideoFile();"
+            >✕ Clear</button>
+          </div>
         </div>
         <div class="form-group">
           <label for="portalCoupon">Promo Coupon Code (Optional)</label>
@@ -1508,6 +1558,7 @@
     let toastTimer = null;
     let unsubStatsListener = null;
     let unsubCommentsListener = null;
+    let selectedLocalVideoFile = null;
 
     let manualAdminUnlocked = false;
     let loggedOutFromPiAdmin = false;
@@ -1800,7 +1851,11 @@
 
     try {
       const cached = localStorage.getItem(STORAGE_CACHE_KEY);
-      if (cached) firebaseVideos = JSON.parse(cached);
+      if (cached) {
+        firebaseVideos = JSON.parse(cached).filter(
+          (item) => item && item.url && !String(item.url).startsWith("blob:")
+        );
+      }
       const pinnedSaved = localStorage.getItem(PINNED_FEATURED_KEY);
       if (pinnedSaved) pinnedFeaturedMap = JSON.parse(pinnedSaved);
       const hiddenSaved = localStorage.getItem(HIDDEN_DEFAULTS_KEY);
@@ -1810,6 +1865,15 @@
       const savedEng = localStorage.getItem(ENGAGEMENT_STORAGE_KEY);
       if (savedEng) engagementMap = JSON.parse(savedEng);
     } catch (_) {}
+
+    function persistFirebaseCache() {
+      try {
+        const serializable = firebaseVideos.filter(
+          (item) => item && item.url && !item.isLocalBlob && !String(item.url).startsWith("blob:")
+        );
+        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(serializable));
+      } catch (_) {}
+    }
 
     function savePinnedFeatured() {
       try {
@@ -1906,7 +1970,9 @@
 
     function isDirectVideoFile(rawUrl) {
       if (!rawUrl || typeof rawUrl !== "string") return false;
-      return /\.(mp4|webm|ogg|mov|m4v)(\?.*|#.*)?$/i.test(rawUrl.trim());
+      const trimmed = rawUrl.trim();
+      if (trimmed.startsWith("blob:") || trimmed.startsWith("data:video/")) return true;
+      return /\.(mp4|webm|ogg|mov|m4v)(\?.*|#.*)?$/i.test(trimmed);
     }
 
     function isPlayableVideo(rawUrl) {
@@ -2025,7 +2091,7 @@
       }
 
       const isDefaultItem = defaultVideos.some((d) => d.id === cardId);
-      const isTempLocalId = !cardId || cardId.startsWith("portal_") || cardId.startsWith("boost_");
+      const isTempLocalId = !cardId || cardId.startsWith("portal_") || cardId.startsWith("boost_") || Boolean(vid.isLocalBlob);
 
       firebaseVideos = firebaseVideos.map((item) =>
         item.id === cardId || (item.url === vid.url && item.title === vid.title)
@@ -2081,9 +2147,7 @@
         }
       }
 
-      try {
-        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
-      } catch (_) {}
+      persistFirebaseCache();
 
       if (currentVideo && (currentVideo.id || currentVideo.title) === (vid.id || vid.title)) {
         currentVideo = { ...currentVideo, featured: true, promoted: true, pinnedAt: pinTime };
@@ -2163,6 +2227,12 @@
         window.closeWatchModal();
       }
 
+      if (vid.isLocalBlob && typeof vid.url === "string" && vid.url.startsWith("blob:")) {
+        try {
+          URL.revokeObjectURL(vid.url);
+        } catch (_) {}
+      }
+
       const isDefaultItem = defaultVideos.some((d) => d.id === cardId);
       if (isDefaultItem) {
         hiddenDefaultIds.add(cardId);
@@ -2173,13 +2243,11 @@
       }
 
       firebaseVideos = firebaseVideos.filter((v) => v.id !== cardId && !(v.url === vid.url && v.title === vid.title));
-      try {
-        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
-      } catch (_) {}
+      persistFirebaseCache();
 
       renderFeed();
 
-      if (db && !isDefaultItem) {
+      if (db && !isDefaultItem && !vid.isLocalBlob) {
         try {
           const isTempLocalId = !cardId || cardId.startsWith("portal_") || cardId.startsWith("boost_");
           if (!isTempLocalId) {
@@ -2508,6 +2576,7 @@
         collection(db, "promoted_ads"),
         { includeMetadataChanges: false },
         (snapshot) => {
+          const localBlobItems = firebaseVideos.filter((item) => item && item.isLocalBlob);
           const docs = snapshot.docs
             .filter((docSnap) => !deletedAdIds.has(docSnap.id))
             .map((docSnap) => {
@@ -2540,10 +2609,8 @@
             .filter((item) => Boolean(item.url));
 
           docs.sort((a, b) => b._ts - a._ts);
-          firebaseVideos = docs;
-          try {
-            localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
-          } catch (_) {}
+          firebaseVideos = [...localBlobItems, ...docs];
+          persistFirebaseCache();
           document.getElementById("dbStatusText").textContent = "🟢 Live Global Pi Boost Stream";
           renderFeed();
           syncWatchDeleteButton();
@@ -2559,8 +2626,68 @@
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL (ADMIN FREE PUBLISH vs TEST-PI PAYMENT)
+    // POP-UP FORM: + ADD LINK / PORTAL (OPTIONAL TITLE + LOCAL VIDEO UPLOAD)
     // =========================================================================
+    function buildFallbackTitle({ rawTitle, url, file }) {
+      const cleaned = String(rawTitle || "").trim();
+      if (cleaned) return cleaned;
+
+      if (file && file.name) {
+        const baseName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+        if (baseName) return baseName;
+      }
+
+      if (isYouTubeUrl(url)) {
+        return "Pioneer Boost Featured Video";
+      }
+
+      if (isDirectVideoFile(url)) {
+        try {
+          const cleanPath = url.split("?")[0].split("#")[0];
+          const filePart = decodeURIComponent(cleanPath.split("/").pop() || "").replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+          if (filePart) return filePart;
+        } catch (_) {}
+        return "Pioneer Boost Direct Stream";
+      }
+
+      try {
+        const host = new URL(url).hostname.replace(/^www\./i, "");
+        if (host) return `Pioneer Boost Portal • ${host}`;
+      } catch (_) {}
+
+      return "Pioneer Boost Promotion";
+    }
+
+    window.handleLocalVideoFileSelect = (inputEl) => {
+      const file = inputEl && inputEl.files && inputEl.files[0] ? inputEl.files[0] : null;
+      const labelEl = document.getElementById("portalVideoFileLabel");
+      const clearBtn = document.getElementById("clearVideoFileBtn");
+      const titleInput = document.getElementById("portalTitle");
+
+      selectedLocalVideoFile = file;
+      if (file) {
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+        if (labelEl) labelEl.textContent = `🎬 ${file.name} (${sizeMb} MB)`;
+        if (clearBtn) clearBtn.style.display = "inline-block";
+        if (titleInput && !titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+        }
+      } else {
+        if (labelEl) labelEl.textContent = "📁 Choose Local Video File (MP4, WebM, MOV)";
+        if (clearBtn) clearBtn.style.display = "none";
+      }
+    };
+
+    window.clearLocalVideoFile = () => {
+      selectedLocalVideoFile = null;
+      const fileInput = document.getElementById("portalVideoFile");
+      const labelEl = document.getElementById("portalVideoFileLabel");
+      const clearBtn = document.getElementById("clearVideoFileBtn");
+      if (fileInput) fileInput.value = "";
+      if (labelEl) labelEl.textContent = "📁 Choose Local Video File (MP4, WebM, MOV)";
+      if (clearBtn) clearBtn.style.display = "none";
+    };
+
     window.openAddLinkModal = async () => {
       if (!currentUser && window.Pi) {
         await window.authenticatePioneer(false);
@@ -2574,7 +2701,7 @@
       document.getElementById("addLinkModal").style.display = "none";
     };
 
-    async function publishAdToFirestore({ title, url, couponCode = "", paymentProof = null }) {
+    async function publishAdToFirestore({ title, url, couponCode = "", paymentProof = null, isLocalBlob = false }) {
       const adminBypass = isAdminUser();
       const cleanHandle = currentUser && currentUser.username
         ? `@${normalizeHandle(currentUser.username)}`
@@ -2588,7 +2715,9 @@
 
       const newCardData = {
         title,
-        desc: `Published to Pioneer Boost Marketing Hub: ${url}`,
+        desc: isLocalBlob
+          ? `Local video uploaded to Pioneer Boost Marketing Hub: ${title}`
+          : `Published to Pioneer Boost Marketing Hub: ${url}`,
         creator: paymentProof && paymentProof.txid
           ? `${cleanHandle} • Tx:${paymentProof.txid.slice(0, 6)}`
           : cleanHandle,
@@ -2608,13 +2737,14 @@
         firebaseVideos.unshift({
           id: idOverride,
           title,
-          desc: `Published to Pioneer Boost Marketing Hub: ${url}`,
+          desc: newCardData.desc,
           creator: cleanHandle,
           creatorUid,
           couponCode: cleanCoupon,
           category,
           categoryLabel,
           url,
+          isLocalBlob: Boolean(isLocalBlob),
           promoted: Boolean(paymentProof),
           views: paymentProof ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
           timeAgo: "Just now",
@@ -2623,23 +2753,19 @@
           baseSubs: "1.0K",
           _ts: Date.now()
         });
-        try {
-          localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
-        } catch (_) {}
+        persistFirebaseCache();
       };
 
       prependLocalCard(localCardId);
 
       try {
-        if (db) {
+        if (db && !isLocalBlob) {
           const docRef = await addDoc(collection(db, "promoted_ads"), newCardData);
           if (docRef && docRef.id) {
             firebaseVideos = firebaseVideos.map((item) =>
               item.id === localCardId ? { ...item, id: docRef.id } : item
             );
-            try {
-              localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
-            } catch (_) {}
+            persistFirebaseCache();
             if (playable) {
               activeInlineCardId = docRef.id;
             }
@@ -2650,6 +2776,7 @@
       }
 
       document.getElementById("addLinkForm").reset();
+      window.clearLocalVideoFile();
       window.closeAddLinkModal();
 
       window.filterVideos("all", document.getElementById("tab-all"));
@@ -2668,13 +2795,31 @@
       const couponInput = document.getElementById("portalCoupon");
       const submitBtn = document.getElementById("submitPortalBtn");
 
-      const title = titleInput.value.trim();
-      let url = urlInput.value.trim();
-      const couponCode = couponInput ? normalizeCouponCode(couponInput.value) : "";
-      if (!title || !url) return;
-      if (!/^https?:\/\//i.test(url)) {
-        url = "https://" + url;
+      const fileObj = selectedLocalVideoFile;
+      let rawUrl = urlInput.value.trim();
+
+      if (!fileObj && !rawUrl) {
+        showToast("⚠️ Enter a video/portal URL or choose a local video file.");
+        urlInput.focus();
+        return;
       }
+
+      let isLocalBlob = false;
+      let finalUrl = "";
+
+      if (fileObj) {
+        finalUrl = URL.createObjectURL(fileObj);
+        isLocalBlob = true;
+      } else {
+        finalUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl;
+      }
+
+      const title = buildFallbackTitle({
+        rawTitle: titleInput.value,
+        url: finalUrl,
+        file: fileObj
+      });
+      const couponCode = couponInput ? normalizeCouponCode(couponInput.value) : "";
 
       if (!isAdminUser() && window.Pi) {
         submitBtn.disabled = true;
@@ -2688,7 +2833,7 @@
         submitBtn.disabled = true;
         submitBtn.textContent = "Publishing Free (Admin)...";
         try {
-          await publishAdToFirestore({ title, url, couponCode, paymentProof: null });
+          await publishAdToFirestore({ title, url: finalUrl, couponCode, paymentProof: null, isLocalBlob });
         } finally {
           submitBtn.disabled = false;
           syncPortalModalRoleUI();
@@ -2705,15 +2850,16 @@
           title,
           category: "General",
           couponCode,
-          url
+          url: isLocalBlob ? `local-video://${fileObj.name}` : finalUrl
         },
         triggerBtn: submitBtn,
         onSuccess: async ({ paymentId, txid }) => {
           await publishAdToFirestore({
             title,
-            url,
+            url: finalUrl,
             couponCode,
-            paymentProof: { paymentId, txid }
+            paymentProof: { paymentId, txid },
+            isLocalBlob
           });
         }
       });
@@ -2963,21 +3109,20 @@
             createdAt: serverTimestamp()
           };
 
-          if (db) {
+          if (db && !targetVideo.isLocalBlob) {
             await addDoc(collection(db, "promoted_ads"), boostedDoc);
           } else {
             firebaseVideos.unshift({
               id: "boost_" + Date.now(),
               ...boostedDoc,
               creator: handle,
+              isLocalBlob: Boolean(targetVideo.isLocalBlob),
               views: "Boosted • Live",
               timeAgo: "Just now",
               duration: targetVideo.duration || "HD",
               _ts: Date.now()
             });
-            try {
-              localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
-            } catch (_) {}
+            persistFirebaseCache();
             renderFeed();
           }
 
