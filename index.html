@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
     /* 10-Second Video Logo Opening Splash Screen */
@@ -239,7 +239,7 @@
       text-align: center;
     }
 
-    /* Category Chips Bar */
+    /* Feed Filter Chips Bar */
     .tabs { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; background: #0f0f0f; border-bottom: 1px solid #222; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab { background: #272727; color: #f1f1f1; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 500; }
@@ -581,6 +581,15 @@
       border: none;
       font-weight: 800;
     }
+    .pill-btn.delete-watch-btn {
+      background: #2b1616;
+      color: #ff6b6b;
+      border-color: #4f2626;
+    }
+    .pill-btn.delete-watch-btn:hover {
+      background: #3d1c1c;
+      border-color: #ff6b6b;
+    }
     .pill-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .watch-desc-box {
@@ -692,7 +701,7 @@
         <input
           type="text"
           id="liveSearchInput"
-          placeholder="Search Sports, Gaming & Apps, Pi Stores, Bhakti, Knowledge, Cartoons..."
+          placeholder="Search videos, creators, and portals..."
           oninput="handleLiveSearch(this.value)"
         />
         <button class="clear-search-btn" id="clearSearchBtn" onclick="clearLiveSearch()">✕</button>
@@ -708,16 +717,11 @@
     </div>
   </header>
 
-  <!-- Category Filter Chips -->
+  <!-- Feed Filter Chips (YouTube-style Home Tabs) -->
   <div class="tabs">
-    <button class="tab active" id="tab-all" data-cat="all" onclick="filterVideos('all', this)">All</button>
-    <button class="tab" id="tab-sports" data-cat="sports" onclick="filterVideos('sports', this)">🏆 Sports</button>
-    <button class="tab" id="tab-gaming" data-cat="gaming" onclick="filterVideos('gaming', this)">🎮 Gaming &amp; Apps</button>
-    <button class="tab" id="tab-store" data-cat="store" onclick="filterVideos('store', this)">🛒 Pi Stores</button>
-    <button class="tab" id="tab-pi-network" data-cat="pi-network" onclick="filterVideos('pi-network', this)">π Pi Network Detail</button>
-    <button class="tab" id="tab-bhakti" data-cat="bhakti" onclick="filterVideos('bhakti', this)">🕉️ Bhakti Song</button>
-    <button class="tab" id="tab-knowledge" data-cat="knowledge" onclick="filterVideos('knowledge', this)">📚 Knowledgeful Videos</button>
-    <button class="tab" id="tab-cartoons" data-cat="cartoons" onclick="filterVideos('cartoons', this)">🧸 Cartoons</button>
+    <button class="tab active" id="tab-all" data-filter="all" onclick="filterVideos('all', this)">All</button>
+    <button class="tab" id="tab-trending" data-filter="trending" onclick="filterVideos('trending', this)">Trending</button>
+    <button class="tab" id="tab-new" data-filter="new" onclick="filterVideos('new', this)">New</button>
   </div>
 
   <div class="sync-bar">
@@ -787,7 +791,6 @@
             type="text"
             id="portalTitle"
             placeholder="e.g., Pi Marketplace Video or Direct MP4 Stream"
-            oninput="autoDetectFormCategory()"
             required
           />
         </div>
@@ -797,22 +800,8 @@
             type="url"
             id="portalUrl"
             placeholder="https://www.youtube.com/watch?v=... or https://example.com/video.mp4"
-            oninput="autoDetectFormCategory()"
-            onpaste="setTimeout(autoDetectFormCategory, 20)"
             required
           />
-        </div>
-        <div class="form-group">
-          <label for="portalCategory">Category</label>
-          <select id="portalCategory" onchange="portalCategoryManuallyChanged = true" required>
-            <option value="sports">🏆 Sports</option>
-            <option value="gaming">🎮 Gaming &amp; Apps</option>
-            <option value="store">🛒 Pi Stores</option>
-            <option value="pi-network">π Pi Network Detail</option>
-            <option value="bhakti">🕉️ Bhakti Song</option>
-            <option value="knowledge">📚 Knowledgeful Videos</option>
-            <option value="cartoons">🧸 Cartoons</option>
-          </select>
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
           π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @1978arun publishes free.
@@ -857,6 +846,9 @@
           <button class="pill-btn" onclick="shareCurrentVideo()">
             ↗ Share
           </button>
+          <button class="pill-btn delete-watch-btn" id="watchDeleteBtn" onclick="deleteVideoCard(currentVideo, event)" style="display:none;">
+            🗑️ Delete
+          </button>
         </div>
       </div>
 
@@ -885,7 +877,7 @@
         <div class="yt-comment-list" id="ytCommentList"></div>
       </div>
 
-      <div class="up-next-title" id="upNextHeading">Up Next in Category</div>
+      <div class="up-next-title" id="upNextHeading">Up Next</div>
       <div class="up-next-list" id="upNextList"></div>
     </div>
   </div>
@@ -963,21 +955,15 @@
       measurementId: "G-W4H010BQXJ"
     };
 
-    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v8";
+    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v9";
     const HIDDEN_DEFAULTS_KEY = "pi_boost_hidden_defaults_v1";
     const DELETED_ADS_KEY = "pi_boost_deleted_ads_v1";
     const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v8";
 
-    const VALID_CATEGORIES = ["sports", "gaming", "store", "pi-network", "bhakti", "knowledge", "cartoons"];
-
-    const CATEGORY_LABELS = {
-      "sports": "Sports",
-      "gaming": "Gaming & Apps",
-      "store": "Pi Stores",
-      "pi-network": "Pi Network Detail",
-      "bhakti": "Bhakti Song",
-      "knowledge": "Knowledgeful Videos",
-      "cartoons": "Cartoons"
+    const FEED_FILTER_LABELS = {
+      "all": "All",
+      "trending": "Trending",
+      "new": "New"
     };
 
     // Clean Web Audio API Startup Chime + Splash Video Unmute
@@ -1050,6 +1036,7 @@
       }
     }, 10000);
 
+    const nowTs = Date.now();
     const defaultVideos = [
       {
         id: "vid_pinetwork_boost_promo",
@@ -1059,11 +1046,12 @@
         views: "In-App Video",
         timeAgo: "Just now",
         duration: "0:05",
-        category: "pi-network",
-        categoryLabel: "Pi Network Detail",
+        category: "General",
+        categoryLabel: "General",
         url: "https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4",
         baseLikes: 120,
-        baseSubs: "1.5K"
+        baseSubs: "1.5K",
+        _ts: nowTs - 1000
       },
       {
         id: "vid_sports_pioneer11",
@@ -1073,11 +1061,12 @@
         views: "1.4M views",
         timeAgo: "1 day ago",
         duration: "08:14",
-        category: "sports",
-        categoryLabel: "Sports",
+        category: "General",
+        categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=8Z1eMy2FoX4",
         baseLikes: 940,
-        baseSubs: "11.2M"
+        baseSubs: "11.2M",
+        _ts: nowTs - 86400000
       },
       {
         id: "vid_gaming_gridloot",
@@ -1087,11 +1076,12 @@
         views: "842K views",
         timeAgo: "2 days ago",
         duration: "06:35",
-        category: "gaming",
-        categoryLabel: "Gaming & Apps",
+        category: "General",
+        categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=qC5KtatMcUw",
         baseLikes: 780,
-        baseSubs: "1.1M"
+        baseSubs: "1.1M",
+        _ts: nowTs - 2 * 86400000
       },
       {
         id: "vid_store_pimall",
@@ -1101,11 +1091,12 @@
         views: "2.3M views",
         timeAgo: "4 days ago",
         duration: "11:08",
-        category: "store",
-        categoryLabel: "Pi Stores",
+        category: "General",
+        categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=1S8L7B2Q62c",
         baseLikes: 1340,
-        baseSubs: "19.5M"
+        baseSubs: "19.5M",
+        _ts: nowTs - 4 * 86400000
       },
       {
         id: "vid_pinetwork_guide",
@@ -1115,11 +1106,12 @@
         views: "915K views",
         timeAgo: "5 days ago",
         duration: "09:42",
-        category: "pi-network",
-        categoryLabel: "Pi Network Detail",
+        category: "General",
+        categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=Ms62_30-2-c",
         baseLikes: 2890,
-        baseSubs: "1.4M"
+        baseSubs: "1.4M",
+        _ts: nowTs - 5 * 86400000
       },
       {
         id: "vid_bhakti_morning",
@@ -1129,11 +1121,12 @@
         views: "4.8M views",
         timeAgo: "2 days ago",
         duration: "09:47",
-        category: "bhakti",
-        categoryLabel: "Bhakti Song",
+        category: "General",
+        categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=AETFvQonfV8",
         baseLikes: 2150,
-        baseSubs: "72.0M"
+        baseSubs: "72.0M",
+        _ts: nowTs - 2.5 * 86400000
       },
       {
         id: "vid_knowledge_web3",
@@ -1143,11 +1136,12 @@
         views: "3.1M views",
         timeAgo: "3 days ago",
         duration: "26:21",
-        category: "knowledge",
-        categoryLabel: "Knowledgeful Videos",
+        category: "General",
+        categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=bBC-nXj3Ng4",
         baseLikes: 1870,
-        baseSubs: "6.8M"
+        baseSubs: "6.8M",
+        _ts: nowTs - 3 * 86400000
       },
       {
         id: "vid_cartoons_classic",
@@ -1157,15 +1151,16 @@
         views: "5.2M views",
         timeAgo: "3 days ago",
         duration: "10:34",
-        category: "cartoons",
-        categoryLabel: "Cartoons",
+        category: "General",
+        categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
         baseLikes: 3120,
-        baseSubs: "1.2M"
+        baseSubs: "1.2M",
+        _ts: nowTs - 3.5 * 86400000
       }
     ];
 
-    let activeCategory = "all";
+    let activeFeedFilter = "all";
     let searchQuery = "";
     let visibleLimit = PAGE_SIZE;
     let firebaseVideos = [];
@@ -1182,7 +1177,6 @@
     let searchDebounceTimer = null;
     let unsubStatsListener = null;
     let unsubCommentsListener = null;
-    window.portalCategoryManuallyChanged = false;
 
     let manualAdminUnlocked = false;
     let loggedOutFromPiAdmin = false;
@@ -1221,6 +1215,28 @@
       return Boolean(manualAdminUnlocked || isPiAdminDetected(user));
     }
 
+    function canDeleteVideo(vid) {
+      if (!vid) return false;
+      if (isAdminUser()) return true;
+
+      const loggedInHandle = currentUser && currentUser.username
+        ? normalizeHandle(currentUser.username)
+        : "";
+      if (!loggedInHandle) return false;
+
+      const rawCreator = String(vid.creator || "").split("•")[0].trim();
+      const creatorHandle = normalizeHandle(rawCreator);
+      if (creatorHandle && creatorHandle !== "pioneer" && creatorHandle !== "guestpioneer" && creatorHandle === loggedInHandle) {
+        return true;
+      }
+
+      if (vid.creatorUid && currentUser.uid && String(vid.creatorUid) === String(currentUser.uid)) {
+        return true;
+      }
+
+      return false;
+    }
+
     function updateUserPillDisplay() {
       const pill = document.getElementById("piUserPill");
       if (!pill) return;
@@ -1234,6 +1250,12 @@
       }
     }
 
+    function syncWatchDeleteButton() {
+      const watchDelBtn = document.getElementById("watchDeleteBtn");
+      if (!watchDelBtn) return;
+      watchDelBtn.style.display = currentVideo && canDeleteVideo(currentVideo) ? "flex" : "none";
+    }
+
     function syncPortalModalRoleUI() {
       const submitBtn = document.getElementById("submitPortalBtn");
       const hintEl = document.getElementById("portalPublishHint");
@@ -1242,6 +1264,7 @@
       const adminHint = document.getElementById("adminStatusHint");
 
       updateUserPillDisplay();
+      syncWatchDeleteButton();
 
       if (adminBtn) {
         const activeAdmin = isAdminUser();
@@ -1269,7 +1292,7 @@
       if (!submitBtn || !hintEl) return;
 
       if (isAdminUser()) {
-        hintEl.textContent = `👑 Admin (@${ADMIN_USERNAME}) verified: Publishes directly to promoted_ads for free without Pi payment.`;
+        hintEl.textContent = `👑 Admin (@${ADMIN_USERNAME}) verified: Publishes directly to the home feed for free without Pi payment.`;
         submitBtn.textContent = "🚀 Publish Link / Portal (Free Admin)";
       } else {
         hintEl.textContent = `π Non-admin users must complete 1 Test-Pi payment approval & completion via Pi SDK. Admin @${ADMIN_USERNAME} publishes free.`;
@@ -1318,6 +1341,7 @@
       } catch (_) {}
 
       syncPortalModalRoleUI();
+      renderFeed();
       window.closeAdminLoginModal();
       showToast(`🔓 Admin (@${ADMIN_USERNAME}) unlocked!`);
     };
@@ -1329,6 +1353,7 @@
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
       } catch (_) {}
       syncPortalModalRoleUI();
+      renderFeed();
       window.closeAdminLoginModal();
       showToast("🔒 Logged out of Admin mode.");
     };
@@ -1489,57 +1514,6 @@
         : rawUrl;
     }
 
-    function detectCategoryFromKeywords(text = "", url = "") {
-      const hay = `${text} ${url}`.toLowerCase();
-      if (/\b(cartoon|cartoons|animation|animated|anime|kids|nursery|rhymes|chhota bheem|tom and jerry|doraemon|motu patlu|peppa|mickey|disney|pixar|cocofelon|cocomelon)\b/.test(hay)) {
-        return "cartoons";
-      }
-      if (/\b(cricket|football|soccer|sport|sports|match|ipl|t20|world cup|league|fantasy|tennis|kabaddi|badminton|olympic|espn|icc)\b/.test(hay)) {
-        return "sports";
-      }
-      if (/\b(bhakti|bhajan|mantra|aarti|chalisa|shiv|krishna|hanuman|ram|durga|ganesh|kirtan|devotional|temple|stotra)\b/.test(hay)) {
-        return "bhakti";
-      }
-      if (/\b(agriculture|farming|farmer|kisan|crop|harvest|tractor|organic|store|mall|shop|buy|sell|market|marketplace|ecommerce|product|unboxing|gadget)\b/.test(hay)) {
-        return "store";
-      }
-      if (/\b(game|gaming|gameplay|app|apps|play|loot|apk|unreal|unity|pubg|bgmi|freefire|minecraft|roblox|steam)\b/.test(hay)) {
-        return "gaming";
-      }
-      if (/\b(knowledge|learn|learning|course|tutorial|guide|masterclass|study|science|history|tech|technology|coding|programming|lecture|education|explained)\b/.test(hay)) {
-        return "knowledge";
-      }
-      if (/\b(pi network|minepi|pinetwork|pi browser|pi coin|mainnet|kyc|pioneer|picoin|web3)\b/.test(hay)) {
-        return "pi-network";
-      }
-      return null;
-    }
-
-    function normalizeCategory(rawCat, title = "", desc = "", url = "") {
-      const clean = String(rawCat || "").trim().toLowerCase();
-      if (VALID_CATEGORIES.includes(clean)) return clean;
-      if (clean === "app" || clean === "apps" || clean === "game") return "gaming";
-      if (clean === "agriculture" || clean === "shop" || clean === "mall" || clean === "stores") return "store";
-      if (clean === "pi" || clean === "pinetwork" || clean === "pi network") return "pi-network";
-      if (clean === "bhajan" || clean === "devotional" || clean === "mantra") return "bhakti";
-      if (clean === "education" || clean === "tutorial" || clean === "learn") return "knowledge";
-      if (clean === "cartoon" || clean === "animation" || clean === "kids") return "cartoons";
-
-      return detectCategoryFromKeywords(`${title} ${desc}`, url) || "pi-network";
-    }
-
-    window.autoDetectFormCategory = () => {
-      if (window.portalCategoryManuallyChanged) return;
-      const titleVal = document.getElementById("portalTitle")?.value || "";
-      const urlVal = document.getElementById("portalUrl")?.value || "";
-      const catSelect = document.getElementById("portalCategory");
-      if (!catSelect) return;
-      const detected = detectCategoryFromKeywords(titleVal, urlVal);
-      if (detected && VALID_CATEGORIES.includes(detected)) {
-        catSelect.value = detected;
-      }
-    };
-
     function getVideoDocId(vid) {
       const raw = String(vid.id || vid.title || "default_item");
       return raw.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 120);
@@ -1554,20 +1528,38 @@
       return `${Math.floor(diffSec / 86400)}d ago`;
     }
 
+    function parseMetricScore(vid) {
+      const key = getVideoDocId(vid);
+      const localLikes = engagementMap[key]?.likes;
+      const likes = typeof localLikes === "number" ? localLikes : (vid.baseLikes || 0);
+      const boostBonus = vid.promoted ? 5000 : 0;
+
+      const viewStr = String(vid.views || "").toLowerCase();
+      let viewWeight = 0;
+      const numMatch = viewStr.match(/([\d.]+)\s*([km])?/);
+      if (numMatch) {
+        const val = parseFloat(numMatch[1]) || 0;
+        const unit = numMatch[2];
+        if (unit === "m") viewWeight = val * 1000;
+        else if (unit === "k") viewWeight = val;
+        else viewWeight = val / 1000;
+      }
+      return boostBonus + likes + viewWeight;
+    }
+
     function getAllVideos() {
       const seenIds = new Set();
       const combined = [];
       const activeDefaults = defaultVideos.filter((item) => !hiddenDefaultIds.has(item.id));
       const activeFirebase = firebaseVideos.filter((item) => !deletedAdIds.has(item.id));
       for (const item of [...activeFirebase, ...activeDefaults]) {
-        const key = item.id || `${item.category}_${item.url}_${item.title}`;
+        const key = item.id || `${item.url}_${item.title}`;
         if (seenIds.has(key)) continue;
         seenIds.add(key);
-        const normCat = normalizeCategory(item.category, item.title, item.desc, item.url);
         combined.push({
           ...item,
-          category: normCat,
-          categoryLabel: CATEGORY_LABELS[normCat]
+          category: item.category || "General",
+          categoryLabel: item.categoryLabel || "General"
         });
       }
       return combined;
@@ -1575,16 +1567,19 @@
 
     function getFilteredVideos() {
       const q = searchQuery.trim().toLowerCase();
-      return getAllVideos().filter((vid) => {
-        const normCat = normalizeCategory(vid.category, vid.title, vid.desc, vid.url);
-        if (activeCategory !== "all" && normCat !== activeCategory) {
-          return false;
-        }
+      let list = getAllVideos().filter((vid) => {
         if (!q) return true;
-        const catLabel = CATEGORY_LABELS[normCat] || normCat;
-        const hay = `${vid.title} ${vid.desc} ${vid.creator} ${normCat} ${catLabel}`.toLowerCase();
+        const hay = `${vid.title} ${vid.desc} ${vid.creator} ${vid.category || "General"}`.toLowerCase();
         return hay.includes(q);
       });
+
+      if (activeFeedFilter === "trending") {
+        list = [...list].sort((a, b) => parseMetricScore(b) - parseMetricScore(a));
+      } else if (activeFeedFilter === "new") {
+        list = [...list].sort((a, b) => (b._ts || 0) - (a._ts || 0));
+      }
+
+      return list;
     }
 
     window.deleteVideoCard = async (vid, event) => {
@@ -1593,6 +1588,11 @@
         event.stopPropagation();
       }
       if (!vid) return;
+
+      if (!canDeleteVideo(vid)) {
+        showToast("🔒 Only the video creator or admin can delete this video.");
+        return;
+      }
 
       const btn = event && event.currentTarget ? event.currentTarget : null;
       if (btn) {
@@ -1672,15 +1672,13 @@
       activeInlineCardId = vid.id || vid.title;
       thumbWrap.classList.add("is-playing");
 
-      const normCat = normalizeCategory(vid.category, vid.title, vid.desc, vid.url);
-      const catTag = document.createElement("span");
-      catTag.className = vid.promoted ? "yt-category-tag boosted" : "yt-category-tag";
-      catTag.textContent = vid.promoted
-        ? `BOOSTED • ${CATEGORY_LABELS[normCat]}`
-        : CATEGORY_LABELS[normCat];
-
       thumbWrap.innerHTML = "";
-      thumbWrap.appendChild(catTag);
+      if (vid.promoted) {
+        const boostTag = document.createElement("span");
+        boostTag.className = "yt-category-tag boosted";
+        boostTag.textContent = "BOOSTED";
+        thumbWrap.appendChild(boostTag);
+      }
 
       if (isYouTubeUrl(vid.url)) {
         const ytId = extractYouTubeId(vid.url);
@@ -1708,7 +1706,6 @@
 
     function populateThumbPreview(thumbWrap, vid) {
       thumbWrap.innerHTML = "";
-      const normCat = normalizeCategory(vid.category, vid.title, vid.desc, vid.url);
       const thumbUrl = getThumbnailUrl(vid.url);
       const directVid = isDirectVideoFile(vid.url);
 
@@ -1741,12 +1738,12 @@
       playOverlay.innerHTML = `<div class="yt-play-circle">${isPlayableVideo(vid.url) ? "▶" : "↗"}</div>`;
       thumbWrap.appendChild(playOverlay);
 
-      const catTag = document.createElement("span");
-      catTag.className = vid.promoted ? "yt-category-tag boosted" : "yt-category-tag";
-      catTag.textContent = vid.promoted
-        ? `BOOSTED • ${CATEGORY_LABELS[normCat]}`
-        : CATEGORY_LABELS[normCat];
-      thumbWrap.appendChild(catTag);
+      if (vid.promoted) {
+        const boostTag = document.createElement("span");
+        boostTag.className = "yt-category-tag boosted";
+        boostTag.textContent = "BOOSTED";
+        thumbWrap.appendChild(boostTag);
+      }
 
       const dur = document.createElement("span");
       dur.className = "yt-duration-badge";
@@ -1809,20 +1806,22 @@
       metaWrap.appendChild(channel);
       metaWrap.appendChild(stats);
 
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "yt-delete-btn";
-      delBtn.title = "Delete video";
-      delBtn.textContent = "🗑️ Delete";
-      delBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        window.deleteVideoCard(vid, e);
-      });
-
       body.appendChild(avatar);
       body.appendChild(metaWrap);
-      body.appendChild(delBtn);
+
+      if (canDeleteVideo(vid)) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "yt-delete-btn";
+        delBtn.title = "Delete video";
+        delBtn.textContent = "🗑️ Delete";
+        delBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          window.deleteVideoCard(vid, e);
+        });
+        body.appendChild(delBtn);
+      }
 
       card.appendChild(thumbWrap);
       card.appendChild(body);
@@ -1833,7 +1832,7 @@
       const wrap = document.getElementById("loadMoreWrap");
       const btn = document.getElementById("loadMoreBtn");
       const countText = document.getElementById("videoCountText");
-      const activeLabel = activeCategory === "all" ? "All Categories" : CATEGORY_LABELS[activeCategory];
+      const activeLabel = FEED_FILTER_LABELS[activeFeedFilter] || "All";
 
       countText.textContent = totalFiltered > shownCount
         ? `${activeLabel}: Showing ${shownCount} of ${totalFiltered}`
@@ -1862,10 +1861,9 @@
       if (filtered.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty-feed";
-        const catName = activeCategory === "all" ? "this feed" : CATEGORY_LABELS[activeCategory];
         empty.textContent = searchQuery
-          ? `No items found for "${searchQuery}" in ${catName}.`
-          : `No videos or portals in ${catName} yet. Click "+ Add Link / Portal" to publish one!`;
+          ? `No videos or portals found for "${searchQuery}".`
+          : `No videos or portals yet. Click "+ Add Link / Portal" to publish one!`;
         feed.appendChild(empty);
         return;
       }
@@ -1915,18 +1913,18 @@
               const d = docSnap.data();
               const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : Date.now();
               const url = (d.url || "").trim();
-              const normCat = normalizeCategory(d.category, d.title, d.desc, url);
               const playable = isPlayableVideo(url);
               return {
                 id: docSnap.id,
                 title: d.title || "Pioneer Boosted Link",
-                desc: d.desc || `Submitted under ${CATEGORY_LABELS[normCat]} on Pioneer Boost Marketing Hub.`,
+                desc: d.desc || "Shared on Pioneer Boost Marketing Hub.",
                 creator: (d.creator || "@pioneer").split("•")[0].trim(),
+                creatorUid: d.creatorUid || null,
                 views: d.promoted ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
-                timeAgo: "Verified",
+                timeAgo: formatRelativeTime(d.createdAt),
                 duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
-                category: normCat,
-                categoryLabel: CATEGORY_LABELS[normCat],
+                category: d.category || "General",
+                categoryLabel: d.categoryLabel || "General",
                 url,
                 promoted: Boolean(d.promoted),
                 baseLikes: 24,
@@ -1943,6 +1941,7 @@
           } catch (_) {}
           document.getElementById("dbStatusText").textContent = "🟢 Live Global Pi Boost Stream";
           renderFeed();
+          syncWatchDeleteButton();
         },
         () => {
           document.getElementById("dbStatusText").textContent = "🟢 Cached Pioneer Stream Ready";
@@ -1957,11 +1956,6 @@
     // POP-UP FORM: + ADD LINK / PORTAL (ADMIN FREE PUBLISH vs TEST-PI PAYMENT)
     // =========================================================================
     window.openAddLinkModal = async () => {
-      window.portalCategoryManuallyChanged = false;
-      const catSelect = document.getElementById("portalCategory");
-      if (activeCategory !== "all" && VALID_CATEGORIES.includes(activeCategory)) {
-        catSelect.value = activeCategory;
-      }
       if (!currentUser && window.Pi) {
         await window.authenticatePioneer(false);
       }
@@ -1974,21 +1968,24 @@
       document.getElementById("addLinkModal").style.display = "none";
     };
 
-    async function publishAdToFirestore({ title, url, category, paymentProof = null }) {
+    async function publishAdToFirestore({ title, url, paymentProof = null }) {
       const adminBypass = isAdminUser();
       const cleanHandle = currentUser && currentUser.username
         ? `@${normalizeHandle(currentUser.username)}`
         : (adminBypass ? `@${normalizeHandle(ADMIN_USERNAME)}` : "@pioneer");
-      const categoryLabel = CATEGORY_LABELS[category];
+      const creatorUid = currentUser && currentUser.uid ? String(currentUser.uid) : null;
+      const category = "General";
+      const categoryLabel = "General";
       const playable = isPlayableVideo(url);
       const localCardId = "portal_" + Date.now();
 
       const newCardData = {
         title,
-        desc: `${categoryLabel} submitted to Pioneer Boost Marketing Hub: ${url}`,
+        desc: `Published to Pioneer Boost Marketing Hub: ${url}`,
         creator: paymentProof && paymentProof.txid
           ? `${cleanHandle} • Tx:${paymentProof.txid.slice(0, 6)}`
           : cleanHandle,
+        ...(creatorUid ? { creatorUid } : {}),
         category,
         categoryLabel,
         url,
@@ -2003,8 +2000,9 @@
         firebaseVideos.unshift({
           id: idOverride,
           title,
-          desc: `${categoryLabel} submitted to Pioneer Boost Marketing Hub: ${url}`,
-          creator: newCardData.creator,
+          desc: `Published to Pioneer Boost Marketing Hub: ${url}`,
+          creator: cleanHandle,
+          creatorUid,
           category,
           categoryLabel,
           url,
@@ -2043,16 +2041,14 @@
       }
 
       document.getElementById("addLinkForm").reset();
-      window.portalCategoryManuallyChanged = false;
       window.closeAddLinkModal();
 
-      const matchingTabBtn = document.getElementById(`tab-${category}`);
-      window.filterVideos(category, matchingTabBtn);
+      window.filterVideos("all", document.getElementById("tab-all"));
 
       showToast(
         playable
-          ? `🎬 Live in ${categoryLabel}: Playing "${title}"!`
-          : `✅ Live in ${categoryLabel}: "${title}" published!`
+          ? `🎬 Live on Home Feed: Playing "${title}"!`
+          : `✅ Live on Home Feed: "${title}" published!`
       );
     }
 
@@ -2060,7 +2056,6 @@
       e.preventDefault();
       const titleInput = document.getElementById("portalTitle");
       const urlInput = document.getElementById("portalUrl");
-      const catSelect = document.getElementById("portalCategory");
       const submitBtn = document.getElementById("submitPortalBtn");
 
       const title = titleInput.value.trim();
@@ -2069,11 +2064,6 @@
       if (!/^https?:\/\//i.test(url)) {
         url = "https://" + url;
       }
-
-      const detectedCat = !window.portalCategoryManuallyChanged
-        ? detectCategoryFromKeywords(title, url)
-        : null;
-      const category = normalizeCategory(detectedCat || catSelect.value, title, "", url);
 
       if (!isAdminUser() && window.Pi) {
         submitBtn.disabled = true;
@@ -2087,7 +2077,7 @@
         submitBtn.disabled = true;
         submitBtn.textContent = "Publishing Free (Admin)...";
         try {
-          await publishAdToFirestore({ title, url, category, paymentProof: null });
+          await publishAdToFirestore({ title, url, paymentProof: null });
         } finally {
           submitBtn.disabled = false;
           syncPortalModalRoleUI();
@@ -2102,7 +2092,7 @@
         metadata: {
           type: "portal_ad_publish",
           title,
-          category,
+          category: "General",
           url
         },
         triggerBtn: submitBtn,
@@ -2110,7 +2100,6 @@
           await publishAdToFirestore({
             title,
             url,
-            category,
             paymentProof: { paymentId, txid }
           });
         }
@@ -2168,6 +2157,7 @@
               username: uname
             };
             syncPortalModalRoleUI();
+            renderFeed();
             if (isPiAdminDetected(currentUser)) {
               showToast(`🔓 Auto-detected Admin @${uname}!`);
             } else if (showFeedback) {
@@ -2180,6 +2170,7 @@
           currentUser = null;
           currentAccessToken = null;
           syncPortalModalRoleUI();
+          renderFeed();
           if (showFeedback) showToast(`⚠️ ${err.message || "Pi login cancelled."}`);
           return null;
         } finally {
@@ -2329,7 +2320,6 @@
     window.directOneClickBoost = async () => {
       const btn = document.getElementById("directBoostBtn");
       const targetVideo = currentVideo || getFilteredVideos()[0] || getAllVideos()[0];
-      const targetCategory = normalizeCategory(targetVideo.category, targetVideo.title, targetVideo.desc, targetVideo.url);
 
       await triggerDirectPiPayment({
         amount: 1,
@@ -2338,18 +2328,20 @@
           type: "one_click_boost",
           videoId: targetVideo.id,
           title: targetVideo.title,
-          category: targetCategory,
+          category: "General",
           url: targetVideo.url
         },
         triggerBtn: btn,
         onSuccess: async ({ paymentId, txid }) => {
           const handle = currentUser ? `@${normalizeHandle(currentUser.username)}` : "@pioneer";
+          const creatorUid = currentUser && currentUser.uid ? String(currentUser.uid) : null;
           const boostedDoc = {
             title: `🚀 [BOOSTED] ${targetVideo.title}`,
             desc: targetVideo.desc,
             creator: `${handle} • Tx:${txid.slice(0, 6)}`,
-            category: targetCategory,
-            categoryLabel: CATEGORY_LABELS[targetCategory],
+            ...(creatorUid ? { creatorUid } : {}),
+            category: "General",
+            categoryLabel: "General",
             url: targetVideo.url,
             promoted: true,
             paymentId,
@@ -2363,9 +2355,11 @@
             firebaseVideos.unshift({
               id: "boost_" + Date.now(),
               ...boostedDoc,
+              creator: handle,
               views: "Boosted • Live",
               timeAgo: "Just now",
-              duration: targetVideo.duration || "HD"
+              duration: targetVideo.duration || "HD",
+              _ts: Date.now()
             });
             try {
               localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
@@ -2373,7 +2367,7 @@
             renderFeed();
           }
 
-          showToast(`✅ 1 Pi Boost Verified in ${CATEGORY_LABELS[targetCategory]}!`);
+          showToast(`✅ 1 Pi Boost Verified on Home Feed!`);
         }
       });
     };
@@ -2550,7 +2544,7 @@
     };
 
     // =========================================================================
-    // SEARCH, CATEGORY FILTERING, WATCH MODAL & ENGAGEMENT UI
+    // SEARCH, FEED FILTERING, WATCH MODAL & ENGAGEMENT UI
     // =========================================================================
     window.handleLiveSearch = (val) => {
       document.getElementById("clearSearchBtn").style.display = val.trim() ? "flex" : "none";
@@ -2572,19 +2566,12 @@
       input.focus();
     };
 
-    window.filterVideos = (category, btn) => {
-      activeCategory = category === "all" ? "all" : normalizeCategory(category);
+    window.filterVideos = (filterKey, btn) => {
+      activeFeedFilter = ["all", "trending", "new"].includes(filterKey) ? filterKey : "all";
       visibleLimit = PAGE_SIZE;
 
-      if (activeInlineCardId) {
-        const currentPlaying = getAllVideos().find((v) => (v.id || v.title) === activeInlineCardId);
-        if (!currentPlaying || (activeCategory !== "all" && currentPlaying.category !== activeCategory)) {
-          activeInlineCardId = null;
-        }
-      }
-
       document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-      const targetBtn = btn || document.getElementById(`tab-${activeCategory}`);
+      const targetBtn = btn || document.getElementById(`tab-${activeFeedFilter}`);
       if (targetBtn) targetBtn.classList.add("active");
 
       renderFeed();
@@ -2604,6 +2591,7 @@
     function renderWatchUI() {
       if (!currentVideo) return;
       const state = ensureEngagementState(currentVideo);
+      syncWatchDeleteButton();
 
       const likeBtn = document.getElementById("ytLikeBtn");
       document.getElementById("ytLikeCount").textContent = state.likes;
@@ -2654,27 +2642,24 @@
       const list = document.getElementById("upNextList");
       const heading = document.getElementById("upNextHeading");
       list.innerHTML = "";
+      heading.textContent = "Up Next";
 
-      const currentCat = normalizeCategory(currentVideo.category, currentVideo.title, currentVideo.desc, currentVideo.url);
-      const catLabel = CATEGORY_LABELS[currentCat] || currentCat;
-      heading.textContent = `More in ${catLabel}`;
-
-      const sameCategoryVideos = getAllVideos()
-        .filter((v) => v.id !== currentVideo.id && normalizeCategory(v.category, v.title, v.desc, v.url) === currentCat)
+      const upNextVideos = getAllVideos()
+        .filter((v) => v.id !== currentVideo.id)
         .slice(0, 4);
 
-      if (sameCategoryVideos.length === 0) {
+      if (upNextVideos.length === 0) {
         const emptyMsg = document.createElement("div");
         emptyMsg.style.fontSize = "12px";
         emptyMsg.style.color = "#888";
-        emptyMsg.textContent = `No other videos in ${catLabel} yet.`;
+        emptyMsg.textContent = "No other videos in the feed yet.";
         list.appendChild(emptyMsg);
         return;
       }
 
       const fragment = document.createDocumentFragment();
 
-      sameCategoryVideos.forEach((vid) => {
+      upNextVideos.forEach((vid) => {
         const item = document.createElement("div");
         item.className = "up-next-item";
         item.onclick = () => window.openWatchModal(vid);
@@ -2707,7 +2692,7 @@
 
         const meta = document.createElement("div");
         meta.className = "up-next-meta";
-        meta.textContent = `${vid.creator} • ${catLabel}`;
+        meta.textContent = `${vid.creator} • ${vid.views || "In-App Stream"}`;
 
         info.appendChild(vtitle);
         info.appendChild(meta);
@@ -2747,11 +2732,10 @@
         container.appendChild(iframe);
       }
 
-      const normCat = normalizeCategory(vid.category, vid.title, vid.desc, vid.url);
       document.getElementById("watchVideoTitle").textContent = vid.title;
       document.getElementById("watchChannelName").textContent = vid.creator;
       document.getElementById("watchChannelAvatar").textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
-      document.getElementById("watchVideoStats").textContent = `${CATEGORY_LABELS[normCat]} • ${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
+      document.getElementById("watchVideoStats").textContent = `${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
       document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
       document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
 
@@ -2766,6 +2750,7 @@
       document.getElementById("watchModal").style.display = "none";
       const container = document.getElementById("playerContainer");
       if (container) container.innerHTML = "";
+      currentVideo = null;
     };
 
     window.toggleLike = async () => {
@@ -2809,21 +2794,20 @@
       }
       showToast(`🔗 Link copied: ${currentVideo.title}`);
     };
-   let spoken = false;
-function speakWelcome() {
-  if (spoken) return;
-  spoken = true;
-  const msg = new SpeechSynthesisUtterance("Welcome to Pioneer Boost Marketing Advertisement Hub");
-  const voices = speechSynthesis.getVoices();
-  const female = voices.find(v => /female|woman|zira|google uk english female/i.test(v.name));
-  if (female) msg.voice = female;
-  speechSynthesis.speak(msg);
-}
-window.addEventListener('load', speakWelcome);
-document.addEventListener('click', speakWelcome, { once: true });
-document.addEventListener('touchstart', speakWelcome, { once: true });
 
-
+    let spoken = false;
+    function speakWelcome() {
+      if (spoken) return;
+      spoken = true;
+      const msg = new SpeechSynthesisUtterance("Welcome to Pioneer Boost Marketing Advertisement Hub");
+      const voices = speechSynthesis.getVoices();
+      const female = voices.find(v => /female|woman|zira|google uk english female/i.test(v.name));
+      if (female) msg.voice = female;
+      speechSynthesis.speak(msg);
+    }
+    window.addEventListener('load', speakWelcome);
+    document.addEventListener('click', speakWelcome, { once: true });
+    document.addEventListener('touchstart', speakWelcome, { once: true });
   </script>
 </body>
 </html>
