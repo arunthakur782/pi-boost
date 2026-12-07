@@ -80,6 +80,26 @@
       will-change: transform;
       animation: loadScale 10s linear forwards;
     }
+    .skip-splash-btn {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 10000;
+      background: rgba(24, 20, 10, 0.82);
+      color: #ffd54f;
+      border: 1px solid rgba(245, 180, 0, 0.45);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .skip-splash-btn:hover {
+      background: rgba(48, 38, 12, 0.95);
+      border-color: #f5b400;
+    }
     @keyframes splashEnter {
       from { opacity: 0; transform: scale(0.92) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
@@ -176,6 +196,19 @@
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; cursor: pointer; }
+    .about-rules-btn {
+      background: #1a1a1a;
+      color: #ffd54f;
+      border: 1px solid #3d3214;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .about-rules-btn:hover { background: #28210e; border-color: #f5b400; }
     .admin-login-btn {
       background: #1d1629;
       color: #d8b4fe;
@@ -256,7 +289,13 @@
       display: flex;
       flex-direction: column;
       content-visibility: auto;
-      contain-intrinsic-size: 270px;
+      contain-intrinsic-size: 310px;
+    }
+    .yt-card.is-featured-card {
+      background: linear-gradient(180deg, rgba(245, 180, 0, 0.08) 0%, rgba(15, 15, 15, 0) 100%);
+      border: 1px solid rgba(245, 180, 0, 0.45);
+      border-radius: 14px;
+      padding: 8px;
     }
     .yt-thumb-wrap {
       position: relative;
@@ -365,6 +404,12 @@
       color: #000;
       border: none;
     }
+    .yt-category-tag.featured-pin {
+      background: linear-gradient(135deg, #ffd54f, #ff9800);
+      color: #000;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
     .yt-card-body { display: flex; gap: 11px; align-items: flex-start; cursor: pointer; }
     .yt-avatar {
       width: 36px;
@@ -393,8 +438,91 @@
       overflow: hidden;
     }
     .yt-card-body:hover .yt-card-title { color: #ffd54f; }
-    .yt-card-channel { font-size: 12px; color: #aaa; margin-bottom: 2px; }
+    .yt-card-channel {
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .verified-pioneer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(245, 180, 0, 0.14);
+      color: #ffd54f;
+      border: 1px solid rgba(245, 180, 0, 0.45);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 10px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
     .yt-card-stats { font-size: 12px; color: #888; }
+
+    /* Card Action Row: Contact / Order Now, Coupon Code & Pin Featured */
+    .yt-card-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding-left: 47px;
+      flex-wrap: wrap;
+    }
+    .yt-order-btn {
+      background: linear-gradient(135deg, #f5b400, #ff9800);
+      color: #000;
+      border: none;
+      padding: 5px 11px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+    }
+    .yt-order-btn:hover { filter: brightness(1.07); }
+    .yt-coupon-pill {
+      background: #1b170c;
+      color: #ffd54f;
+      border: 1px dashed #f5b400;
+      padding: 4px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .yt-coupon-pill:hover { background: #2b2310; }
+    .yt-pin-btn {
+      background: #1f1a29;
+      color: #e9d5ff;
+      border: 1px solid #7e3af2;
+      padding: 4px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .yt-pin-btn:hover { background: #2e2440; }
+    .yt-pin-btn.is-pinned {
+      background: #2b2108;
+      color: #ffd54f;
+      border-color: #f5b400;
+      cursor: default;
+    }
+    .yt-pin-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .yt-delete-btn {
       background: #272727;
       color: #ff6b6b;
@@ -430,17 +558,48 @@
     }
     .load-more-btn:hover { background: #2f250c; }
 
+    /* App Footer & Privacy Policy Button */
+    .app-footer {
+      margin-top: 24px;
+      padding: 16px;
+      border-top: 1px solid #222;
+      background: #0b0b0b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+    }
+    .privacy-policy-btn {
+      background: #1a160c;
+      color: #ffd54f;
+      border: 1px solid #4d3b0a;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .privacy-policy-btn:hover {
+      background: #2b220d;
+      border-color: #f5b400;
+    }
+
     /* Shared Modal Overlay */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); align-items: flex-start; justify-content: center; padding: 14px; z-index: 60; overflow-y: auto; }
     .modal-box { background: #181818; padding: 18px; border-radius: 14px; width: 100%; max-width: 780px; border: 1px solid #2e2e2e; margin: auto; }
 
-    /* Add Link / Portal & Admin Login Pop-up Form Modal */
+    /* Add Link / Portal, About, Privacy Policy & Admin Login Pop-up Form Modal */
     .add-modal-box {
       background: #181818;
       padding: 22px;
       border-radius: 16px;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       border: 1px solid #3a2e10;
       margin: auto;
     }
@@ -462,6 +621,29 @@
       border-radius: 50%;
       font-size: 14px;
       cursor: pointer;
+    }
+    .about-rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .about-rule-card {
+      background: #121212;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .about-rule-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffd54f;
+      margin-bottom: 4px;
+    }
+    .about-rule-desc {
+      font-size: 12px;
+      color: #ccc;
+      line-height: 1.45;
     }
     .form-group { margin-bottom: 14px; }
     .form-group label {
@@ -543,6 +725,7 @@
     }
     .watch-channel-left { display: flex; align-items: center; gap: 10px; }
     .watch-channel-text { display: flex; flex-direction: column; }
+    .watch-channel-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .watch-channel-name { font-size: 14px; font-weight: 700; color: #fff; }
     .watch-sub-count { font-size: 12px; color: #aaa; }
 
@@ -581,6 +764,22 @@
       border: none;
       font-weight: 800;
     }
+    .pill-btn.order-now-pill {
+      background: linear-gradient(135deg, #ffd54f, #f5b400);
+      color: #000;
+      border: none;
+      font-weight: 800;
+    }
+    .pill-btn.pin-featured-pill {
+      background: #1f1a29;
+      color: #e9d5ff;
+      border-color: #7e3af2;
+    }
+    .pill-btn.pin-featured-pill.is-pinned {
+      background: #2b2108;
+      color: #ffd54f;
+      border-color: #f5b400;
+    }
     .pill-btn.delete-watch-btn {
       background: #2b1616;
       color: #ff6b6b;
@@ -602,6 +801,21 @@
       margin-bottom: 14px;
     }
     .watch-desc-stats { font-weight: 700; color: #fff; margin-bottom: 4px; font-size: 12px; }
+    .watch-coupon-banner {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 11px;
+      background: #1b170c;
+      border: 1px dashed #f5b400;
+      border-radius: 8px;
+      color: #ffd54f;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     .yt-comments-box { background: #141414; border: 1px solid #292929; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
     .yt-comments-header { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
@@ -677,6 +891,12 @@
     <h1 class="splash-title">Welcome Pioneer Boost Marketing Hub App</h1>
     <div class="splash-sub">Pi Network Video Stream &amp; Creator Portal</div>
     <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+    <button
+      type="button"
+      id="skipSplashBtn"
+      class="skip-splash-btn"
+      onclick="event.stopPropagation(); skipSplashIntro();"
+    >Skip Intro ⏭</button>
   </div>
 
   <!-- Top Navigation Header with Pioneer Boost Marketing Hub Logo -->
@@ -701,7 +921,7 @@
         <input
           type="text"
           id="liveSearchInput"
-          placeholder="Search videos, creators, and portals..."
+          placeholder="Search ads by title, creator, or promo code..."
           oninput="handleLiveSearch(this.value)"
         />
         <button class="clear-search-btn" id="clearSearchBtn" onclick="clearLiveSearch()">✕</button>
@@ -711,6 +931,7 @@
 
     <div class="header-actions">
       <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet">Connecting Pi...</span>
+      <button class="about-rules-btn" id="aboutRulesBtn" onclick="openAboutRulesModal()" title="About Pioneer Boost & Hackathon Rules">ℹ️ About</button>
       <button class="admin-login-btn" id="adminLoginBtn" onclick="handleAdminLockButtonClick()" title="Admin Login / Logout">🔒</button>
       <button class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
       <button class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
@@ -737,8 +958,80 @@
     <button class="load-more-btn" id="loadMoreBtn" onclick="loadMoreItems()">Load More (10)</button>
   </div>
 
+  <!-- Subtle App Footer with Privacy Policy Button -->
+  <footer class="app-footer">
+    <span>© 2026 Pioneer Boost Marketing Hub • Growing with Pi</span>
+    <button type="button" class="privacy-policy-btn" id="privacyPolicyBtn" onclick="openPrivacyPolicyModal()">🔒 Privacy Policy</button>
+  </footer>
+
   <!-- Live Status Toast -->
   <div id="paymentToast"></div>
+
+  <!-- Pop-up Modal: Privacy Policy -->
+  <div class="modal" id="privacyPolicyModal" onclick="if(event.target===this) closePrivacyPolicyModal()">
+    <div class="add-modal-box">
+      <div class="add-modal-header">
+        <h2>🔒 Privacy Policy</h2>
+        <button class="close-modal-x" onclick="closePrivacyPolicyModal()">✕</button>
+      </div>
+      <div class="about-rules-list">
+        <div class="about-rule-card">
+          <div class="about-rule-title">1. Pi Network Authentication &amp; Data Collected</div>
+          <div class="about-rule-desc">
+            Pioneer Boost Marketing Hub uses the official Pi Network SDK solely to authenticate your Pi username and UID for creator attribution, ownership verification, and Test-Pi / Pi payment processing. We never request or store your Pi wallet passphrase or private keys.
+          </div>
+        </div>
+        <div class="about-rule-card">
+          <div class="about-rule-title">2. Public Listings, Comments &amp; Storage</div>
+          <div class="about-rule-desc">
+            Submitted video links, portal URLs, promo coupon codes, likes, and public comments are stored in Google Firebase Firestore so all Pioneers can discover and interact with promotions in real time.
+          </div>
+        </div>
+        <div class="about-rule-card">
+          <div class="about-rule-title">3. Third-Party Media &amp; User Control</div>
+          <div class="about-rule-desc">
+            Embedded YouTube videos and external store links are governed by their respective platforms' privacy terms. Creators may delete their own listings at any time using the Delete button on their cards.
+          </div>
+        </div>
+      </div>
+      <button type="button" class="submit-portal-btn" onclick="closePrivacyPolicyModal()">Close Privacy Policy</button>
+    </div>
+  </div>
+
+  <!-- Pop-up Modal: About / Hackathon Rules -->
+  <div class="modal" id="aboutHackathonModal" onclick="if(event.target===this) closeAboutRulesModal()">
+    <div class="add-modal-box">
+      <div class="add-modal-header">
+        <h2>ℹ️ About &amp; Hackathon Rules</h2>
+        <button class="close-modal-x" onclick="closeAboutRulesModal()">✕</button>
+      </div>
+      <div class="about-rules-list">
+        <div class="about-rule-card">
+          <div class="about-rule-title">🚀 What is Pioneer Boost Marketing Hub?</div>
+          <div class="about-rule-desc">
+            A decentralized video streaming &amp; creator promotion portal built for the Pi Network ecosystem. Pioneers can discover videos, copy promo coupon codes, and order directly from verified creators.
+          </div>
+        </div>
+        <div class="about-rule-card">
+          <div class="about-rule-title">π Pi SDK Utility &amp; Payments</div>
+          <div class="about-rule-desc">
+            • <strong>Publish Ad (1 Test-Pi):</strong> Submit a YouTube video, MP4 stream, or Pi store link with an optional promo coupon code.<br />
+            • <strong>Pin Featured Ad (1 Test-Pi):</strong> Pin any promotion to the very top of the home feed.<br />
+            • <strong>1π Super Tips:</strong> Tip creators directly inside the watch player and highlight your comment.
+          </div>
+        </div>
+        <div class="about-rule-card">
+          <div class="about-rule-title">🛡️ Hackathon &amp; Community Guidelines</div>
+          <div class="about-rule-desc">
+            • Every Pioneer has immediate open access to browse and watch live promotions.<br />
+            • Only verified Pi Network links, family-friendly videos, and legitimate Pi stores are permitted.<br />
+            • Creators can delete their own listings at any time; admin moderation keeps the stream spam-free.
+          </div>
+        </div>
+      </div>
+      <button type="button" class="submit-portal-btn" onclick="closeAboutRulesModal()">Got It — Explore Feed</button>
+    </div>
+  </div>
 
   <!-- Pop-up Form Modal: In-App Admin Password Login -->
   <div class="modal" id="adminLoginModal" onclick="if(event.target===this) closeAdminLoginModal()">
@@ -803,6 +1096,15 @@
             required
           />
         </div>
+        <div class="form-group">
+          <label for="portalCoupon">Promo Coupon Code (Optional)</label>
+          <input
+            type="text"
+            id="portalCoupon"
+            placeholder="e.g., PIONEER20 or PI10OFF"
+            maxlength="32"
+          />
+        </div>
         <div class="portal-publish-hint" id="portalPublishHint">
           π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @1978arun publishes free.
         </div>
@@ -827,7 +1129,10 @@
         <div class="watch-channel-left">
           <div class="yt-avatar" id="watchChannelAvatar">P</div>
           <div class="watch-channel-text">
-            <span class="watch-channel-name" id="watchChannelName">@pioneer</span>
+            <div class="watch-channel-name-row">
+              <span class="watch-channel-name" id="watchChannelName">@pioneer</span>
+              <span class="verified-pioneer-badge">✓ Verified Pioneer</span>
+            </div>
             <span class="watch-sub-count" id="watchSubCount">14.2K subscribers</span>
           </div>
           <button class="yt-sub-btn" id="ytSubBtn" onclick="toggleSubscribe()">Subscribe</button>
@@ -839,6 +1144,12 @@
           </button>
           <button class="pill-btn tip-pi" id="directTipBtn" onclick="directOneClickTip(1)">
             π Tip 1π
+          </button>
+          <button class="pill-btn order-now-pill" id="watchOrderNowBtn" onclick="triggerContactOrderNow(currentVideo)">
+            🛒 Contact / Order Now
+          </button>
+          <button class="pill-btn pin-featured-pill" id="watchPinFeaturedBtn" onclick="pinVideoAsFeatured(currentVideo, event)">
+            📌 Pin Featured (1π)
           </button>
           <a class="pill-btn" id="visitExternalLinkBtn" href="#" target="_blank" rel="noopener noreferrer">
             🌐 Open Link
@@ -855,6 +1166,10 @@
       <div class="watch-desc-box">
         <div class="watch-desc-stats" id="watchVideoStats">3.4K views • Pi Boost Verified Stream</div>
         <div id="watchVideoDesc">Video description goes here.</div>
+        <div class="watch-coupon-banner" id="watchCouponBanner" onclick="copyCouponCode(currentVideo?.couponCode)">
+          <span id="watchCouponText">🎟️ Promo Code: PIONEER10</span>
+          <span>Tap to Copy</span>
+        </div>
       </div>
 
       <div class="yt-comments-box">
@@ -955,7 +1270,8 @@
       measurementId: "G-W4H010BQXJ"
     };
 
-    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v9";
+    const STORAGE_CACHE_KEY = "pi_boost_youtube_feed_v10";
+    const PINNED_FEATURED_KEY = "pi_boost_pinned_featured_v1";
     const HIDDEN_DEFAULTS_KEY = "pi_boost_hidden_defaults_v1";
     const DELETED_ADS_KEY = "pi_boost_deleted_ads_v1";
     const ENGAGEMENT_STORAGE_KEY = "pi_boost_yt_engagement_v8";
@@ -1008,6 +1324,15 @@
       }
     };
 
+    window.skipSplashIntro = () => {
+      const splash = document.getElementById("splashScreen");
+      if (splash) {
+        if (splashVideoEl) splashVideoEl.pause();
+        splash.style.animation = "none";
+        splash.style.display = "none";
+      }
+    };
+
     if (splashVideoEl) {
       splashVideoEl.muted = false;
       splashVideoEl.volume = 0.85;
@@ -1048,6 +1373,9 @@
         duration: "0:05",
         category: "General",
         categoryLabel: "General",
+        couponCode: "PIBOOST10",
+        featured: true,
+        pinnedAt: nowTs,
         url: "https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4",
         baseLikes: 120,
         baseSubs: "1.5K",
@@ -1063,6 +1391,7 @@
         duration: "08:14",
         category: "General",
         categoryLabel: "General",
+        couponCode: "CRICKET11",
         url: "https://www.youtube.com/watch?v=8Z1eMy2FoX4",
         baseLikes: 940,
         baseSubs: "11.2M",
@@ -1078,6 +1407,7 @@
         duration: "06:35",
         category: "General",
         categoryLabel: "General",
+        couponCode: "WEB3LOOT",
         url: "https://www.youtube.com/watch?v=qC5KtatMcUw",
         baseLikes: 780,
         baseSubs: "1.1M",
@@ -1093,6 +1423,7 @@
         duration: "11:08",
         category: "General",
         categoryLabel: "General",
+        couponCode: "PIMALL15",
         url: "https://www.youtube.com/watch?v=1S8L7B2Q62c",
         baseLikes: 1340,
         baseSubs: "19.5M",
@@ -1164,6 +1495,7 @@
     let searchQuery = "";
     let visibleLimit = PAGE_SIZE;
     let firebaseVideos = [];
+    let pinnedFeaturedMap = {};
     let hiddenDefaultIds = new Set();
     let deletedAdIds = new Set();
     let currentVideo = null;
@@ -1174,7 +1506,6 @@
     let authPromise = null;
     let isPaymentInFlight = false;
     let toastTimer = null;
-    let searchDebounceTimer = null;
     let unsubStatsListener = null;
     let unsubCommentsListener = null;
 
@@ -1186,6 +1517,10 @@
 
     function normalizeHandle(raw) {
       return String(raw || "").trim().replace(/^@+/, "").toLowerCase();
+    }
+
+    function normalizeCouponCode(raw) {
+      return String(raw || "").trim().replace(/\s+/g, "").toUpperCase();
     }
 
     function extractAuthenticatedUsername(authResult) {
@@ -1237,6 +1572,20 @@
       return false;
     }
 
+    function isVideoFeatured(vid) {
+      if (!vid) return false;
+      const key = String(vid.id || vid.url || vid.title || "");
+      return Boolean(vid.featured || (key && pinnedFeaturedMap[key]));
+    }
+
+    function getVideoPinnedTimestamp(vid) {
+      if (!vid) return 0;
+      const key = String(vid.id || vid.url || vid.title || "");
+      const localPin = key && pinnedFeaturedMap[key] ? Number(pinnedFeaturedMap[key]) : 0;
+      const remotePin = typeof vid.pinnedAt === "number" ? vid.pinnedAt : 0;
+      return Math.max(localPin, remotePin, vid.featured ? 1 : 0);
+    }
+
     function updateUserPillDisplay() {
       const pill = document.getElementById("piUserPill");
       if (!pill) return;
@@ -1256,6 +1605,14 @@
       watchDelBtn.style.display = currentVideo && canDeleteVideo(currentVideo) ? "flex" : "none";
     }
 
+    function syncWatchFeaturedButton() {
+      const watchPinBtn = document.getElementById("watchPinFeaturedBtn");
+      if (!watchPinBtn || !currentVideo) return;
+      const pinned = isVideoFeatured(currentVideo);
+      watchPinBtn.classList.toggle("is-pinned", pinned);
+      watchPinBtn.textContent = pinned ? "📌 Featured Ad" : "📌 Pin Featured (1π)";
+    }
+
     function syncPortalModalRoleUI() {
       const submitBtn = document.getElementById("submitPortalBtn");
       const hintEl = document.getElementById("portalPublishHint");
@@ -1265,6 +1622,7 @@
 
       updateUserPillDisplay();
       syncWatchDeleteButton();
+      syncWatchFeaturedButton();
 
       if (adminBtn) {
         const activeAdmin = isAdminUser();
@@ -1299,6 +1657,22 @@
         submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
       }
     }
+
+    window.openPrivacyPolicyModal = () => {
+      document.getElementById("privacyPolicyModal").style.display = "flex";
+    };
+
+    window.closePrivacyPolicyModal = () => {
+      document.getElementById("privacyPolicyModal").style.display = "none";
+    };
+
+    window.openAboutRulesModal = () => {
+      document.getElementById("aboutHackathonModal").style.display = "flex";
+    };
+
+    window.closeAboutRulesModal = () => {
+      document.getElementById("aboutHackathonModal").style.display = "none";
+    };
 
     window.handleAdminLockButtonClick = () => {
       if (isAdminUser()) {
@@ -1427,6 +1801,8 @@
     try {
       const cached = localStorage.getItem(STORAGE_CACHE_KEY);
       if (cached) firebaseVideos = JSON.parse(cached);
+      const pinnedSaved = localStorage.getItem(PINNED_FEATURED_KEY);
+      if (pinnedSaved) pinnedFeaturedMap = JSON.parse(pinnedSaved);
       const hiddenSaved = localStorage.getItem(HIDDEN_DEFAULTS_KEY);
       if (hiddenSaved) hiddenDefaultIds = new Set(JSON.parse(hiddenSaved));
       const deletedSaved = localStorage.getItem(DELETED_ADS_KEY);
@@ -1434,6 +1810,12 @@
       const savedEng = localStorage.getItem(ENGAGEMENT_STORAGE_KEY);
       if (savedEng) engagementMap = JSON.parse(savedEng);
     } catch (_) {}
+
+    function savePinnedFeatured() {
+      try {
+        localStorage.setItem(PINNED_FEATURED_KEY, JSON.stringify(pinnedFeaturedMap));
+      } catch (_) {}
+    }
 
     function saveEngagement() {
       try {
@@ -1452,6 +1834,35 @@
         localStorage.setItem(DELETED_ADS_KEY, JSON.stringify(Array.from(deletedAdIds)));
       } catch (_) {}
     }
+
+    window.copyCouponCode = (code, event) => {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const cleanCode = normalizeCouponCode(code);
+      if (!cleanCode) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(cleanCode).catch(() => {});
+      }
+      showToast(`🎟️ Promo code "${cleanCode}" copied!`);
+    };
+
+    window.triggerContactOrderNow = (vid, event) => {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      if (!vid || !vid.url) return;
+      const cleanCode = normalizeCouponCode(vid.couponCode);
+      if (cleanCode && navigator.clipboard) {
+        navigator.clipboard.writeText(cleanCode).catch(() => {});
+        showToast(`🛒 Opening order link • Promo "${cleanCode}" copied!`);
+      } else {
+        showToast(`🛒 Opening "${vid.title}"...`);
+      }
+      window.open(vid.url, "_blank", "noopener,noreferrer");
+    };
 
     // IntersectionObserver for Lazy Loading Images
     const lazyMediaObserver = ("IntersectionObserver" in window)
@@ -1556,12 +1967,26 @@
         const key = item.id || `${item.url}_${item.title}`;
         if (seenIds.has(key)) continue;
         seenIds.add(key);
+        const featured = isVideoFeatured(item);
         combined.push({
           ...item,
           category: item.category || "General",
-          categoryLabel: item.categoryLabel || "General"
+          categoryLabel: item.categoryLabel || "General",
+          couponCode: normalizeCouponCode(item.couponCode),
+          featured,
+          pinnedAt: getVideoPinnedTimestamp(item)
         });
       }
+
+      // Pinned Featured Ads stay at the top of the home feed
+      combined.sort((a, b) => {
+        if (a.featured !== b.featured) return a.featured ? -1 : 1;
+        if (a.featured && b.featured && b.pinnedAt !== a.pinnedAt) {
+          return b.pinnedAt - a.pinnedAt;
+        }
+        return (b._ts || 0) - (a._ts || 0);
+      });
+
       return combined;
     }
 
@@ -1569,18 +1994,146 @@
       const q = searchQuery.trim().toLowerCase();
       let list = getAllVideos().filter((vid) => {
         if (!q) return true;
-        const hay = `${vid.title} ${vid.desc} ${vid.creator} ${vid.category || "General"}`.toLowerCase();
+        const hay = `${vid.title} ${vid.desc} ${vid.creator} ${vid.couponCode || ""} ${vid.category || "General"}`.toLowerCase();
         return hay.includes(q);
       });
 
       if (activeFeedFilter === "trending") {
-        list = [...list].sort((a, b) => parseMetricScore(b) - parseMetricScore(a));
+        list = [...list].sort((a, b) => {
+          if (a.featured !== b.featured) return a.featured ? -1 : 1;
+          return parseMetricScore(b) - parseMetricScore(a);
+        });
       } else if (activeFeedFilter === "new") {
-        list = [...list].sort((a, b) => (b._ts || 0) - (a._ts || 0));
+        list = [...list].sort((a, b) => {
+          if (a.featured !== b.featured) return a.featured ? -1 : 1;
+          return (b._ts || 0) - (a._ts || 0);
+        });
       }
 
       return list;
     }
+
+    async function applyPinFeaturedToVideo(vid, paymentProof = null) {
+      if (!vid) return;
+      const pinTime = Date.now();
+      const cardId = String(vid.id || "");
+      const fallbackKey = String(vid.id || vid.url || vid.title || "");
+
+      if (fallbackKey) {
+        pinnedFeaturedMap[fallbackKey] = pinTime;
+        savePinnedFeatured();
+      }
+
+      const isDefaultItem = defaultVideos.some((d) => d.id === cardId);
+      const isTempLocalId = !cardId || cardId.startsWith("portal_") || cardId.startsWith("boost_");
+
+      firebaseVideos = firebaseVideos.map((item) =>
+        item.id === cardId || (item.url === vid.url && item.title === vid.title)
+          ? { ...item, featured: true, promoted: true, pinnedAt: pinTime }
+          : item
+      );
+
+      if (isDefaultItem) {
+        // Also persist pinned default video in Firestore so other Pioneers see it pinned
+        const handle = currentUser ? `@${normalizeHandle(currentUser.username)}` : vid.creator;
+        const creatorUid = currentUser && currentUser.uid ? String(currentUser.uid) : null;
+        if (db) {
+          try {
+            const docRef = await addDoc(collection(db, "promoted_ads"), {
+              title: vid.title,
+              desc: vid.desc || "Featured Ad on Pioneer Boost Marketing Hub.",
+              creator: paymentProof && paymentProof.txid
+                ? `${handle} • Tx:${paymentProof.txid.slice(0, 6)}`
+                : handle,
+              ...(creatorUid ? { creatorUid } : {}),
+              category: "General",
+              categoryLabel: "General",
+              couponCode: normalizeCouponCode(vid.couponCode),
+              url: vid.url,
+              promoted: true,
+              featured: true,
+              pinnedAtMs: pinTime,
+              ...(paymentProof ? { paymentId: paymentProof.paymentId, txid: paymentProof.txid } : {}),
+              createdAt: serverTimestamp()
+            });
+            if (docRef && docRef.id) {
+              pinnedFeaturedMap[docRef.id] = pinTime;
+              savePinnedFeatured();
+            }
+          } catch (err) {
+            console.error("Pin default to Firestore error:", err);
+          }
+        }
+      } else if (db && !isTempLocalId) {
+        try {
+          await setDoc(
+            doc(db, "promoted_ads", cardId),
+            {
+              featured: true,
+              promoted: true,
+              pinnedAtMs: pinTime,
+              ...(paymentProof ? { featuredPaymentId: paymentProof.paymentId, featuredTxid: paymentProof.txid } : {})
+            },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error("Firestore pin featured error:", err);
+        }
+      }
+
+      try {
+        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(firebaseVideos));
+      } catch (_) {}
+
+      if (currentVideo && (currentVideo.id || currentVideo.title) === (vid.id || vid.title)) {
+        currentVideo = { ...currentVideo, featured: true, promoted: true, pinnedAt: pinTime };
+        syncWatchFeaturedButton();
+      }
+
+      renderFeed();
+      showToast(`📌 "${vid.title}" is now pinned at the top as a Featured Ad!`);
+    }
+
+    window.pinVideoAsFeatured = async (vid, event) => {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      if (!vid) return;
+
+      if (isVideoFeatured(vid)) {
+        showToast(`📌 "${vid.title}" is already pinned as a Featured Ad.`);
+        return;
+      }
+
+      const triggerBtn = event && event.currentTarget ? event.currentTarget : null;
+
+      if (!isAdminUser() && window.Pi) {
+        await window.authenticatePioneer(false);
+        syncPortalModalRoleUI();
+      }
+
+      // Admin @1978arun can pin Featured Ads directly for free
+      if (isAdminUser()) {
+        await applyPinFeaturedToVideo(vid, null);
+        return;
+      }
+
+      await triggerDirectPiPayment({
+        amount: 1,
+        memo: `Pin Featured Ad (1 Pi): ${vid.title}`,
+        metadata: {
+          type: "pin_featured_ad",
+          videoId: vid.id,
+          title: vid.title,
+          url: vid.url
+        },
+        triggerBtn,
+        onSuccess: async ({ paymentId, txid }) => {
+          await applyPinFeaturedToVideo(vid, { paymentId, txid });
+        }
+      });
+    };
 
     window.deleteVideoCard = async (vid, event) => {
       if (event) {
@@ -1658,6 +2211,22 @@
       showToast(`🗑️ Deleted "${vid.title}"`);
     };
 
+    function createStatusBadgeElement(vid) {
+      if (isVideoFeatured(vid)) {
+        const featTag = document.createElement("span");
+        featTag.className = "yt-category-tag featured-pin";
+        featTag.textContent = "📌 FEATURED AD";
+        return featTag;
+      }
+      if (vid.promoted) {
+        const boostTag = document.createElement("span");
+        boostTag.className = "yt-category-tag boosted";
+        boostTag.textContent = "BOOSTED";
+        return boostTag;
+      }
+      return null;
+    }
+
     function mountInlinePlayer(thumbWrap, vid, autoplay = true) {
       document.querySelectorAll(".yt-thumb-wrap.is-playing").forEach((activeWrap) => {
         if (activeWrap !== thumbWrap) {
@@ -1673,11 +2242,9 @@
       thumbWrap.classList.add("is-playing");
 
       thumbWrap.innerHTML = "";
-      if (vid.promoted) {
-        const boostTag = document.createElement("span");
-        boostTag.className = "yt-category-tag boosted";
-        boostTag.textContent = "BOOSTED";
-        thumbWrap.appendChild(boostTag);
+      const statusBadge = createStatusBadgeElement(vid);
+      if (statusBadge) {
+        thumbWrap.appendChild(statusBadge);
       }
 
       if (isYouTubeUrl(vid.url)) {
@@ -1738,11 +2305,9 @@
       playOverlay.innerHTML = `<div class="yt-play-circle">${isPlayableVideo(vid.url) ? "▶" : "↗"}</div>`;
       thumbWrap.appendChild(playOverlay);
 
-      if (vid.promoted) {
-        const boostTag = document.createElement("span");
-        boostTag.className = "yt-category-tag boosted";
-        boostTag.textContent = "BOOSTED";
-        thumbWrap.appendChild(boostTag);
+      const statusBadge = createStatusBadgeElement(vid);
+      if (statusBadge) {
+        thumbWrap.appendChild(statusBadge);
       }
 
       const dur = document.createElement("span");
@@ -1752,8 +2317,9 @@
     }
 
     function buildCardElement(vid) {
+      const featured = isVideoFeatured(vid);
       const card = document.createElement("div");
-      card.className = "yt-card";
+      card.className = featured ? "yt-card is-featured-card" : "yt-card";
       card._videoData = vid;
 
       const thumbWrap = document.createElement("div");
@@ -1796,7 +2362,13 @@
 
       const channel = document.createElement("div");
       channel.className = "yt-card-channel";
-      channel.textContent = `${vid.creator} ✓`;
+      const creatorNameSpan = document.createElement("span");
+      creatorNameSpan.textContent = vid.creator;
+      const verifiedBadge = document.createElement("span");
+      verifiedBadge.className = "verified-pioneer-badge";
+      verifiedBadge.textContent = "✓ Verified Pioneer";
+      channel.appendChild(creatorNameSpan);
+      channel.appendChild(verifiedBadge);
 
       const stats = document.createElement("div");
       stats.className = "yt-card-stats";
@@ -1823,8 +2395,37 @@
         body.appendChild(delBtn);
       }
 
+      // Action Bar: Contact / Order Now + Promo Coupon Code + Pin Featured (1π)
+      const ctaRow = document.createElement("div");
+      ctaRow.className = "yt-card-cta-row";
+
+      const orderBtn = document.createElement("button");
+      orderBtn.type = "button";
+      orderBtn.className = "yt-order-btn";
+      orderBtn.textContent = "🛒 Contact / Order Now";
+      orderBtn.addEventListener("click", (e) => window.triggerContactOrderNow(vid, e));
+      ctaRow.appendChild(orderBtn);
+
+      if (vid.couponCode) {
+        const couponBtn = document.createElement("button");
+        couponBtn.type = "button";
+        couponBtn.className = "yt-coupon-pill";
+        couponBtn.title = "Tap to copy promo coupon code";
+        couponBtn.textContent = `🎟️ ${vid.couponCode}`;
+        couponBtn.addEventListener("click", (e) => window.copyCouponCode(vid.couponCode, e));
+        ctaRow.appendChild(couponBtn);
+      }
+
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = featured ? "yt-pin-btn is-pinned" : "yt-pin-btn";
+      pinBtn.textContent = featured ? "📌 Featured" : "📌 Pin Featured (1π)";
+      pinBtn.addEventListener("click", (e) => window.pinVideoAsFeatured(vid, e));
+      ctaRow.appendChild(pinBtn);
+
       card.appendChild(thumbWrap);
       card.appendChild(body);
+      card.appendChild(ctaRow);
       return card;
     }
 
@@ -1914,6 +2515,7 @@
               const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : Date.now();
               const url = (d.url || "").trim();
               const playable = isPlayableVideo(url);
+              const pinnedAt = typeof d.pinnedAtMs === "number" ? d.pinnedAtMs : (d.featured ? ts : 0);
               return {
                 id: docSnap.id,
                 title: d.title || "Pioneer Boosted Link",
@@ -1925,6 +2527,9 @@
                 duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
                 category: d.category || "General",
                 categoryLabel: d.categoryLabel || "General",
+                couponCode: normalizeCouponCode(d.couponCode),
+                featured: Boolean(d.featured || pinnedFeaturedMap[docSnap.id]),
+                pinnedAt,
                 url,
                 promoted: Boolean(d.promoted),
                 baseLikes: 24,
@@ -1942,6 +2547,7 @@
           document.getElementById("dbStatusText").textContent = "🟢 Live Global Pi Boost Stream";
           renderFeed();
           syncWatchDeleteButton();
+          syncWatchFeaturedButton();
         },
         () => {
           document.getElementById("dbStatusText").textContent = "🟢 Cached Pioneer Stream Ready";
@@ -1968,12 +2574,13 @@
       document.getElementById("addLinkModal").style.display = "none";
     };
 
-    async function publishAdToFirestore({ title, url, paymentProof = null }) {
+    async function publishAdToFirestore({ title, url, couponCode = "", paymentProof = null }) {
       const adminBypass = isAdminUser();
       const cleanHandle = currentUser && currentUser.username
         ? `@${normalizeHandle(currentUser.username)}`
         : (adminBypass ? `@${normalizeHandle(ADMIN_USERNAME)}` : "@pioneer");
       const creatorUid = currentUser && currentUser.uid ? String(currentUser.uid) : null;
+      const cleanCoupon = normalizeCouponCode(couponCode);
       const category = "General";
       const categoryLabel = "General";
       const playable = isPlayableVideo(url);
@@ -1986,6 +2593,7 @@
           ? `${cleanHandle} • Tx:${paymentProof.txid.slice(0, 6)}`
           : cleanHandle,
         ...(creatorUid ? { creatorUid } : {}),
+        ...(cleanCoupon ? { couponCode: cleanCoupon } : {}),
         category,
         categoryLabel,
         url,
@@ -2003,6 +2611,7 @@
           desc: `Published to Pioneer Boost Marketing Hub: ${url}`,
           creator: cleanHandle,
           creatorUid,
+          couponCode: cleanCoupon,
           category,
           categoryLabel,
           url,
@@ -2056,10 +2665,12 @@
       e.preventDefault();
       const titleInput = document.getElementById("portalTitle");
       const urlInput = document.getElementById("portalUrl");
+      const couponInput = document.getElementById("portalCoupon");
       const submitBtn = document.getElementById("submitPortalBtn");
 
       const title = titleInput.value.trim();
       let url = urlInput.value.trim();
+      const couponCode = couponInput ? normalizeCouponCode(couponInput.value) : "";
       if (!title || !url) return;
       if (!/^https?:\/\//i.test(url)) {
         url = "https://" + url;
@@ -2077,7 +2688,7 @@
         submitBtn.disabled = true;
         submitBtn.textContent = "Publishing Free (Admin)...";
         try {
-          await publishAdToFirestore({ title, url, paymentProof: null });
+          await publishAdToFirestore({ title, url, couponCode, paymentProof: null });
         } finally {
           submitBtn.disabled = false;
           syncPortalModalRoleUI();
@@ -2093,6 +2704,7 @@
           type: "portal_ad_publish",
           title,
           category: "General",
+          couponCode,
           url
         },
         triggerBtn: submitBtn,
@@ -2100,6 +2712,7 @@
           await publishAdToFirestore({
             title,
             url,
+            couponCode,
             paymentProof: { paymentId, txid }
           });
         }
@@ -2340,6 +2953,7 @@
             desc: targetVideo.desc,
             creator: `${handle} • Tx:${txid.slice(0, 6)}`,
             ...(creatorUid ? { creatorUid } : {}),
+            ...(targetVideo.couponCode ? { couponCode: normalizeCouponCode(targetVideo.couponCode) } : {}),
             category: "General",
             categoryLabel: "General",
             url: targetVideo.url,
@@ -2547,13 +3161,11 @@
     // SEARCH, FEED FILTERING, WATCH MODAL & ENGAGEMENT UI
     // =========================================================================
     window.handleLiveSearch = (val) => {
-      document.getElementById("clearSearchBtn").style.display = val.trim() ? "flex" : "none";
-      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
-      searchDebounceTimer = setTimeout(() => {
-        searchQuery = val;
-        visibleLimit = PAGE_SIZE;
-        renderFeed();
-      }, 150);
+      const clearBtn = document.getElementById("clearSearchBtn");
+      if (clearBtn) clearBtn.style.display = val.trim() ? "flex" : "none";
+      searchQuery = val;
+      visibleLimit = PAGE_SIZE;
+      renderFeed();
     };
 
     window.clearLiveSearch = () => {
@@ -2592,6 +3204,7 @@
       if (!currentVideo) return;
       const state = ensureEngagementState(currentVideo);
       syncWatchDeleteButton();
+      syncWatchFeaturedButton();
 
       const likeBtn = document.getElementById("ytLikeBtn");
       document.getElementById("ytLikeCount").textContent = state.likes;
@@ -2692,7 +3305,7 @@
 
         const meta = document.createElement("div");
         meta.className = "up-next-meta";
-        meta.textContent = `${vid.creator} • ${vid.views || "In-App Stream"}`;
+        meta.textContent = `${vid.creator} • ✓ Verified Pioneer`;
 
         info.appendChild(vtitle);
         info.appendChild(meta);
@@ -2738,6 +3351,17 @@
       document.getElementById("watchVideoStats").textContent = `${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
       document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
       document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
+
+      const couponBanner = document.getElementById("watchCouponBanner");
+      const couponText = document.getElementById("watchCouponText");
+      if (couponBanner && couponText) {
+        if (vid.couponCode) {
+          couponText.textContent = `🎟️ Promo Code: ${vid.couponCode}`;
+          couponBanner.style.display = "flex";
+        } else {
+          couponBanner.style.display = "none";
+        }
+      }
 
       renderWatchUI();
       attachWatchEngagementSync(vid);
@@ -2796,14 +3420,42 @@
     };
 
     let spoken = false;
+    function selectClearFemaleVoice(voices) {
+      if (!voices || !voices.length) return null;
+      return (
+        voices.find(v => /google uk english female|microsoft zira|microsoft jenny|microsoft aria|samantha|victoria|karen|moira|tessa/i.test(v.name)) ||
+        voices.find(v => /en/i.test(v.lang) && /female|woman|girl|zira|jenny|aria|samantha/i.test(v.name)) ||
+        voices.find(v => /female|woman/i.test(v.name)) ||
+        voices.find(v => /en/i.test(v.lang)) ||
+        voices[0]
+      );
+    }
+
     function speakWelcome() {
-      if (spoken) return;
-      spoken = true;
-      const msg = new SpeechSynthesisUtterance("Welcome to Pioneer Boost Marketing Advertisement Hub");
-      const voices = speechSynthesis.getVoices();
-      const female = voices.find(v => /female|woman|zira|google uk english female/i.test(v.name));
-      if (female) msg.voice = female;
-      speechSynthesis.speak(msg);
+      if (spoken || !("speechSynthesis" in window)) return;
+      const doSpeak = () => {
+        if (spoken) return;
+        const voices = speechSynthesis.getVoices();
+        if (!voices.length) return;
+        spoken = true;
+        speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance("Welcome to Pioneer Boost Marketing Ads Hub, growing with Pi.");
+        const female = selectClearFemaleVoice(voices);
+        if (female) msg.voice = female;
+        msg.lang = (female && female.lang) || "en-US";
+        msg.rate = 0.96;
+        msg.pitch = 1.1;
+        speechSynthesis.speak(msg);
+      };
+
+      if (speechSynthesis.getVoices().length) {
+        doSpeak();
+      } else {
+        speechSynthesis.onvoiceschanged = () => {
+          speechSynthesis.onvoiceschanged = null;
+          doSpeak();
+        };
+      }
     }
     window.addEventListener('load', speakWelcome);
     document.addEventListener('click', speakWelcome, { once: true });
