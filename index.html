@@ -2743,12 +2743,20 @@
       }
       showToast(`🔗 Link copied: ${currentVideo.title}`);
     };
-    window.addEventListener('load', () => {
+   let spoken = false;
+function speakWelcome() {
+  if (spoken) return;
+  spoken = true;
   const msg = new SpeechSynthesisUtterance("Welcome to Pioneer Boost Marketing Advertisement Hub");
   const voices = speechSynthesis.getVoices();
-  msg.voice = voices.find(v => /female|zira|heera|samantha|google/i.test(v.name)) || voices[0];
+  const female = voices.find(v => /female|woman|zira|google uk english female/i.test(v.name));
+  if (female) msg.voice = female;
   speechSynthesis.speak(msg);
-});
+}
+window.addEventListener('load', speakWelcome);
+document.addEventListener('click', speakWelcome, { once: true });
+document.addEventListener('touchstart', speakWelcome, { once: true });
+
 
   </script>
 </body>
