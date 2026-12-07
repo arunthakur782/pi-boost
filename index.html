@@ -966,7 +966,7 @@
     </div>
 
     <div class="header-actions">
-      <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet">Connecting Pi...</span>
+      <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet or use Web Guest Mode">Connecting...</span>
       <button class="about-rules-btn" id="aboutRulesBtn" onclick="openAboutRulesModal()" title="About Pioneer Boost & Hackathon Rules">ℹ️ About</button>
       <button class="admin-login-btn" id="adminLoginBtn" onclick="handleAdminLockButtonClick()" title="Admin Login / Logout">🔒</button>
       <button class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
@@ -1156,9 +1156,9 @@
           />
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
-          π Publishing an ad requires 1 Test-Pi payment approval &amp; completion via Pi SDK. Admin @1978arun publishes free.
+          🌐 Guest Mode (Standard Browser): Upload local videos or paste links directly without Pi authentication.
         </div>
-        <button type="submit" class="submit-portal-btn" id="submitPortalBtn">π Pay 1 Test-Pi &amp; Publish Ad</button>
+        <button type="submit" class="submit-portal-btn" id="submitPortalBtn">🚀 Publish Now (Guest Mode)</button>
       </form>
     </div>
   </div>
@@ -1293,11 +1293,25 @@
     const ADMIN_USERNAME = "1978arun";
     const ADMIN_PASSCODE = "aarv13";
     const ADMIN_SESSION_KEY = "pi_boost_admin_unlocked_v1";
+    const GUEST_SESSION_ID_KEY = "pi_boost_web_guest_id_v1";
     const PAYMENT_TIMEOUT_MS = 120000;
     const BACKEND_REQ_TIMEOUT_MS = 35000;
 
     // Wake up Render backend during splash screen so Pi payment approvals don't time out
     fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
+
+    // Detect whether the app is running inside Pi Browser / Pi Sandbox vs standard web browsers (Chrome, Edge, Safari)
+    function isPiBrowserEnvironment() {
+      const ua = navigator.userAgent || "";
+      const host = window.location.hostname || "";
+      const ref = document.referrer || "";
+      return Boolean(
+        /PiBrowser/i.test(ua) ||
+        host === "sandbox.minepi.com" ||
+        /minepi\.com/i.test(ref) ||
+        typeof window.__PI_BROWSER__ !== "undefined"
+      );
+    }
 
     // Initialize Pi SDK once on startup: sandbox=true only on sandbox.minepi.com, false on mobile Pi Browser (Testnet & Mainnet)
     let piSdkInitialized = false;
@@ -1309,6 +1323,21 @@
       }
     }
     initPiSdkOnce();
+
+    // Persistent Web Guest Identity for Chrome / Desktop / Mobile standard browsers
+    function getOrCreateWebGuestId() {
+      try {
+        let id = localStorage.getItem(GUEST_SESSION_ID_KEY);
+        if (!id) {
+          id = "webguest_" + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem(GUEST_SESSION_ID_KEY, id);
+        }
+        return id;
+      } catch (_) {
+        return "webguest_session";
+      }
+    }
+    const WEB_GUEST_UID = getOrCreateWebGuestId();
 
     const firebaseConfig = {
       apiKey: "AIzaSyDBIGIoH99Q64KG0p-3BLx5vPoYtUfU6-8",
@@ -1554,6 +1583,7 @@
     let currentUser = null;
     let currentAccessToken = null;
     let authPromise = null;
+    let isWebGuestMode = !isPiBrowserEnvironment();
     let isPaymentInFlight = false;
     let toastTimer = null;
     let unsubStatsListener = null;
@@ -1601,9 +1631,17 @@
       return Boolean(manualAdminUnlocked || isPiAdminDetected(user));
     }
 
+    function hasVerifiedPiWallet() {
+      return Boolean(currentUser && currentUser.username && !isWebGuestMode && window.Pi && isPiBrowserEnvironment());
+    }
+
     function canDeleteVideo(vid) {
       if (!vid) return false;
       if (isAdminUser()) return true;
+
+      if (vid.creatorUid && String(vid.creatorUid) === String(WEB_GUEST_UID)) {
+        return true;
+      }
 
       const loggedInHandle = currentUser && currentUser.username
         ? normalizeHandle(currentUser.username)
@@ -1612,7 +1650,7 @@
 
       const rawCreator = String(vid.creator || "").split("•")[0].trim();
       const creatorHandle = normalizeHandle(rawCreator);
-      if (creatorHandle && creatorHandle !== "pioneer" && creatorHandle !== "guestpioneer" && creatorHandle === loggedInHandle) {
+      if (creatorHandle && creatorHandle !== "pioneer" && creatorHandle !== "guestpioneer" && creatorHandle !== "webguest" && creatorHandle === loggedInHandle) {
         return true;
       }
 
@@ -1640,13 +1678,15 @@
     function updateUserPillDisplay() {
       const pill = document.getElementById("piUserPill");
       if (!pill) return;
-      if (currentUser && currentUser.username) {
+      if (currentUser && currentUser.username && !isWebGuestMode) {
         const uname = normalizeHandle(currentUser.username);
         pill.textContent = isAdminUser() ? `@${uname} • Admin` : `@${uname}`;
       } else if (manualAdminUnlocked) {
         pill.textContent = `@${normalizeHandle(ADMIN_USERNAME)} • Admin`;
+      } else if (isWebGuestMode || !isPiBrowserEnvironment()) {
+        pill.textContent = "🌐 Guest Mode";
       } else {
-        pill.textContent = window.Pi ? "Connect Pi" : "Guest Pioneer";
+        pill.textContent = "Connect Pi";
       }
     }
 
@@ -1703,9 +1743,12 @@
       if (isAdminUser()) {
         hintEl.textContent = `👑 Admin (@${ADMIN_USERNAME}) verified: Publishes directly to the home feed for free without Pi payment.`;
         submitBtn.textContent = "🚀 Publish Link / Portal (Free Admin)";
-      } else {
-        hintEl.textContent = `π Non-admin users must complete 1 Test-Pi payment approval & completion via Pi SDK. Admin @${ADMIN_USERNAME} publishes free.`;
+      } else if (hasVerifiedPiWallet()) {
+        hintEl.textContent = `π Pi Wallet connected (@${normalizeHandle(currentUser.username)}): Publishing requires 1 Test-Pi payment via Pi SDK.`;
         submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
+      } else {
+        hintEl.textContent = `🌐 Guest Mode (Standard Browser): Upload local videos or paste links directly without Pi authentication.`;
+        submitBtn.textContent = "🚀 Publish Now (Guest Mode)";
       }
     }
 
@@ -2101,8 +2144,12 @@
 
       if (isDefaultItem) {
         // Also persist pinned default video in Firestore so other Pioneers see it pinned
-        const handle = currentUser ? `@${normalizeHandle(currentUser.username)}` : vid.creator;
-        const creatorUid = currentUser && currentUser.uid ? String(currentUser.uid) : null;
+        const handle = currentUser && !isWebGuestMode
+          ? `@${normalizeHandle(currentUser.username)}`
+          : vid.creator;
+        const creatorUid = currentUser && currentUser.uid && !isWebGuestMode
+          ? String(currentUser.uid)
+          : WEB_GUEST_UID;
         if (db) {
           try {
             const docRef = await addDoc(collection(db, "promoted_ads"), {
@@ -2111,7 +2158,7 @@
               creator: paymentProof && paymentProof.txid
                 ? `${handle} • Tx:${paymentProof.txid.slice(0, 6)}`
                 : handle,
-              ...(creatorUid ? { creatorUid } : {}),
+              creatorUid,
               category: "General",
               categoryLabel: "General",
               couponCode: normalizeCouponCode(vid.couponCode),
@@ -2172,13 +2219,13 @@
 
       const triggerBtn = event && event.currentTarget ? event.currentTarget : null;
 
-      if (!isAdminUser() && window.Pi) {
+      if (!isAdminUser() && window.Pi && isPiBrowserEnvironment()) {
         await window.authenticatePioneer(false);
         syncPortalModalRoleUI();
       }
 
-      // Admin @1978arun can pin Featured Ads directly for free
-      if (isAdminUser()) {
+      // Admin @1978arun or Web Guest Mode can pin Featured Ads directly without getting blocked on Pi Wallet
+      if (isAdminUser() || !hasVerifiedPiWallet()) {
         await applyPinFeaturedToVideo(vid, null);
         return;
       }
@@ -2626,7 +2673,7 @@
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL (OPTIONAL TITLE + LOCAL VIDEO UPLOAD)
+    // POP-UP FORM: + ADD LINK / PORTAL (OPTIONAL TITLE + LOCAL VIDEO + GUEST MODE)
     // =========================================================================
     function buildFallbackTitle({ rawTitle, url, file }) {
       const cleaned = String(rawTitle || "").trim();
@@ -2689,7 +2736,7 @@
     };
 
     window.openAddLinkModal = async () => {
-      if (!currentUser && window.Pi) {
+      if (!currentUser && window.Pi && isPiBrowserEnvironment() && !isWebGuestMode) {
         await window.authenticatePioneer(false);
       }
       syncPortalModalRoleUI();
@@ -2703,10 +2750,12 @@
 
     async function publishAdToFirestore({ title, url, couponCode = "", paymentProof = null, isLocalBlob = false }) {
       const adminBypass = isAdminUser();
-      const cleanHandle = currentUser && currentUser.username
+      const cleanHandle = currentUser && currentUser.username && !isWebGuestMode
         ? `@${normalizeHandle(currentUser.username)}`
-        : (adminBypass ? `@${normalizeHandle(ADMIN_USERNAME)}` : "@pioneer");
-      const creatorUid = currentUser && currentUser.uid ? String(currentUser.uid) : null;
+        : (adminBypass ? `@${normalizeHandle(ADMIN_USERNAME)}` : "@WebGuest");
+      const creatorUid = currentUser && currentUser.uid && !isWebGuestMode
+        ? String(currentUser.uid)
+        : WEB_GUEST_UID;
       const cleanCoupon = normalizeCouponCode(couponCode);
       const category = "General";
       const categoryLabel = "General";
@@ -2721,7 +2770,7 @@
         creator: paymentProof && paymentProof.txid
           ? `${cleanHandle} • Tx:${paymentProof.txid.slice(0, 6)}`
           : cleanHandle,
-        ...(creatorUid ? { creatorUid } : {}),
+        creatorUid,
         ...(cleanCoupon ? { couponCode: cleanCoupon } : {}),
         category,
         categoryLabel,
@@ -2821,17 +2870,17 @@
       });
       const couponCode = couponInput ? normalizeCouponCode(couponInput.value) : "";
 
-      if (!isAdminUser() && window.Pi) {
+      if (!isAdminUser() && window.Pi && isPiBrowserEnvironment() && !isWebGuestMode) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Verifying Pi Account...";
         await window.authenticatePioneer(false);
       }
       syncPortalModalRoleUI();
 
-      // Admin @1978arun publishes directly for free without Pi.createPayment
-      if (isAdminUser()) {
+      // Admin @1978arun OR Standard Browser Guest Mode publishes directly without blocking on Pi Wallet
+      if (isAdminUser() || !hasVerifiedPiWallet()) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Publishing Free (Admin)...";
+        submitBtn.textContent = isAdminUser() ? "Publishing Free (Admin)..." : "Publishing (Guest Mode)...";
         try {
           await publishAdToFirestore({ title, url: finalUrl, couponCode, paymentProof: null, isLocalBlob });
         } finally {
@@ -2841,7 +2890,7 @@
         return;
       }
 
-      // Non-admin users complete 1 Test-Pi payment approval & completion via Pi SDK
+      // Authenticated Pi Browser users complete 1 Test-Pi payment approval & completion via Pi SDK
       await triggerDirectPiPayment({
         amount: 1,
         memo: `Pi Portal Ad Publish: ${title}`,
@@ -2867,7 +2916,7 @@
     };
 
     // =========================================================================
-    // PI SDK AUTHENTICATION & UNSTUCK ONE-CLICK PI TESTNET PAYMENT FLOW
+    // PI SDK AUTHENTICATION WITH AUTOMATIC CHROME / WEB GUEST FALLBACK
     // =========================================================================
     async function onIncompletePaymentFound(payment) {
       try {
@@ -2883,14 +2932,33 @@
       }
     }
 
+    function activateWebGuestMode(showFeedback = false, reasonMsg = "") {
+      isWebGuestMode = true;
+      currentUser = {
+        uid: WEB_GUEST_UID,
+        username: "WebGuest",
+        isGuest: true
+      };
+      currentAccessToken = null;
+      syncPortalModalRoleUI();
+      renderFeed();
+      if (showFeedback) {
+        showToast(
+          reasonMsg
+            ? `🌐 ${reasonMsg} Switched to Web Guest Mode — upload & post freely!`
+            : "🌐 Web Guest Mode active — upload & post videos directly from your browser!"
+        );
+      }
+      return currentUser;
+    }
+
     window.authenticatePioneer = async (showFeedback = false) => {
-      if (!window.Pi) {
-        syncPortalModalRoleUI();
-        if (showFeedback) showToast("⚠️ Open in Pi Browser to connect Pi Wallet (or use Admin Login).");
-        return currentUser;
+      // Standard browsers (Chrome, Edge, Safari) automatically use Web Guest Mode without getting stuck
+      if (!window.Pi || !isPiBrowserEnvironment()) {
+        return activateWebGuestMode(showFeedback);
       }
 
-      if (currentUser && currentUser.username) {
+      if (currentUser && currentUser.username && !isWebGuestMode) {
         syncPortalModalRoleUI();
         return currentUser;
       }
@@ -2905,11 +2973,12 @@
           const auth = await Promise.race([
             Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
             new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("Pi authentication timed out.")), 25000)
+              setTimeout(() => reject(new Error("Pi authentication timed out.")), 12000)
             )
           ]);
           const uname = extractAuthenticatedUsername(auth);
           if (uname) {
+            isWebGuestMode = false;
             currentAccessToken = auth.accessToken || null;
             currentUser = {
               ...(auth.user || {}),
@@ -2926,12 +2995,7 @@
           }
           throw new Error("Missing Pi username.");
         } catch (err) {
-          currentUser = null;
-          currentAccessToken = null;
-          syncPortalModalRoleUI();
-          renderFeed();
-          if (showFeedback) showToast(`⚠️ ${err.message || "Pi login cancelled."}`);
-          return null;
+          return activateWebGuestMode(showFeedback, err.message || "Pi auth unavailable.");
         } finally {
           authPromise = null;
         }
@@ -2946,8 +3010,8 @@
     });
 
     async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
-      if (!window.Pi) {
-        showToast("⚠️ Open Pioneer Boost Marketing Hub inside Pi Browser to pay with Pi.");
+      if (!window.Pi || !isPiBrowserEnvironment()) {
+        showToast("🌐 Pi Wallet payments require Pi Browser. Use Guest Mode to publish directly on Chrome!");
         return;
       }
 
@@ -2968,11 +3032,11 @@
 
       try {
         initPiSdkOnce();
-        if (!currentUser) {
+        if (!hasVerifiedPiWallet()) {
           await window.authenticatePioneer(false);
         }
-        if (!currentUser) {
-          throw new Error("Pi authentication required.");
+        if (!hasVerifiedPiWallet()) {
+          throw new Error("Pi authentication required in Pi Browser.");
         }
 
         if (triggerBtn) triggerBtn.textContent = "Confirm in Pi...";
@@ -3092,13 +3156,13 @@
         },
         triggerBtn: btn,
         onSuccess: async ({ paymentId, txid }) => {
-          const handle = currentUser ? `@${normalizeHandle(currentUser.username)}` : "@pioneer";
-          const creatorUid = currentUser && currentUser.uid ? String(currentUser.uid) : null;
+          const handle = currentUser && !isWebGuestMode ? `@${normalizeHandle(currentUser.username)}` : "@pioneer";
+          const creatorUid = currentUser && currentUser.uid && !isWebGuestMode ? String(currentUser.uid) : WEB_GUEST_UID;
           const boostedDoc = {
             title: `🚀 [BOOSTED] ${targetVideo.title}`,
             desc: targetVideo.desc,
             creator: `${handle} • Tx:${txid.slice(0, 6)}`,
-            ...(creatorUid ? { creatorUid } : {}),
+            creatorUid,
             ...(targetVideo.couponCode ? { couponCode: normalizeCouponCode(targetVideo.couponCode) } : {}),
             category: "General",
             categoryLabel: "General",
@@ -3229,7 +3293,9 @@
       const text = rawCustom || rawInput;
       if (!text) return false;
 
-      const handle = currentUser ? `@${normalizeHandle(currentUser.username)}` : "@GuestPioneer";
+      const handle = currentUser && !isWebGuestMode
+        ? `@${normalizeHandle(currentUser.username)}`
+        : (isAdminUser() ? `@${normalizeHandle(ADMIN_USERNAME)}` : "@WebGuest");
       const state = ensureEngagementState(currentVideo);
 
       state.comments.unshift({
