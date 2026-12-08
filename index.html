@@ -12,7 +12,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
-    /* Full-Width Top Banner Video */
+    /* Full-Width Top Banner Video (Plays Once — No Continuous Loop) */
     .top-banner-video-wrap {
       width: 100%;
       background: #000;
@@ -54,7 +54,7 @@
     .splash-logo-video {
       width: 100%;
       height: auto;
-      max-width: 100%;
+      max-width: 520px;
       object-fit: cover;
       border-radius: 24px;
       border: 3px solid #f5b400;
@@ -938,14 +938,13 @@
 </head>
 <body>
 
-  <!-- Full-Width Top Banner Video (Autoplay, Loop, Muted -> Unmutes on First Click) -->
+  <!-- Full-Width Top Banner Video (Autoplay Once, Muted -> Unmutes on First Click, No Continuous Loop) -->
   <div class="top-banner-video-wrap">
     <video
       id="topBannerVideo"
       class="top-banner-video"
-      src="logo.mp4"
+      src="logo.mp4.mp4"
       autoplay
-      loop
       muted
       playsinline
       preload="auto"
@@ -953,18 +952,18 @@
     ></video>
   </div>
 
-  <!-- 10-Second Opening Splash Screen Video Logo -->
+  <!-- 10-Second Opening Splash Screen Welcome Section with logo.mp4.mp4 -->
   <div id="splashScreen" onclick="unmuteAndChimeSplash()">
     <div class="splash-logo-box">
       <video
         id="splashLogoVideo"
-        src="https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4"
+        src="logo.mp4.mp4"
         class="splash-logo-video"
         autoplay
         muted
         playsinline
-        loop
         preload="auto"
+        onerror="if(!this.dataset.fallbackUsed){this.dataset.fallbackUsed='1';this.src='https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4';}"
       ></video>
     </div>
     <h1 class="splash-title">Welcome Pioneer Boost Marketing Hub App</h1>
@@ -1309,13 +1308,15 @@
       </svg>
     `);
 
-    // Unmute top banner video on user's first click anywhere on the screen
+    // Unmute top banner video on user's first click (does not restart or loop after ending)
     document.addEventListener("click", function unmuteTopBannerOnce() {
       const bannerVid = document.getElementById("topBannerVideo");
       if (bannerVid) {
         bannerVid.muted = false;
         bannerVid.volume = 1.0;
-        bannerVid.play().catch(function () {});
+        if (!bannerVid.ended) {
+          bannerVid.play().catch(function () {});
+        }
       }
     }, { once: true });
   </script>
@@ -1437,7 +1438,9 @@
       if (splashVideoEl) {
         splashVideoEl.muted = false;
         splashVideoEl.volume = 0.85;
-        splashVideoEl.play().catch(() => {});
+        if (!splashVideoEl.ended) {
+          splashVideoEl.play().catch(() => {});
+        }
       }
     };
 
@@ -1493,7 +1496,7 @@
         couponCode: "PIBOOST10",
         featured: true,
         pinnedAt: nowTs,
-        url: "https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4",
+        url: "logo.mp4.mp4",
         baseLikes: 120,
         baseSubs: "1.5K",
         _ts: nowTs - 1000
