@@ -12,6 +12,20 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
+    /* Full-Width Top Banner Video */
+    .top-banner-video-wrap {
+      width: 100%;
+      background: #000;
+      border-bottom: 1px solid #272727;
+      overflow: hidden;
+    }
+    .top-banner-video {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+
     /* 10-Second Video Logo Opening Splash Screen */
     #splashScreen {
       position: fixed;
@@ -440,8 +454,9 @@
     .yt-card-body:hover .yt-card-title { color: #ffd54f; }
     .yt-card-channel {
       font-size: 12px;
-      color: #aaa;
-      margin-bottom: 3px;
+      color: #ffd54f;
+      font-weight: 600;
+      margin-bottom: 4px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -461,7 +476,20 @@
       letter-spacing: 0.2px;
       white-space: nowrap;
     }
-    .yt-card-stats { font-size: 12px; color: #888; }
+    .yt-card-promo-link {
+      display: block;
+      font-size: 12px;
+      color: #60a5fa;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .yt-card-promo-link:hover {
+      color: #93c5fd;
+      text-decoration: underline;
+    }
 
     /* Card Action Row: Contact / Order Now, Coupon Code & Pin Featured */
     .yt-card-cta-row {
@@ -910,6 +938,21 @@
 </head>
 <body>
 
+  <!-- Full-Width Top Banner Video (Autoplay, Loop, Muted -> Unmutes on First Click) -->
+  <div class="top-banner-video-wrap">
+    <video
+      id="topBannerVideo"
+      class="top-banner-video"
+      src="logo.mp4"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="auto"
+      onerror="if(!this.dataset.fallbackUsed){this.dataset.fallbackUsed='1';this.src='https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4';}"
+    ></video>
+  </div>
+
   <!-- 10-Second Opening Splash Screen Video Logo -->
   <div id="splashScreen" onclick="unmuteAndChimeSplash()">
     <div class="splash-logo-box">
@@ -960,25 +1003,25 @@
           placeholder="Search ads by title, creator, or promo code..."
           oninput="handleLiveSearch(this.value)"
         />
-        <button class="clear-search-btn" id="clearSearchBtn" onclick="clearLiveSearch()">✕</button>
+        <button type="button" class="clear-search-btn" id="clearSearchBtn" onclick="clearLiveSearch()">✕</button>
         <span class="search-btn-icon">🔍</span>
       </div>
     </div>
 
     <div class="header-actions">
-      <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet or use Web Guest Mode">Connecting...</span>
-      <button class="about-rules-btn" id="aboutRulesBtn" onclick="openAboutRulesModal()" title="About Pioneer Boost & Hackathon Rules">ℹ️ About</button>
-      <button class="admin-login-btn" id="adminLoginBtn" onclick="handleAdminLockButtonClick()" title="Admin Login / Logout">🔒</button>
-      <button class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
-      <button class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
+      <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet">π Connect Pi</span>
+      <button type="button" class="about-rules-btn" id="aboutRulesBtn" onclick="openAboutRulesModal()" title="About Pioneer Boost & Hackathon Rules">ℹ️ About</button>
+      <button type="button" class="admin-login-btn" id="adminLoginBtn" onclick="handleAdminLockButtonClick()" title="Admin Login / Logout">🔒</button>
+      <button type="button" class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
+      <button type="button" class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
     </div>
   </header>
 
   <!-- Feed Filter Chips (YouTube-style Home Tabs) -->
   <div class="tabs">
-    <button class="tab active" id="tab-all" data-filter="all" onclick="filterVideos('all', this)">All</button>
-    <button class="tab" id="tab-trending" data-filter="trending" onclick="filterVideos('trending', this)">Trending</button>
-    <button class="tab" id="tab-new" data-filter="new" onclick="filterVideos('new', this)">New</button>
+    <button type="button" class="tab active" id="tab-all" data-filter="all" onclick="filterVideos('all', this)">All</button>
+    <button type="button" class="tab" id="tab-trending" data-filter="trending" onclick="filterVideos('trending', this)">Trending</button>
+    <button type="button" class="tab" id="tab-new" data-filter="new" onclick="filterVideos('new', this)">New</button>
   </div>
 
   <div class="sync-bar">
@@ -991,7 +1034,7 @@
 
   <!-- Load More Pagination Controls -->
   <div class="load-more-wrap" id="loadMoreWrap">
-    <button class="load-more-btn" id="loadMoreBtn" onclick="loadMoreItems()">Load More (10)</button>
+    <button type="button" class="load-more-btn" id="loadMoreBtn" onclick="loadMoreItems()">Load More (10)</button>
   </div>
 
   <!-- Subtle App Footer with Privacy Policy Button -->
@@ -1008,7 +1051,7 @@
     <div class="add-modal-box">
       <div class="add-modal-header">
         <h2>🔒 Privacy Policy</h2>
-        <button class="close-modal-x" onclick="closePrivacyPolicyModal()">✕</button>
+        <button type="button" class="close-modal-x" onclick="closePrivacyPolicyModal()">✕</button>
       </div>
       <div class="about-rules-list">
         <div class="about-rule-card">
@@ -1039,7 +1082,7 @@
     <div class="add-modal-box">
       <div class="add-modal-header">
         <h2>ℹ️ About &amp; Hackathon Rules</h2>
-        <button class="close-modal-x" onclick="closeAboutRulesModal()">✕</button>
+        <button type="button" class="close-modal-x" onclick="closeAboutRulesModal()">✕</button>
       </div>
       <div class="about-rules-list">
         <div class="about-rule-card">
@@ -1074,7 +1117,7 @@
     <div class="add-modal-box">
       <div class="add-modal-header">
         <h2>🔒 Admin Login</h2>
-        <button class="close-modal-x" onclick="closeAdminLoginModal()">✕</button>
+        <button type="button" class="close-modal-x" onclick="closeAdminLoginModal()">✕</button>
       </div>
       <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
         <div class="form-group">
@@ -1111,7 +1154,7 @@
     <div class="add-modal-box">
       <div class="add-modal-header">
         <h2>➕ Add Link / Portal</h2>
-        <button class="close-modal-x" onclick="closeAddLinkModal()">✕</button>
+        <button type="button" class="close-modal-x" onclick="closeAddLinkModal()">✕</button>
       </div>
       <form id="addLinkForm" onsubmit="submitNewLinkPortal(event)">
         <div class="form-group">
@@ -1156,9 +1199,9 @@
           />
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
-          🌐 Guest Mode (Standard Browser): Upload local videos or paste links directly without Pi authentication.
+          π Publishing a new ad requires 1 Test-Pi payment via Pi SDK (Admin @1978arun publishes free).
         </div>
-        <button type="submit" class="submit-portal-btn" id="submitPortalBtn">🚀 Publish Now (Guest Mode)</button>
+        <button type="submit" class="submit-portal-btn" id="submitPortalBtn">π Pay 1 Test-Pi &amp; Publish Ad</button>
       </form>
     </div>
   </div>
@@ -1167,7 +1210,7 @@
   <div class="modal" id="watchModal">
     <div class="modal-box">
       <div class="watch-top-bar">
-        <button class="watch-back-btn" onclick="closeWatchModal()">⬅ Back to Home Feed</button>
+        <button type="button" class="watch-back-btn" onclick="closeWatchModal()">⬅ Back to Home Feed</button>
         <span style="font-size:11px; color:#f5b400; font-weight:bold;">● PIONEER BOOST MARKETING HUB</span>
       </div>
 
@@ -1185,29 +1228,29 @@
             </div>
             <span class="watch-sub-count" id="watchSubCount">14.2K subscribers</span>
           </div>
-          <button class="yt-sub-btn" id="ytSubBtn" onclick="toggleSubscribe()">Subscribe</button>
+          <button type="button" class="yt-sub-btn" id="ytSubBtn" onclick="toggleSubscribe()">Subscribe</button>
         </div>
 
         <div class="watch-pills-right">
-          <button class="pill-btn" id="ytLikeBtn" onclick="toggleLike()">
+          <button type="button" class="pill-btn" id="ytLikeBtn" onclick="toggleLike()">
             👍 <span id="ytLikeCount">410</span>
           </button>
-          <button class="pill-btn tip-pi" id="directTipBtn" onclick="directOneClickTip(1)">
+          <button type="button" class="pill-btn tip-pi" id="directTipBtn" onclick="directOneClickTip(1)">
             π Tip 1π
           </button>
-          <button class="pill-btn order-now-pill" id="watchOrderNowBtn" onclick="triggerContactOrderNow(currentVideo)">
+          <button type="button" class="pill-btn order-now-pill" id="watchOrderNowBtn" onclick="triggerContactOrderNow(currentVideo)">
             🛒 Contact / Order Now
           </button>
-          <button class="pill-btn pin-featured-pill" id="watchPinFeaturedBtn" onclick="pinVideoAsFeatured(currentVideo, event)">
+          <button type="button" class="pill-btn pin-featured-pill" id="watchPinFeaturedBtn" onclick="pinVideoAsFeatured(currentVideo, event)">
             📌 Pin Featured (1π)
           </button>
           <a class="pill-btn" id="visitExternalLinkBtn" href="#" target="_blank" rel="noopener noreferrer">
             🌐 Open Link
           </a>
-          <button class="pill-btn" onclick="shareCurrentVideo()">
+          <button type="button" class="pill-btn" onclick="shareCurrentVideo()">
             ↗ Share
           </button>
-          <button class="pill-btn delete-watch-btn" id="watchDeleteBtn" onclick="deleteVideoCard(currentVideo, event)" style="display:none;">
+          <button type="button" class="pill-btn delete-watch-btn" id="watchDeleteBtn" onclick="deleteVideoCard(currentVideo, event)" style="display:none;">
             🗑️ Delete
           </button>
         </div>
@@ -1247,7 +1290,7 @@
     </div>
   </div>
 
-  <!-- Pioneer Boost Marketing Hub Logo Fallback (Purple Pi + Gold Rocket + Purple Flame on Baingni) -->
+  <!-- Pioneer Boost Marketing Hub Logo Fallback -->
   <script>
     window.__PIONEER_3D_LOGO_SVG__ = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
@@ -1265,6 +1308,16 @@
         <text x="100" y="170" text-anchor="middle" fill="#3b1d5e" font-family="Roboto, Arial, sans-serif" font-size="9.5" font-weight="800">MARKETING HUB</text>
       </svg>
     `);
+
+    // Unmute top banner video on user's first click anywhere on the screen
+    document.addEventListener("click", function unmuteTopBannerOnce() {
+      const bannerVid = document.getElementById("topBannerVideo");
+      if (bannerVid) {
+        bannerVid.muted = false;
+        bannerVid.volume = 1.0;
+        bannerVid.play().catch(function () {});
+      }
+    }, { once: true });
   </script>
 
   <script type="module">
@@ -1297,23 +1350,10 @@
     const PAYMENT_TIMEOUT_MS = 120000;
     const BACKEND_REQ_TIMEOUT_MS = 35000;
 
-    // Wake up Render backend during splash screen so Pi payment approvals don't time out
+    // Wake up Render backend in the background without blocking feed rendering
     fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
 
-    // Detect whether the app is running inside Pi Browser / Pi Sandbox vs standard web browsers (Chrome, Edge, Safari)
-    function isPiBrowserEnvironment() {
-      const ua = navigator.userAgent || "";
-      const host = window.location.hostname || "";
-      const ref = document.referrer || "";
-      return Boolean(
-        /PiBrowser/i.test(ua) ||
-        host === "sandbox.minepi.com" ||
-        /minepi\.com/i.test(ref) ||
-        typeof window.__PI_BROWSER__ !== "undefined"
-      );
-    }
-
-    // Initialize Pi SDK once on startup: sandbox=true only on sandbox.minepi.com, false on mobile Pi Browser (Testnet & Mainnet)
+    // Lazy Pi SDK initializer (called ONLY when user triggers Pi login or Pi payment)
     let piSdkInitialized = false;
     function initPiSdkOnce() {
       if (window.Pi && !piSdkInitialized) {
@@ -1322,22 +1362,20 @@
         piSdkInitialized = true;
       }
     }
-    initPiSdkOnce();
 
-    // Persistent Web Guest Identity for Chrome / Desktop / Mobile standard browsers
-    function getOrCreateWebGuestId() {
+    function getOrCreateBrowserSessionId() {
       try {
         let id = localStorage.getItem(GUEST_SESSION_ID_KEY);
         if (!id) {
-          id = "webguest_" + Math.random().toString(36).slice(2, 10);
+          id = "session_" + Math.random().toString(36).slice(2, 10);
           localStorage.setItem(GUEST_SESSION_ID_KEY, id);
         }
         return id;
       } catch (_) {
-        return "webguest_session";
+        return "browser_session";
       }
     }
-    const WEB_GUEST_UID = getOrCreateWebGuestId();
+    const BROWSER_SESSION_UID = getOrCreateBrowserSessionId();
 
     const firebaseConfig = {
       apiKey: "AIzaSyDBIGIoH99Q64KG0p-3BLx5vPoYtUfU6-8",
@@ -1406,21 +1444,18 @@
     window.skipSplashIntro = () => {
       const splash = document.getElementById("splashScreen");
       if (splash) {
-        if (splashVideoEl) splashVideoEl.pause();
+        if (splashVideoEl) {
+          splashVideoEl.pause();
+          splashVideoEl.muted = true;
+        }
         splash.style.animation = "none";
         splash.style.display = "none";
       }
     };
 
     if (splashVideoEl) {
-      splashVideoEl.muted = false;
-      splashVideoEl.volume = 0.85;
-      splashVideoEl.play().then(() => {
-        playWelcomeChime();
-      }).catch(() => {
-        splashVideoEl.muted = true;
-        splashVideoEl.play().catch(() => {});
-      });
+      splashVideoEl.muted = true;
+      splashVideoEl.play().catch(() => {});
     }
     playWelcomeChime();
     ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
@@ -1435,7 +1470,10 @@
     setTimeout(() => {
       const splash = document.getElementById("splashScreen");
       if (splash) {
-        if (splashVideoEl) splashVideoEl.pause();
+        if (splashVideoEl) {
+          splashVideoEl.pause();
+          splashVideoEl.muted = true;
+        }
         splash.style.display = "none";
       }
     }, 10000);
@@ -1583,7 +1621,6 @@
     let currentUser = null;
     let currentAccessToken = null;
     let authPromise = null;
-    let isWebGuestMode = !isPiBrowserEnvironment();
     let isPaymentInFlight = false;
     let toastTimer = null;
     let unsubStatsListener = null;
@@ -1598,6 +1635,11 @@
 
     function normalizeHandle(raw) {
       return String(raw || "").trim().replace(/^@+/, "").toLowerCase();
+    }
+
+    function formatAtUsername(raw) {
+      const base = String(raw || "").split("•")[0].trim().replace(/^@+/, "");
+      return base ? `@${base}` : "@pioneer";
     }
 
     function normalizeCouponCode(raw) {
@@ -1632,14 +1674,14 @@
     }
 
     function hasVerifiedPiWallet() {
-      return Boolean(currentUser && currentUser.username && !isWebGuestMode && window.Pi && isPiBrowserEnvironment());
+      return Boolean(currentUser && currentUser.username && window.Pi);
     }
 
     function canDeleteVideo(vid) {
       if (!vid) return false;
       if (isAdminUser()) return true;
 
-      if (vid.creatorUid && String(vid.creatorUid) === String(WEB_GUEST_UID)) {
+      if (vid.creatorUid && String(vid.creatorUid) === String(BROWSER_SESSION_UID)) {
         return true;
       }
 
@@ -1648,9 +1690,9 @@
         : "";
       if (!loggedInHandle) return false;
 
-      const rawCreator = String(vid.creator || "").split("•")[0].trim();
+      const rawCreator = String(vid.postedBy || vid.creator || "").split("•")[0].trim();
       const creatorHandle = normalizeHandle(rawCreator);
-      if (creatorHandle && creatorHandle !== "pioneer" && creatorHandle !== "guestpioneer" && creatorHandle !== "webguest" && creatorHandle === loggedInHandle) {
+      if (creatorHandle && creatorHandle !== "pioneer" && creatorHandle === loggedInHandle) {
         return true;
       }
 
@@ -1678,15 +1720,13 @@
     function updateUserPillDisplay() {
       const pill = document.getElementById("piUserPill");
       if (!pill) return;
-      if (currentUser && currentUser.username && !isWebGuestMode) {
+      if (currentUser && currentUser.username) {
         const uname = normalizeHandle(currentUser.username);
         pill.textContent = isAdminUser() ? `@${uname} • Admin` : `@${uname}`;
       } else if (manualAdminUnlocked) {
         pill.textContent = `@${normalizeHandle(ADMIN_USERNAME)} • Admin`;
-      } else if (isWebGuestMode || !isPiBrowserEnvironment()) {
-        pill.textContent = "🌐 Guest Mode";
       } else {
-        pill.textContent = "Connect Pi";
+        pill.textContent = "π Connect Pi";
       }
     }
 
@@ -1743,12 +1783,9 @@
       if (isAdminUser()) {
         hintEl.textContent = `👑 Admin (@${ADMIN_USERNAME}) verified: Publishes directly to the home feed for free without Pi payment.`;
         submitBtn.textContent = "🚀 Publish Link / Portal (Free Admin)";
-      } else if (hasVerifiedPiWallet()) {
-        hintEl.textContent = `π Pi Wallet connected (@${normalizeHandle(currentUser.username)}): Publishing requires 1 Test-Pi payment via Pi SDK.`;
-        submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
       } else {
-        hintEl.textContent = `🌐 Guest Mode (Standard Browser): Upload local videos or paste links directly without Pi authentication.`;
-        submitBtn.textContent = "🚀 Publish Now (Guest Mode)";
+        hintEl.textContent = `π Publishing a new ad requires 1 Test-Pi payment via Pi SDK (Pi.authenticate(['payments']) & Pi.createPayment). Admin (@${ADMIN_USERNAME}) publishes free.`;
+        submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
       }
     }
 
@@ -2077,8 +2114,11 @@
         if (seenIds.has(key)) continue;
         seenIds.add(key);
         const featured = isVideoFeatured(item);
+        const cleanSubmitter = formatAtUsername(item.postedBy || item.creator);
         combined.push({
           ...item,
+          creator: cleanSubmitter,
+          postedBy: cleanSubmitter,
           category: item.category || "General",
           categoryLabel: item.categoryLabel || "General",
           couponCode: normalizeCouponCode(item.couponCode),
@@ -2103,7 +2143,7 @@
       const q = searchQuery.trim().toLowerCase();
       let list = getAllVideos().filter((vid) => {
         if (!q) return true;
-        const hay = `${vid.title} ${vid.desc} ${vid.creator} ${vid.couponCode || ""} ${vid.category || "General"}`.toLowerCase();
+        const hay = `${vid.title} ${vid.desc} ${vid.postedBy || vid.creator} ${vid.url || ""} ${vid.couponCode || ""} ${vid.category || "General"}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -2143,13 +2183,12 @@
       );
 
       if (isDefaultItem) {
-        // Also persist pinned default video in Firestore so other Pioneers see it pinned
-        const handle = currentUser && !isWebGuestMode
+        const handle = currentUser && currentUser.username
           ? `@${normalizeHandle(currentUser.username)}`
-          : vid.creator;
-        const creatorUid = currentUser && currentUser.uid && !isWebGuestMode
+          : formatAtUsername(vid.postedBy || vid.creator);
+        const creatorUid = currentUser && currentUser.uid
           ? String(currentUser.uid)
-          : WEB_GUEST_UID;
+          : BROWSER_SESSION_UID;
         if (db) {
           try {
             const docRef = await addDoc(collection(db, "promoted_ads"), {
@@ -2158,6 +2197,7 @@
               creator: paymentProof && paymentProof.txid
                 ? `${handle} • Tx:${paymentProof.txid.slice(0, 6)}`
                 : handle,
+              postedBy: handle,
               creatorUid,
               category: "General",
               categoryLabel: "General",
@@ -2219,13 +2259,7 @@
 
       const triggerBtn = event && event.currentTarget ? event.currentTarget : null;
 
-      if (!isAdminUser() && window.Pi && isPiBrowserEnvironment()) {
-        await window.authenticatePioneer(false);
-        syncPortalModalRoleUI();
-      }
-
-      // Admin @1978arun or Web Guest Mode can pin Featured Ads directly without getting blocked on Pi Wallet
-      if (isAdminUser() || !hasVerifiedPiWallet()) {
+      if (isAdminUser()) {
         await applyPinFeaturedToVideo(vid, null);
         return;
       }
@@ -2460,13 +2494,14 @@
       const body = document.createElement("div");
       body.className = "yt-card-body";
       body.onclick = (e) => {
-        if (e.target.closest(".yt-delete-btn")) return;
+        if (e.target.closest(".yt-delete-btn") || e.target.closest(".yt-card-promo-link")) return;
         window.openWatchModal(vid);
       };
 
+      const submitterHandle = formatAtUsername(vid.postedBy || vid.creator);
       const avatar = document.createElement("div");
       avatar.className = "yt-avatar";
-      avatar.textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
+      avatar.textContent = submitterHandle.replace("@", "").charAt(0).toUpperCase();
 
       const metaWrap = document.createElement("div");
       metaWrap.className = "yt-card-meta-wrap";
@@ -2475,23 +2510,24 @@
       title.className = "yt-card-title";
       title.textContent = vid.title;
 
-      const channel = document.createElement("div");
-      channel.className = "yt-card-channel";
-      const creatorNameSpan = document.createElement("span");
-      creatorNameSpan.textContent = vid.creator;
-      const verifiedBadge = document.createElement("span");
-      verifiedBadge.className = "verified-pioneer-badge";
-      verifiedBadge.textContent = "✓ Verified Pioneer";
-      channel.appendChild(creatorNameSpan);
-      channel.appendChild(verifiedBadge);
-
-      const stats = document.createElement("div");
-      stats.className = "yt-card-stats";
-      stats.textContent = `${vid.views || "In-App Stream"} • ${vid.timeAgo || "Just now"}`;
+      const postedByRow = document.createElement("div");
+      postedByRow.className = "yt-card-channel";
+      postedByRow.textContent = `Posted by ${submitterHandle}`;
 
       metaWrap.appendChild(title);
-      metaWrap.appendChild(channel);
-      metaWrap.appendChild(stats);
+      metaWrap.appendChild(postedByRow);
+
+      if (vid.url) {
+        const promoLink = document.createElement("a");
+        promoLink.className = "yt-card-promo-link";
+        promoLink.href = vid.url;
+        promoLink.target = "_blank";
+        promoLink.rel = "noopener noreferrer";
+        promoLink.title = vid.url;
+        promoLink.textContent = `🔗 ${vid.url}`;
+        promoLink.addEventListener("click", (e) => e.stopPropagation());
+        metaWrap.appendChild(promoLink);
+      }
 
       body.appendChild(avatar);
       body.appendChild(metaWrap);
@@ -2607,9 +2643,11 @@
       updateLoadMoreControls(filtered.length, Math.min(visibleLimit, filtered.length));
     };
 
+    // 1) Render initial & cached cards immediately on script execution (no Pi SDK wait)
+    syncPortalModalRoleUI();
     renderFeed();
 
-    // Firebase Firestore with Persistent IndexedDB Local Cache
+    // 2) Connect directly to Firebase Firestore immediately on page load (works on Chrome, Edge, Safari, Pi Browser)
     let db = null;
     try {
       const app = initializeApp(firebaseConfig);
@@ -2632,11 +2670,13 @@
               const url = (d.url || "").trim();
               const playable = isPlayableVideo(url);
               const pinnedAt = typeof d.pinnedAtMs === "number" ? d.pinnedAtMs : (d.featured ? ts : 0);
+              const submitter = formatAtUsername(d.postedBy || d.creator);
               return {
                 id: docSnap.id,
                 title: d.title || "Pioneer Boosted Link",
                 desc: d.desc || "Shared on Pioneer Boost Marketing Hub.",
-                creator: (d.creator || "@pioneer").split("•")[0].trim(),
+                creator: submitter,
+                postedBy: submitter,
                 creatorUid: d.creatorUid || null,
                 views: d.promoted ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
                 timeAgo: formatRelativeTime(d.createdAt),
@@ -2673,7 +2713,7 @@
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL (OPTIONAL TITLE + LOCAL VIDEO + GUEST MODE)
+    // POP-UP FORM: + ADD LINK / PORTAL (MANDATORY PI PAYMENT + ADMIN BYPASS)
     // =========================================================================
     function buildFallbackTitle({ rawTitle, url, file }) {
       const cleaned = String(rawTitle || "").trim();
@@ -2735,10 +2775,7 @@
       if (clearBtn) clearBtn.style.display = "none";
     };
 
-    window.openAddLinkModal = async () => {
-      if (!currentUser && window.Pi && isPiBrowserEnvironment() && !isWebGuestMode) {
-        await window.authenticatePioneer(false);
-      }
+    window.openAddLinkModal = () => {
       syncPortalModalRoleUI();
       document.getElementById("addLinkModal").style.display = "flex";
       setTimeout(() => document.getElementById("portalTitle").focus(), 60);
@@ -2748,19 +2785,22 @@
       document.getElementById("addLinkModal").style.display = "none";
     };
 
-    async function publishAdToFirestore({ title, url, couponCode = "", paymentProof = null, isLocalBlob = false }) {
+    // 3) Immediately prepend & render new ad in feed without page reload
+    async function publishAdToFirestore({ title, url, couponCode = "", submitterUsername = "", paymentProof = null, isLocalBlob = false }) {
       const adminBypass = isAdminUser();
-      const cleanHandle = currentUser && currentUser.username && !isWebGuestMode
-        ? `@${normalizeHandle(currentUser.username)}`
-        : (adminBypass ? `@${normalizeHandle(ADMIN_USERNAME)}` : "@WebGuest");
-      const creatorUid = currentUser && currentUser.uid && !isWebGuestMode
+      const resolvedUsername = normalizeHandle(submitterUsername)
+        || (currentUser && currentUser.username ? normalizeHandle(currentUser.username) : "")
+        || (adminBypass ? normalizeHandle(ADMIN_USERNAME) : "pioneer");
+      const cleanHandle = `@${resolvedUsername}`;
+      const creatorUid = currentUser && currentUser.uid
         ? String(currentUser.uid)
-        : WEB_GUEST_UID;
+        : BROWSER_SESSION_UID;
       const cleanCoupon = normalizeCouponCode(couponCode);
       const category = "General";
       const categoryLabel = "General";
       const playable = isPlayableVideo(url);
       const localCardId = "portal_" + Date.now();
+      const createdNow = Date.now();
 
       const newCardData = {
         title,
@@ -2770,6 +2810,7 @@
         creator: paymentProof && paymentProof.txid
           ? `${cleanHandle} • Tx:${paymentProof.txid.slice(0, 6)}`
           : cleanHandle,
+        postedBy: cleanHandle,
         creatorUid,
         ...(cleanCoupon ? { couponCode: cleanCoupon } : {}),
         category,
@@ -2780,33 +2821,45 @@
         createdAt: serverTimestamp()
       };
 
-      const prependLocalCard = (idOverride = localCardId) => {
-        if (playable) activeInlineCardId = idOverride;
-        firebaseVideos = firebaseVideos.filter((item) => item.id !== idOverride);
-        firebaseVideos.unshift({
-          id: idOverride,
-          title,
-          desc: newCardData.desc,
-          creator: cleanHandle,
-          creatorUid,
-          couponCode: cleanCoupon,
-          category,
-          categoryLabel,
-          url,
-          isLocalBlob: Boolean(isLocalBlob),
-          promoted: Boolean(paymentProof),
-          views: paymentProof ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
-          timeAgo: "Just now",
-          duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
-          baseLikes: 1,
-          baseSubs: "1.0K",
-          _ts: Date.now()
-        });
-        persistFirebaseCache();
-      };
+      // Prepend card immediately to in-memory feed & render right away without page reload
+      if (playable) activeInlineCardId = localCardId;
+      firebaseVideos = firebaseVideos.filter((item) => item.id !== localCardId);
+      firebaseVideos.unshift({
+        id: localCardId,
+        title,
+        desc: newCardData.desc,
+        creator: cleanHandle,
+        postedBy: cleanHandle,
+        creatorUid,
+        couponCode: cleanCoupon,
+        category,
+        categoryLabel,
+        url,
+        isLocalBlob: Boolean(isLocalBlob),
+        promoted: Boolean(paymentProof),
+        views: paymentProof ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
+        timeAgo: "Just now",
+        duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
+        baseLikes: 1,
+        baseSubs: "1.0K",
+        _ts: createdNow
+      });
+      persistFirebaseCache();
 
-      prependLocalCard(localCardId);
+      // Switch to "All" tab and render immediately before awaiting network write
+      document.getElementById("addLinkForm").reset();
+      window.clearLocalVideoFile();
+      window.closeAddLinkModal();
+      window.filterVideos("all", document.getElementById("tab-all"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
 
+      showToast(
+        playable
+          ? `🎬 Live on Home Feed: Playing "${title}"!`
+          : `✅ Live on Home Feed: "${title}" published!`
+      );
+
+      // Persist to Firestore in background and sync the generated Firestore doc ID
       try {
         if (db && !isLocalBlob) {
           const docRef = await addDoc(collection(db, "promoted_ads"), newCardData);
@@ -2815,26 +2868,15 @@
               item.id === localCardId ? { ...item, id: docRef.id } : item
             );
             persistFirebaseCache();
-            if (playable) {
+            if (playable && activeInlineCardId === localCardId) {
               activeInlineCardId = docRef.id;
             }
+            renderFeed();
           }
         }
       } catch (err) {
         console.error("Firestore publish error:", err);
       }
-
-      document.getElementById("addLinkForm").reset();
-      window.clearLocalVideoFile();
-      window.closeAddLinkModal();
-
-      window.filterVideos("all", document.getElementById("tab-all"));
-
-      showToast(
-        playable
-          ? `🎬 Live on Home Feed: Playing "${title}"!`
-          : `✅ Live on Home Feed: "${title}" published!`
-      );
     }
 
     window.submitNewLinkPortal = async (e) => {
@@ -2870,19 +2912,32 @@
       });
       const couponCode = couponInput ? normalizeCouponCode(couponInput.value) : "";
 
-      if (!isAdminUser() && window.Pi && isPiBrowserEnvironment() && !isWebGuestMode) {
+      // Capture submitter Pi @username via Pi.authenticate if Pi SDK is available
+      if (window.Pi && !hasVerifiedPiWallet()) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Verifying Pi Account...";
+        submitBtn.textContent = "Connecting Pi Account...";
         await window.authenticatePioneer(false);
+        submitBtn.disabled = false;
+        syncPortalModalRoleUI();
       }
-      syncPortalModalRoleUI();
 
-      // Admin @1978arun OR Standard Browser Guest Mode publishes directly without blocking on Pi Wallet
-      if (isAdminUser() || !hasVerifiedPiWallet()) {
+      const capturedSubmitter = currentUser && currentUser.username
+        ? normalizeHandle(currentUser.username)
+        : (isAdminUser() ? normalizeHandle(ADMIN_USERNAME) : "");
+
+      // Admin (@1978arun) bypasses Pi payment and publishes immediately
+      if (isAdminUser()) {
         submitBtn.disabled = true;
-        submitBtn.textContent = isAdminUser() ? "Publishing Free (Admin)..." : "Publishing (Guest Mode)...";
+        submitBtn.textContent = "Publishing Free (Admin)...";
         try {
-          await publishAdToFirestore({ title, url: finalUrl, couponCode, paymentProof: null, isLocalBlob });
+          await publishAdToFirestore({
+            title,
+            url: finalUrl,
+            couponCode,
+            submitterUsername: capturedSubmitter,
+            paymentProof: null,
+            isLocalBlob
+          });
         } finally {
           submitBtn.disabled = false;
           syncPortalModalRoleUI();
@@ -2890,7 +2945,7 @@
         return;
       }
 
-      // Authenticated Pi Browser users complete 1 Test-Pi payment approval & completion via Pi SDK
+      // Mandatory Pi Payment (Pi.authenticate(['username', 'payments']) + Pi.createPayment) for non-admin users
       await triggerDirectPiPayment({
         amount: 1,
         memo: `Pi Portal Ad Publish: ${title}`,
@@ -2902,11 +2957,14 @@
           url: isLocalBlob ? `local-video://${fileObj.name}` : finalUrl
         },
         triggerBtn: submitBtn,
-        onSuccess: async ({ paymentId, txid }) => {
+        onSuccess: async ({ paymentId, txid, username }) => {
+          const verifiedSubmitter = normalizeHandle(username)
+            || (currentUser && currentUser.username ? normalizeHandle(currentUser.username) : capturedSubmitter);
           await publishAdToFirestore({
             title,
             url: finalUrl,
             couponCode,
+            submitterUsername: verifiedSubmitter,
             paymentProof: { paymentId, txid },
             isLocalBlob
           });
@@ -2916,7 +2974,7 @@
     };
 
     // =========================================================================
-    // PI SDK AUTHENTICATION WITH AUTOMATIC CHROME / WEB GUEST FALLBACK
+    // PI SDK AUTHENTICATION & PAYMENT (ON-DEMAND ONLY — NEVER BLOCKS FEED LOAD)
     // =========================================================================
     async function onIncompletePaymentFound(payment) {
       try {
@@ -2932,33 +2990,15 @@
       }
     }
 
-    function activateWebGuestMode(showFeedback = false, reasonMsg = "") {
-      isWebGuestMode = true;
-      currentUser = {
-        uid: WEB_GUEST_UID,
-        username: "WebGuest",
-        isGuest: true
-      };
-      currentAccessToken = null;
-      syncPortalModalRoleUI();
-      renderFeed();
-      if (showFeedback) {
-        showToast(
-          reasonMsg
-            ? `🌐 ${reasonMsg} Switched to Web Guest Mode — upload & post freely!`
-            : "🌐 Web Guest Mode active — upload & post videos directly from your browser!"
-        );
-      }
-      return currentUser;
-    }
-
     window.authenticatePioneer = async (showFeedback = false) => {
-      // Standard browsers (Chrome, Edge, Safari) automatically use Web Guest Mode without getting stuck
-      if (!window.Pi || !isPiBrowserEnvironment()) {
-        return activateWebGuestMode(showFeedback);
+      if (!window.Pi) {
+        if (showFeedback) {
+          showToast("⚠️ Pi SDK not available. Open in Pi Browser to authenticate & pay with Pi.");
+        }
+        return null;
       }
 
-      if (currentUser && currentUser.username && !isWebGuestMode) {
+      if (currentUser && currentUser.username) {
         syncPortalModalRoleUI();
         return currentUser;
       }
@@ -2973,12 +3013,11 @@
           const auth = await Promise.race([
             Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
             new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("Pi authentication timed out.")), 12000)
+              setTimeout(() => reject(new Error("Pi authentication timed out. Open in Pi Browser.")), 15000)
             )
           ]);
           const uname = extractAuthenticatedUsername(auth);
           if (uname) {
-            isWebGuestMode = false;
             currentAccessToken = auth.accessToken || null;
             currentUser = {
               ...(auth.user || {}),
@@ -2993,9 +3032,12 @@
             }
             return currentUser;
           }
-          throw new Error("Missing Pi username.");
+          throw new Error("Could not read Pi username.");
         } catch (err) {
-          return activateWebGuestMode(showFeedback, err.message || "Pi auth unavailable.");
+          if (showFeedback) {
+            showToast(`⚠️ ${err.message || "Please open in Pi Browser to sign in with Pi."}`);
+          }
+          return null;
         } finally {
           authPromise = null;
         }
@@ -3004,14 +3046,9 @@
       return authPromise;
     };
 
-    window.addEventListener("load", () => {
-      syncPortalModalRoleUI();
-      window.authenticatePioneer(false);
-    });
-
     async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
-      if (!window.Pi || !isPiBrowserEnvironment()) {
-        showToast("🌐 Pi Wallet payments require Pi Browser. Use Guest Mode to publish directly on Chrome!");
+      if (!window.Pi) {
+        showToast("⚠️ Pi SDK not loaded. Open in Pi Browser to complete Pi payment.");
         return;
       }
 
@@ -3024,7 +3061,7 @@
       const originalLabel = triggerBtn ? triggerBtn.textContent : "";
       if (triggerBtn) {
         triggerBtn.disabled = true;
-        triggerBtn.textContent = "Connecting...";
+        triggerBtn.textContent = "Authenticating Pi...";
       }
 
       let settled = false;
@@ -3032,12 +3069,27 @@
 
       try {
         initPiSdkOnce();
-        if (!hasVerifiedPiWallet()) {
-          await window.authenticatePioneer(false);
+        // Mandatory Pi.authenticate(['username', 'payments']) before Pi.createPayment
+        const auth = await Promise.race([
+          Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Pi authentication required. Open in Pi Browser to pay with Pi.")), 15000)
+          )
+        ]);
+
+        const uname = extractAuthenticatedUsername(auth);
+        if (uname) {
+          currentAccessToken = auth.accessToken || currentAccessToken;
+          currentUser = {
+            ...(auth.user || {}),
+            username: uname
+          };
+          syncPortalModalRoleUI();
+        } else if (!hasVerifiedPiWallet()) {
+          throw new Error("Pi authentication failed. Open in Pi Browser to continue.");
         }
-        if (!hasVerifiedPiWallet()) {
-          throw new Error("Pi authentication required in Pi Browser.");
-        }
+
+        const authenticatedUsername = normalizeHandle(currentUser?.username || uname);
 
         if (triggerBtn) triggerBtn.textContent = "Confirm in Pi...";
         showToast("Opening Pi Wallet payment...", 10000);
@@ -3069,7 +3121,14 @@
 
           try {
             Pi.createPayment(
-              { amount: Number(amount), memo, metadata },
+              {
+                amount: Number(amount),
+                memo,
+                metadata: {
+                  ...metadata,
+                  submitterUsername: authenticatedUsername
+                }
+              },
               {
                 onReadyForServerApproval: async (paymentId) => {
                   if (settled) return;
@@ -3081,7 +3140,7 @@
                         paymentId,
                         accessToken: currentAccessToken,
                         uid: currentUser?.uid,
-                        username: currentUser?.username
+                        username: authenticatedUsername
                       }
                     );
                     if (!res.ok) {
@@ -3100,17 +3159,35 @@
                       {
                         paymentId,
                         txid,
-                        metadata,
+                        metadata: {
+                          ...metadata,
+                          submitterUsername: authenticatedUsername
+                        },
                         accessToken: currentAccessToken,
                         uid: currentUser?.uid,
-                        username: currentUser?.username
+                        username: authenticatedUsername
                       }
                     );
                     if (!res.ok || (res.data && res.data.verified === false)) {
                       throw new Error(res.data?.error || "Payment verification failed");
                     }
+                    const serverVerifiedUsername = normalizeHandle(
+                      res.data?.username || res.data?.user?.username || authenticatedUsername
+                    );
+                    if (serverVerifiedUsername) {
+                      currentUser = {
+                        ...(currentUser || {}),
+                        username: serverVerifiedUsername
+                      };
+                      syncPortalModalRoleUI();
+                    }
                     if (typeof onSuccess === "function") {
-                      await onSuccess({ paymentId, txid, data: res.data });
+                      await onSuccess({
+                        paymentId,
+                        txid,
+                        username: serverVerifiedUsername || authenticatedUsername,
+                        data: res.data
+                      });
                     }
                     finishResolve(res.data);
                   } catch (err) {
@@ -3143,6 +3220,10 @@
     window.directOneClickBoost = async () => {
       const btn = document.getElementById("directBoostBtn");
       const targetVideo = currentVideo || getFilteredVideos()[0] || getAllVideos()[0];
+      if (!targetVideo) {
+        showToast("⚠️ Add a video or portal first before boosting.");
+        return;
+      }
 
       await triggerDirectPiPayment({
         amount: 1,
@@ -3155,13 +3236,16 @@
           url: targetVideo.url
         },
         triggerBtn: btn,
-        onSuccess: async ({ paymentId, txid }) => {
-          const handle = currentUser && !isWebGuestMode ? `@${normalizeHandle(currentUser.username)}` : "@pioneer";
-          const creatorUid = currentUser && currentUser.uid && !isWebGuestMode ? String(currentUser.uid) : WEB_GUEST_UID;
+        onSuccess: async ({ paymentId, txid, username }) => {
+          const resolvedHandle = normalizeHandle(username)
+            || (currentUser && currentUser.username ? normalizeHandle(currentUser.username) : "pioneer");
+          const handle = `@${resolvedHandle}`;
+          const creatorUid = currentUser && currentUser.uid ? String(currentUser.uid) : BROWSER_SESSION_UID;
           const boostedDoc = {
             title: `🚀 [BOOSTED] ${targetVideo.title}`,
             desc: targetVideo.desc,
             creator: `${handle} • Tx:${txid.slice(0, 6)}`,
+            postedBy: handle,
             creatorUid,
             ...(targetVideo.couponCode ? { couponCode: normalizeCouponCode(targetVideo.couponCode) } : {}),
             category: "General",
@@ -3180,6 +3264,7 @@
               id: "boost_" + Date.now(),
               ...boostedDoc,
               creator: handle,
+              postedBy: handle,
               isLocalBlob: Boolean(targetVideo.isLocalBlob),
               views: "Boosted • Live",
               timeAgo: "Just now",
@@ -3293,9 +3378,9 @@
       const text = rawCustom || rawInput;
       if (!text) return false;
 
-      const handle = currentUser && !isWebGuestMode
+      const handle = currentUser && currentUser.username
         ? `@${normalizeHandle(currentUser.username)}`
-        : (isAdminUser() ? `@${normalizeHandle(ADMIN_USERNAME)}` : "@WebGuest");
+        : (isAdminUser() ? `@${normalizeHandle(ADMIN_USERNAME)}` : "@pioneer");
       const state = ensureEngagementState(currentVideo);
 
       state.comments.unshift({
@@ -3516,7 +3601,7 @@
 
         const meta = document.createElement("div");
         meta.className = "up-next-meta";
-        meta.textContent = `${vid.creator} • ✓ Verified Pioneer`;
+        meta.textContent = `Posted by ${formatAtUsername(vid.postedBy || vid.creator)}`;
 
         info.appendChild(vtitle);
         info.appendChild(meta);
@@ -3530,7 +3615,13 @@
     window.openWatchModal = (vid) => {
       if (activeInlineCardId) {
         activeInlineCardId = null;
-        renderFeed();
+        document.querySelectorAll(".yt-thumb-wrap.is-playing").forEach((activeWrap) => {
+          activeWrap.classList.remove("is-playing");
+          const oldCard = activeWrap.closest(".yt-card");
+          if (oldCard && oldCard._videoData) {
+            populateThumbPreview(activeWrap, oldCard._videoData);
+          }
+        });
       }
 
       currentVideo = vid;
@@ -3556,9 +3647,10 @@
         container.appendChild(iframe);
       }
 
+      const submitterHandle = formatAtUsername(vid.postedBy || vid.creator);
       document.getElementById("watchVideoTitle").textContent = vid.title;
-      document.getElementById("watchChannelName").textContent = vid.creator;
-      document.getElementById("watchChannelAvatar").textContent = (vid.creator || "P").replace("@", "").charAt(0).toUpperCase();
+      document.getElementById("watchChannelName").textContent = submitterHandle;
+      document.getElementById("watchChannelAvatar").textContent = submitterHandle.replace("@", "").charAt(0).toUpperCase();
       document.getElementById("watchVideoStats").textContent = `${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
       document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
       document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
