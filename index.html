@@ -1173,6 +1173,7 @@
             id="portalCoupon"
             placeholder="e.g., PIONEER20 or PI10OFF"
             maxlength="32"
+            oninput="syncPortalModalRoleUI()"
           />
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
@@ -1313,6 +1314,7 @@
     const ADMIN_USERNAME = "1978arun";
     const ADMIN_DISPLAY_NAME = "1978 अरुण ठाकुर";
     const ADMIN_PASSCODE = "aarv13";
+    const ADMIN_PROMO_CODE = "arun782";
     const ADMIN_SESSION_KEY = "pi_boost_admin_unlocked_v1";
     const GUEST_SESSION_ID_KEY = "pi_boost_web_guest_id_v1";
     const FREE_ADS_COUNT_KEY = "pi_boost_free_ads_published_v1";
@@ -1620,6 +1622,11 @@
       return String(raw || "").trim().replace(/\s+/g, "").toUpperCase();
     }
 
+    function isAdminPromoCodeEntered() {
+      const couponInput = document.getElementById("portalCoupon");
+      return Boolean(couponInput && couponInput.value.trim().toLowerCase() === ADMIN_PROMO_CODE);
+    }
+
     // Track Free Ads Quota (First 2 ads free from any browser/laptop; 3rd+ requires 1 Pi via Pi Browser)
     function getUsedFreeAdsCount() {
       try {
@@ -1747,7 +1754,7 @@
       watchPinBtn.textContent = pinned ? "📌 Featured Ad" : "📌 Pin Featured (1π)";
     }
 
-    function syncPortalModalRoleUI() {
+    window.syncPortalModalRoleUI = function syncPortalModalRoleUI() {
       const submitBtn = document.getElementById("submitPortalBtn");
       const hintEl = document.getElementById("portalPublishHint");
       const adminBtn = document.getElementById("adminLoginBtn");
@@ -1783,8 +1790,8 @@
 
       if (!submitBtn || !hintEl) return;
 
-      if (isAdminUser()) {
-        hintEl.textContent = `👑 Admin (@${ADMIN_DISPLAY_NAME}) verified: Publishes directly to Firebase Firestore permanently free and stays visible after page refresh.`;
+      if (isAdminUser() || isAdminPromoCodeEntered()) {
+        hintEl.textContent = `👑 Admin Promo / Access verified: Bypasses Pi authentication & payment for unlimited free Firebase Firestore publishing.`;
         submitBtn.textContent = "🚀 Publish Link / Portal (Free Admin)";
         return;
       }
@@ -1800,7 +1807,7 @@
         hintEl.textContent = `π You have used your ${FREE_ADS_QUOTA} free ads. Starting from your 3rd ad, publishing requires 1 Pi via Pi Browser (Admin @${ADMIN_DISPLAY_NAME} publishes free forever).`;
         submitBtn.textContent = "π Pay 1 Pi via Pi Browser & Publish Ad";
       }
-    }
+    };
 
     window.openPrivacyPolicyModal = () => {
       document.getElementById("privacyPolicyModal").style.display = "flex";
@@ -1827,7 +1834,7 @@
     };
 
     window.openAdminLoginModal = () => {
-      syncPortalModalRoleUI();
+      window.syncPortalModalRoleUI();
       document.getElementById("adminPasswordInput").value = "";
       document.getElementById("adminLoginModal").style.display = "flex";
       setTimeout(() => document.getElementById("adminPasswordInput").focus(), 60);
@@ -1858,7 +1865,7 @@
         sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
       } catch (_) {}
 
-      syncPortalModalRoleUI();
+      window.syncPortalModalRoleUI();
       renderFeed();
       window.closeAdminLoginModal();
       showToast(`🔓 Admin (@${ADMIN_DISPLAY_NAME}) unlocked!`);
@@ -1870,7 +1877,7 @@
       try {
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
       } catch (_) {}
-      syncPortalModalRoleUI();
+      window.syncPortalModalRoleUI();
       renderFeed();
       window.closeAdminLoginModal();
       showToast("🔒 Logged out of Admin mode.");
@@ -2660,7 +2667,7 @@
     };
 
     // 1) Render initial & cached cards immediately on script execution (no Pi SDK wait)
-    syncPortalModalRoleUI();
+    window.syncPortalModalRoleUI();
     renderFeed();
 
     // 2) Connect directly to Firebase Firestore immediately on page load so all saved links persist across refreshes
@@ -2736,7 +2743,7 @@
             : "🟢 Live Global Pi Boost Stream (Firestore Synced)";
 
           renderFeed();
-          syncPortalModalRoleUI();
+          window.syncPortalModalRoleUI();
           syncWatchDeleteButton();
           syncWatchFeaturedButton();
         },
@@ -2815,7 +2822,7 @@
     };
 
     window.openAddLinkModal = () => {
-      syncPortalModalRoleUI();
+      window.syncPortalModalRoleUI();
       document.getElementById("addLinkModal").style.display = "flex";
       setTimeout(() => document.getElementById("portalTitle").focus(), 60);
     };
@@ -2825,8 +2832,8 @@
     };
 
     // 3) Save new link/ad directly to Firebase Firestore so it persists permanently across page refreshes
-    async function publishAdToFirestore({ title, url, couponCode = "", submitterUsername = "", paymentProof = null, isLocalBlob = false, countTowardFreeQuota = false }) {
-      const adminBypass = isAdminUser();
+    async function publishAdToFirestore({ title, url, couponCode = "", submitterUsername = "", paymentProof = null, isLocalBlob = false, countTowardFreeQuota = false, adminPromoBypass = false }) {
+      const adminBypass = Boolean(isAdminUser() || adminPromoBypass);
       const resolvedUsername = normalizeHandle(submitterUsername)
         || (currentUser && currentUser.username ? normalizeHandle(currentUser.username) : "")
         || (adminBypass ? normalizeHandle(ADMIN_USERNAME) : "pioneer");
@@ -2891,12 +2898,12 @@
         _ts: createdNow
       });
       persistFirebaseCache();
-      syncPortalModalRoleUI();
 
       // Close modal & switch to "All" feed immediately
       document.getElementById("addLinkForm").reset();
       window.clearLocalVideoFile();
       window.closeAddLinkModal();
+      window.syncPortalModalRoleUI();
       window.filterVideos("all", document.getElementById("tab-all"));
       window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -2967,10 +2974,19 @@
         url: finalUrl,
         file: fileObj
       });
-      const couponCode = couponInput ? normalizeCouponCode(couponInput.value) : "";
+      const rawCouponInput = couponInput ? couponInput.value : "";
+      const hasAdminPromoCode = rawCouponInput.trim().toLowerCase() === ADMIN_PROMO_CODE;
+      const couponCode = hasAdminPromoCode ? "" : normalizeCouponCode(rawCouponInput);
 
-      // Admin (@1978arun / @1978 अरुण ठाकुर) bypasses Pi payment and saves permanently free to Firestore
-      if (isAdminUser()) {
+      // Admin (@1978arun / @1978 अरुण ठाकुर) OR Admin Promo Code (arun782) bypasses Pi authentication & payment for unlimited free Firebase publishing
+      if (isAdminUser() || hasAdminPromoCode) {
+        if (hasAdminPromoCode) {
+          manualAdminUnlocked = true;
+          loggedOutFromPiAdmin = false;
+          try {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+          } catch (_) {}
+        }
         submitBtn.disabled = true;
         submitBtn.textContent = "Saving to Firebase (Admin)...";
         try {
@@ -2983,11 +2999,12 @@
               : normalizeHandle(ADMIN_USERNAME),
             paymentProof: null,
             isLocalBlob,
-            countTowardFreeQuota: false
+            countTowardFreeQuota: false,
+            adminPromoBypass: hasAdminPromoCode
           });
         } finally {
           submitBtn.disabled = false;
-          syncPortalModalRoleUI();
+          window.syncPortalModalRoleUI();
         }
         return;
       }
@@ -3012,7 +3029,7 @@
           });
         } finally {
           submitBtn.disabled = false;
-          syncPortalModalRoleUI();
+          window.syncPortalModalRoleUI();
         }
         return;
       }
@@ -3028,7 +3045,7 @@
         submitBtn.textContent = "Connecting Pi Account...";
         await window.authenticatePioneer(false);
         submitBtn.disabled = false;
-        syncPortalModalRoleUI();
+        window.syncPortalModalRoleUI();
       }
 
       // Re-check if Pi authentication just auto-detected the Admin account (@1978arun)
@@ -3047,7 +3064,7 @@
           });
         } finally {
           submitBtn.disabled = false;
-          syncPortalModalRoleUI();
+          window.syncPortalModalRoleUI();
         }
         return;
       }
@@ -3081,7 +3098,7 @@
           });
         }
       });
-      syncPortalModalRoleUI();
+      window.syncPortalModalRoleUI();
     };
 
     // =========================================================================
@@ -3115,7 +3132,7 @@
       }
 
       if (currentUser && currentUser.username) {
-        syncPortalModalRoleUI();
+        window.syncPortalModalRoleUI();
         return currentUser;
       }
 
@@ -3139,7 +3156,7 @@
               ...(auth.user || {}),
               username: uname
             };
-            syncPortalModalRoleUI();
+            window.syncPortalModalRoleUI();
             renderFeed();
             if (isPiAdminDetected(currentUser)) {
               showToast(`🔓 Auto-detected Admin @${ADMIN_DISPLAY_NAME}!`);
@@ -3200,7 +3217,7 @@
             ...(auth.user || {}),
             username: uname
           };
-          syncPortalModalRoleUI();
+          window.syncPortalModalRoleUI();
         } else if (!hasVerifiedPiWallet()) {
           throw new Error("Pi authentication failed. Open in Pi Browser to continue.");
         }
@@ -3295,7 +3312,7 @@
                         ...(currentUser || {}),
                         username: serverVerifiedUsername
                       };
-                      syncPortalModalRoleUI();
+                      window.syncPortalModalRoleUI();
                     }
                     if (typeof onSuccess === "function") {
                       await onSuccess({
