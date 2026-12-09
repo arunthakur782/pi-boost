@@ -1002,7 +1002,7 @@
   </div>
 
   <div class="sync-bar">
-    <span id="dbStatusText">🟢 Live Global Pi Boost Stream</span>
+    <span id="dbStatusText">🟢 Connecting to Firebase Firestore...</span>
     <span id="videoCountText">8 Cards</span>
   </div>
 
@@ -1285,24 +1285,6 @@
         <text x="100" y="170" text-anchor="middle" fill="#3b1d5e" font-family="Roboto, Arial, sans-serif" font-size="9.5" font-weight="800">MARKETING HUB</text>
       </svg>
     `);
-
-    // Unmute top banner video on user's first click once splash screen is dismissed
-    document.addEventListener("click", function unmuteTopBannerOnce() {
-      const splash = document.getElementById("splashScreen");
-      const bannerVid = document.getElementById("topBannerVideo");
-      const bannerWrap = document.getElementById("topBannerVideoWrap");
-      if (bannerVid) {
-        if (bannerVid.ended) {
-          if (bannerWrap) bannerWrap.style.display = "none";
-          return;
-        }
-        bannerVid.muted = false;
-        bannerVid.volume = 1.0;
-        if (!splash || splash.style.display === "none") {
-          bannerVid.play().catch(function () {});
-        }
-      }
-    }, { once: true });
   </script>
 
   <script type="module">
@@ -1387,7 +1369,7 @@
       "new": "New"
     };
 
-    // Clean Web Audio API Startup Chime + Splash Video Unmute + Top Banner Transition
+    // Clean Web Audio API Startup Chime + Splash Video Unmute
     let startupChimePlayed = false;
     function playWelcomeChime() {
       if (startupChimePlayed) return;
@@ -1420,16 +1402,6 @@
     }
 
     const splashVideoEl = document.getElementById("splashLogoVideo");
-    const topBannerVideoEl = document.getElementById("topBannerVideo");
-    const topBannerWrapEl = document.getElementById("topBannerVideoWrap");
-
-    function startTopBannerAfterSplash() {
-      if (!topBannerVideoEl || !topBannerWrapEl) return;
-      if (topBannerWrapEl.style.display === "none" || topBannerVideoEl.ended) return;
-      topBannerVideoEl.play().catch(() => {
-        topBannerWrapEl.style.display = "none";
-      });
-    }
 
     function finishSplashScreen() {
       const splash = document.getElementById("splashScreen");
@@ -1440,7 +1412,6 @@
         }
         splash.style.animation = "none";
         splash.style.display = "none";
-        startTopBannerAfterSplash();
       }
     }
 
@@ -1813,7 +1784,7 @@
       if (!submitBtn || !hintEl) return;
 
       if (isAdminUser()) {
-        hintEl.textContent = `👑 Admin (@${ADMIN_DISPLAY_NAME}) verified: Publishes directly to the home feed permanently free without Pi payment.`;
+        hintEl.textContent = `👑 Admin (@${ADMIN_DISPLAY_NAME}) verified: Publishes directly to Firebase Firestore permanently free and stays visible after page refresh.`;
         submitBtn.textContent = "🚀 Publish Link / Portal (Free Admin)";
         return;
       }
@@ -1823,7 +1794,7 @@
 
       if (remainingFree > 0) {
         const nextAdNumber = usedFree + 1;
-        hintEl.textContent = `🎁 Free Launch Offer: Publish directly from your laptop or regular browser (${remainingFree} of ${FREE_ADS_QUOTA} free ads remaining). Starting from your 3rd ad, 1 Pi via Pi Browser is required.`;
+        hintEl.textContent = `🎁 Free Launch Offer: Publish directly from your laptop or regular browser (${remainingFree} of ${FREE_ADS_QUOTA} free ads remaining). Saved permanently to Firebase Firestore. Starting from your 3rd ad, 1 Pi via Pi Browser is required.`;
         submitBtn.textContent = `🚀 Publish Free Ad (${nextAdNumber} of ${FREE_ADS_QUOTA} Free)`;
       } else {
         hintEl.textContent = `π You have used your ${FREE_ADS_QUOTA} free ads. Starting from your 3rd ad, publishing requires 1 Pi via Pi Browser (Admin @${ADMIN_DISPLAY_NAME} publishes free forever).`;
@@ -2119,8 +2090,10 @@
     }
 
     function formatRelativeTime(ts) {
-      if (!ts || typeof ts.toMillis !== "function") return "Just now";
-      const diffSec = Math.max(1, Math.floor((Date.now() - ts.toMillis()) / 1000));
+      if (!ts) return "Just now";
+      const ms = typeof ts.toMillis === "function" ? ts.toMillis() : (typeof ts === "number" ? ts : 0);
+      if (!ms) return "Just now";
+      const diffSec = Math.max(1, Math.floor((Date.now() - ms) / 1000));
       if (diffSec < 60) return "Just now";
       if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
       if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
@@ -2248,6 +2221,7 @@
               promoted: true,
               featured: true,
               pinnedAtMs: pinTime,
+              createdAtMs: pinTime,
               ...(paymentProof ? { paymentId: paymentProof.paymentId, txid: paymentProof.txid } : {}),
               createdAt: serverTimestamp()
             });
@@ -2689,7 +2663,7 @@
     syncPortalModalRoleUI();
     renderFeed();
 
-    // 2) Connect directly to Firebase Firestore immediately on page load (works on Chrome, Edge, Safari, Pi Browser)
+    // 2) Connect directly to Firebase Firestore immediately on page load so all saved links persist across refreshes
     let db = null;
     try {
       const app = initializeApp(firebaseConfig);
@@ -2699,16 +2673,24 @@
         })
       });
 
+      const adsQuery = query(collection(db, "promoted_ads"), limit(200));
+
       onSnapshot(
-        collection(db, "promoted_ads"),
-        { includeMetadataChanges: false },
+        adsQuery,
+        { includeMetadataChanges: true },
         (snapshot) => {
           const localBlobItems = firebaseVideos.filter((item) => item && item.isLocalBlob);
+          const pendingUnsyncedItems = firebaseVideos.filter(
+            (item) => item && !item.isLocalBlob && String(item.id || "").startsWith("portal_")
+          );
+
           const docs = snapshot.docs
             .filter((docSnap) => !deletedAdIds.has(docSnap.id))
             .map((docSnap) => {
               const d = docSnap.data();
-              const ts = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : Date.now();
+              const ts = d.createdAt && typeof d.createdAt.toMillis === "function"
+                ? d.createdAt.toMillis()
+                : (typeof d.createdAtMs === "number" ? d.createdAtMs : Date.now());
               const url = (d.url || "").trim();
               const playable = isPlayableVideo(url);
               const pinnedAt = typeof d.pinnedAtMs === "number" ? d.pinnedAtMs : (d.featured ? ts : 0);
@@ -2721,7 +2703,7 @@
                 postedBy: submitter,
                 creatorUid: d.creatorUid || null,
                 views: d.promoted ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
-                timeAgo: formatRelativeTime(d.createdAt),
+                timeAgo: formatRelativeTime(d.createdAt || d.createdAtMs),
                 duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
                 category: d.category || "General",
                 categoryLabel: d.categoryLabel || "General",
@@ -2737,26 +2719,40 @@
             })
             .filter((item) => Boolean(item.url));
 
-          docs.sort((a, b) => b._ts - a._ts);
-          firebaseVideos = [...localBlobItems, ...docs];
+          // Keep any in-flight optimistic item that has not yet appeared in Firestore snapshot
+          const syncedUrlsAndTitles = new Set(docs.map((d) => `${d.url}__${d.title}`));
+          const stillPending = pendingUnsyncedItems.filter(
+            (p) => !syncedUrlsAndTitles.has(`${p.url}__${p.title}`)
+          );
+
+          const merged = [...localBlobItems, ...stillPending, ...docs];
+          merged.sort((a, b) => b._ts - a._ts);
+          firebaseVideos = merged;
           persistFirebaseCache();
-          document.getElementById("dbStatusText").textContent = "🟢 Live Global Pi Boost Stream";
+
+          const isFromCache = snapshot.metadata && snapshot.metadata.fromCache;
+          document.getElementById("dbStatusText").textContent = isFromCache
+            ? "🟢 Firebase Cache Ready (Syncing...)"
+            : "🟢 Live Global Pi Boost Stream (Firestore Synced)";
+
           renderFeed();
           syncPortalModalRoleUI();
           syncWatchDeleteButton();
           syncWatchFeaturedButton();
         },
-        () => {
-          document.getElementById("dbStatusText").textContent = "🟢 Cached Pioneer Stream Ready";
+        (err) => {
+          console.error("Firestore onSnapshot error:", err);
+          document.getElementById("dbStatusText").textContent = "🟢 Local Cache Mode Active";
           renderFeed();
         }
       );
-    } catch (_) {
-      document.getElementById("dbStatusText").textContent = "🟢 Cached Pioneer Stream Ready";
+    } catch (initErr) {
+      console.error("Firebase init error:", initErr);
+      document.getElementById("dbStatusText").textContent = "🟢 Local Cache Mode Active";
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL (FIRST 2 ADS FREE + PI PAYMENT + ADMIN BYPASS)
+    // POP-UP FORM: + ADD LINK / PORTAL (PERSISTENT FIRESTORE SAVE + FREE QUOTA + ADMIN)
     // =========================================================================
     function buildFallbackTitle({ rawTitle, url, file }) {
       const cleaned = String(rawTitle || "").trim();
@@ -2828,7 +2824,7 @@
       document.getElementById("addLinkModal").style.display = "none";
     };
 
-    // 3) Immediately prepend & render new ad in feed without page reload
+    // 3) Save new link/ad directly to Firebase Firestore so it persists permanently across page refreshes
     async function publishAdToFirestore({ title, url, couponCode = "", submitterUsername = "", paymentProof = null, isLocalBlob = false, countTowardFreeQuota = false }) {
       const adminBypass = isAdminUser();
       const resolvedUsername = normalizeHandle(submitterUsername)
@@ -2850,7 +2846,7 @@
         usedCountAfterPublish = incrementFreeAdsCount();
       }
 
-      const newCardData = {
+      const firestorePayload = {
         title,
         desc: isLocalBlob
           ? `Local video uploaded to Pioneer Boost Marketing Hub: ${title}`
@@ -2860,22 +2856,24 @@
           : cleanHandle,
         postedBy: cleanHandle,
         creatorUid,
+        isAdminPost: Boolean(adminBypass),
         ...(cleanCoupon ? { couponCode: cleanCoupon } : {}),
         category,
         categoryLabel,
         url,
         promoted: Boolean(paymentProof),
         ...(paymentProof ? { paymentId: paymentProof.paymentId, txid: paymentProof.txid } : {}),
+        createdAtMs: createdNow,
         createdAt: serverTimestamp()
       };
 
-      // Prepend card immediately to in-memory feed & render right away without page reload
+      // Optimistically render immediately in the feed
       if (playable) activeInlineCardId = localCardId;
       firebaseVideos = firebaseVideos.filter((item) => item.id !== localCardId);
       firebaseVideos.unshift({
         id: localCardId,
         title,
-        desc: newCardData.desc,
+        desc: firestorePayload.desc,
         creator: cleanHandle,
         postedBy: cleanHandle,
         creatorUid,
@@ -2895,32 +2893,17 @@
       persistFirebaseCache();
       syncPortalModalRoleUI();
 
-      // Switch to "All" tab and render immediately before awaiting network write
+      // Close modal & switch to "All" feed immediately
       document.getElementById("addLinkForm").reset();
       window.clearLocalVideoFile();
       window.closeAddLinkModal();
       window.filterVideos("all", document.getElementById("tab-all"));
       window.scrollTo({ top: 0, behavior: "smooth" });
 
-      if (countTowardFreeQuota) {
-        const rem = Math.max(0, FREE_ADS_QUOTA - usedCountAfterPublish);
-        showToast(
-          rem > 0
-            ? `✅ Free Ad #${usedCountAfterPublish} published! (${rem} free ad remaining)`
-            : `✅ Free Ad #${usedCountAfterPublish} published! (Next ad requires 1 Pi via Pi Browser)`
-        );
-      } else {
-        showToast(
-          playable
-            ? `🎬 Live on Home Feed: Playing "${title}"!`
-            : `✅ Live on Home Feed: "${title}" published!`
-        );
-      }
-
-      // Persist to Firestore in background and sync the generated Firestore doc ID
-      try {
-        if (db && !isLocalBlob) {
-          const docRef = await addDoc(collection(db, "promoted_ads"), newCardData);
+      // Persist permanently to Firebase Firestore
+      if (db && !isLocalBlob) {
+        try {
+          const docRef = await addDoc(collection(db, "promoted_ads"), firestorePayload);
           if (docRef && docRef.id) {
             firebaseVideos = firebaseVideos.map((item) =>
               item.id === localCardId ? { ...item, id: docRef.id } : item
@@ -2931,9 +2914,25 @@
             }
             renderFeed();
           }
+          if (countTowardFreeQuota) {
+            const rem = Math.max(0, FREE_ADS_QUOTA - usedCountAfterPublish);
+            showToast(
+              rem > 0
+                ? `✅ Saved to Firebase! Free Ad #${usedCountAfterPublish} live (${rem} free ad remaining).`
+                : `✅ Saved to Firebase! Free Ad #${usedCountAfterPublish} live (Next ad requires 1 Pi via Pi Browser).`
+            );
+          } else {
+            showToast(`✅ Saved permanently to Firebase Firestore: "${title}" is live!`);
+          }
+        } catch (err) {
+          console.error("Firestore publish error:", err);
+          showToast(
+            `⚠️ Saved locally, but Firestore write failed (${err.code || err.message || "check Firestore rules"}).`,
+            6000
+          );
         }
-      } catch (err) {
-        console.error("Firestore publish error:", err);
+      } else if (isLocalBlob) {
+        showToast(`🎬 Playing local video "${title}" (local files only play in this browser tab).`, 5000);
       }
     }
 
@@ -2970,10 +2969,10 @@
       });
       const couponCode = couponInput ? normalizeCouponCode(couponInput.value) : "";
 
-      // Admin (@1978arun / @1978 अरुण ठाकुर) bypasses Pi payment and publishes permanently free
+      // Admin (@1978arun / @1978 अरुण ठाकुर) bypasses Pi payment and saves permanently free to Firestore
       if (isAdminUser()) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Publishing Free (Admin)...";
+        submitBtn.textContent = "Saving to Firebase (Admin)...";
         try {
           await publishAdToFirestore({
             title,
@@ -2997,7 +2996,7 @@
       const remainingFree = getRemainingFreeAdsCount();
       if (remainingFree > 0) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Publishing Free Ad...";
+        submitBtn.textContent = "Saving Free Ad to Firebase...";
         try {
           const submitter = currentUser && currentUser.username
             ? normalizeHandle(currentUser.username)
@@ -3035,7 +3034,7 @@
       // Re-check if Pi authentication just auto-detected the Admin account (@1978arun)
       if (isAdminUser()) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Publishing Free (Admin)...";
+        submitBtn.textContent = "Saving to Firebase (Admin)...";
         try {
           await publishAdToFirestore({
             title,
@@ -3371,6 +3370,7 @@
             promoted: true,
             paymentId,
             txid,
+            createdAtMs: Date.now(),
             createdAt: serverTimestamp()
           };
 
