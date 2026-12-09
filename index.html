@@ -41,21 +41,19 @@
       will-change: opacity;
       animation: splashFadeOut 0.5s ease-out 9.5s forwards;
     }
-   .splash-logo-box {
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 0;
-}
-.splash-logo-video {
-  width: 100vw;
-  height: 100vh;
-  object-fit: cover;
-}
- 
-    
+    .splash-logo-box {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0;
+    }
+    .splash-logo-video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+    }
     .splash-title {
       font-size: 24px;
       font-weight: 900;
@@ -932,8 +930,6 @@
 </head>
 <body>
 
-  
-
   <!-- 10-Second Opening Splash Screen Welcome Section with logo.mp4.mp4 -->
   <div id="splashScreen" onclick="unmuteAndChimeSplash()">
     <div class="splash-logo-box">
@@ -1073,11 +1069,11 @@
           </div>
         </div>
         <div class="about-rule-card">
-          <div class="about-rule-title">π Pi SDK Utility &amp; Payments</div>
+          <div class="about-rule-title">π Free Trial &amp; Pi SDK Utility</div>
           <div class="about-rule-desc">
-            • <strong>Publish Ad (1 Test-Pi):</strong> Submit a YouTube video, MP4 stream, or Pi store link with an optional promo coupon code.<br />
-            • <strong>Pin Featured Ad (1 Test-Pi):</strong> Pin any promotion to the very top of the home feed.<br />
-            • <strong>1π Super Tips:</strong> Tip creators directly inside the watch player and highlight your comment.
+            • <strong>First 2 Ads Free:</strong> Publish up to 2 videos or links for free directly from any laptop or browser.<br />
+            • <strong>3rd Ad Onwards (1 Test-Pi):</strong> Starting from your 3rd ad, publishing requires 1 Pi via Pi Browser (Admin @1978arun publishes free forever).<br />
+            • <strong>Pin Featured Ad &amp; 1π Super Tips:</strong> Pin ads to the top or tip creators inside the watch player.
           </div>
         </div>
         <div class="about-rule-card">
@@ -1180,9 +1176,9 @@
           />
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
-          π Publishing a new ad requires 1 Test-Pi payment via Pi SDK (Admin @1978arun publishes free).
+          🎁 Free Trial: Publish your first 2 ads free from any browser! 3rd ad onwards requires 1 Pi via Pi Browser (Admin @1978arun publishes free forever).
         </div>
-        <button type="submit" class="submit-portal-btn" id="submitPortalBtn">π Pay 1 Test-Pi &amp; Publish Ad</button>
+        <button type="submit" class="submit-portal-btn" id="submitPortalBtn">🚀 Publish Free Ad (1 of 2 Free)</button>
       </form>
     </div>
   </div>
@@ -1333,9 +1329,12 @@
     const RENDER_BACKEND_URL = "https://pi-boost-backend.onrender.com";
     const PAGE_SIZE = 10;
     const ADMIN_USERNAME = "1978arun";
+    const ADMIN_DISPLAY_NAME = "1978 अरुण ठाकुर";
     const ADMIN_PASSCODE = "aarv13";
     const ADMIN_SESSION_KEY = "pi_boost_admin_unlocked_v1";
     const GUEST_SESSION_ID_KEY = "pi_boost_web_guest_id_v1";
+    const FREE_ADS_COUNT_KEY = "pi_boost_free_ads_published_v1";
+    const FREE_ADS_QUOTA = 2;
     const PAYMENT_TIMEOUT_MS = 120000;
     const BACKEND_REQ_TIMEOUT_MS = 35000;
 
@@ -1635,6 +1634,12 @@
       return String(raw || "").trim().replace(/^@+/, "").toLowerCase();
     }
 
+    function isAdminHandleMatch(raw) {
+      const cleaned = normalizeHandle(raw);
+      return cleaned === normalizeHandle(ADMIN_USERNAME)
+        || cleaned === normalizeHandle(ADMIN_DISPLAY_NAME);
+    }
+
     function formatAtUsername(raw) {
       const base = String(raw || "").split("•")[0].trim().replace(/^@+/, "");
       return base ? `@${base}` : "@pioneer";
@@ -1642,6 +1647,34 @@
 
     function normalizeCouponCode(raw) {
       return String(raw || "").trim().replace(/\s+/g, "").toUpperCase();
+    }
+
+    // Track Free Ads Quota (First 2 ads free from any browser/laptop; 3rd+ requires 1 Pi via Pi Browser)
+    function getUsedFreeAdsCount() {
+      try {
+        const stored = parseInt(localStorage.getItem(FREE_ADS_COUNT_KEY) || "0", 10);
+        const validStored = Number.isFinite(stored) && stored >= 0 ? stored : 0;
+        const ownedSessionPosts = firebaseVideos.filter(
+          (v) => v && v.creatorUid && String(v.creatorUid) === String(BROWSER_SESSION_UID) && !v.promoted
+        ).length;
+        return Math.max(validStored, ownedSessionPosts);
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    function incrementFreeAdsCount() {
+      try {
+        const nextCount = getUsedFreeAdsCount() + 1;
+        localStorage.setItem(FREE_ADS_COUNT_KEY, String(nextCount));
+        return nextCount;
+      } catch (_) {
+        return FREE_ADS_QUOTA;
+      }
+    }
+
+    function getRemainingFreeAdsCount() {
+      return Math.max(0, FREE_ADS_QUOTA - getUsedFreeAdsCount());
     }
 
     function extractAuthenticatedUsername(authResult) {
@@ -1664,7 +1697,7 @@
       const candidate = user && typeof user === "object"
         ? (user.username || user.user?.username || "")
         : user;
-      return normalizeHandle(candidate) === normalizeHandle(ADMIN_USERNAME);
+      return isAdminHandleMatch(candidate);
     }
 
     function isAdminUser(user = currentUser) {
@@ -1722,9 +1755,10 @@
         const uname = normalizeHandle(currentUser.username);
         pill.textContent = isAdminUser() ? `@${uname} • Admin` : `@${uname}`;
       } else if (manualAdminUnlocked) {
-        pill.textContent = `@${normalizeHandle(ADMIN_USERNAME)} • Admin`;
+        pill.textContent = `@${ADMIN_DISPLAY_NAME} • Admin`;
       } else {
-        pill.textContent = "π Connect Pi";
+        const rem = getRemainingFreeAdsCount();
+        pill.textContent = rem > 0 ? `🎁 ${rem}/${FREE_ADS_QUOTA} Free Ads` : "π Connect Pi";
       }
     }
 
@@ -1758,7 +1792,7 @@
         adminBtn.classList.toggle("is-admin", activeAdmin);
         adminBtn.textContent = activeAdmin ? "🔓" : "🔒";
         adminBtn.title = activeAdmin
-          ? `Logged in as Admin (@${ADMIN_USERNAME}) — Click to log out`
+          ? `Logged in as Admin (@${ADMIN_DISPLAY_NAME}) — Click to log out`
           : "Admin Login";
       }
 
@@ -1768,22 +1802,32 @@
 
       if (adminHint) {
         if (isPiAdminDetected()) {
-          adminHint.innerHTML = `✅ Auto-detected Pi username <strong>@${ADMIN_USERNAME}</strong> — Admin privileges are active.`;
+          adminHint.innerHTML = `✅ Auto-detected Admin <strong>@${ADMIN_DISPLAY_NAME}</strong> — Unlimited free publishing active.`;
         } else if (manualAdminUnlocked) {
-          adminHint.innerHTML = `🔓 Password-authenticated admin session active for <strong>@${ADMIN_USERNAME}</strong>.`;
+          adminHint.innerHTML = `🔓 Password-authenticated admin session active for <strong>@${ADMIN_DISPLAY_NAME}</strong>.`;
         } else {
-          adminHint.innerHTML = `Auto-detects Pi username <strong>@${ADMIN_USERNAME}</strong> on Pi login, or sign in here with your admin password.`;
+          adminHint.innerHTML = `Auto-detects Pi username <strong>@${ADMIN_USERNAME}</strong> (<strong>@${ADMIN_DISPLAY_NAME}</strong>) on Pi login, or sign in here with your admin password.`;
         }
       }
 
       if (!submitBtn || !hintEl) return;
 
       if (isAdminUser()) {
-        hintEl.textContent = `👑 Admin (@${ADMIN_USERNAME}) verified: Publishes directly to the home feed for free without Pi payment.`;
+        hintEl.textContent = `👑 Admin (@${ADMIN_DISPLAY_NAME}) verified: Publishes directly to the home feed permanently free without Pi payment.`;
         submitBtn.textContent = "🚀 Publish Link / Portal (Free Admin)";
+        return;
+      }
+
+      const usedFree = getUsedFreeAdsCount();
+      const remainingFree = getRemainingFreeAdsCount();
+
+      if (remainingFree > 0) {
+        const nextAdNumber = usedFree + 1;
+        hintEl.textContent = `🎁 Free Launch Offer: Publish directly from your laptop or regular browser (${remainingFree} of ${FREE_ADS_QUOTA} free ads remaining). Starting from your 3rd ad, 1 Pi via Pi Browser is required.`;
+        submitBtn.textContent = `🚀 Publish Free Ad (${nextAdNumber} of ${FREE_ADS_QUOTA} Free)`;
       } else {
-        hintEl.textContent = `π Publishing a new ad requires 1 Test-Pi payment via Pi SDK (Pi.authenticate(['payments']) & Pi.createPayment). Admin (@${ADMIN_USERNAME}) publishes free.`;
-        submitBtn.textContent = "π Pay 1 Test-Pi & Publish Ad";
+        hintEl.textContent = `π You have used your ${FREE_ADS_QUOTA} free ads. Starting from your 3rd ad, publishing requires 1 Pi via Pi Browser (Admin @${ADMIN_DISPLAY_NAME} publishes free forever).`;
+        submitBtn.textContent = "π Pay 1 Pi via Pi Browser & Publish Ad";
       }
     }
 
@@ -1824,11 +1868,11 @@
 
     window.submitAdminLogin = (e) => {
       e.preventDefault();
-      const handleVal = normalizeHandle(document.getElementById("adminUsernameInput").value);
+      const handleInput = document.getElementById("adminUsernameInput").value;
       const passVal = document.getElementById("adminPasswordInput").value;
 
-      if (handleVal !== normalizeHandle(ADMIN_USERNAME)) {
-        showToast(`❌ Admin handle must be @${ADMIN_USERNAME}.`);
+      if (!isAdminHandleMatch(handleInput)) {
+        showToast(`❌ Admin handle must be @${ADMIN_USERNAME} or @${ADMIN_DISPLAY_NAME}.`);
         return;
       }
 
@@ -1846,7 +1890,7 @@
       syncPortalModalRoleUI();
       renderFeed();
       window.closeAdminLoginModal();
-      showToast(`🔓 Admin (@${ADMIN_USERNAME}) unlocked!`);
+      showToast(`🔓 Admin (@${ADMIN_DISPLAY_NAME}) unlocked!`);
     };
 
     window.logoutAdminSession = () => {
@@ -2698,6 +2742,7 @@
           persistFirebaseCache();
           document.getElementById("dbStatusText").textContent = "🟢 Live Global Pi Boost Stream";
           renderFeed();
+          syncPortalModalRoleUI();
           syncWatchDeleteButton();
           syncWatchFeaturedButton();
         },
@@ -2711,7 +2756,7 @@
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL (MANDATORY PI PAYMENT + ADMIN BYPASS)
+    // POP-UP FORM: + ADD LINK / PORTAL (FIRST 2 ADS FREE + PI PAYMENT + ADMIN BYPASS)
     // =========================================================================
     function buildFallbackTitle({ rawTitle, url, file }) {
       const cleaned = String(rawTitle || "").trim();
@@ -2784,7 +2829,7 @@
     };
 
     // 3) Immediately prepend & render new ad in feed without page reload
-    async function publishAdToFirestore({ title, url, couponCode = "", submitterUsername = "", paymentProof = null, isLocalBlob = false }) {
+    async function publishAdToFirestore({ title, url, couponCode = "", submitterUsername = "", paymentProof = null, isLocalBlob = false, countTowardFreeQuota = false }) {
       const adminBypass = isAdminUser();
       const resolvedUsername = normalizeHandle(submitterUsername)
         || (currentUser && currentUser.username ? normalizeHandle(currentUser.username) : "")
@@ -2799,6 +2844,11 @@
       const playable = isPlayableVideo(url);
       const localCardId = "portal_" + Date.now();
       const createdNow = Date.now();
+
+      let usedCountAfterPublish = getUsedFreeAdsCount();
+      if (countTowardFreeQuota) {
+        usedCountAfterPublish = incrementFreeAdsCount();
+      }
 
       const newCardData = {
         title,
@@ -2843,6 +2893,7 @@
         _ts: createdNow
       });
       persistFirebaseCache();
+      syncPortalModalRoleUI();
 
       // Switch to "All" tab and render immediately before awaiting network write
       document.getElementById("addLinkForm").reset();
@@ -2851,11 +2902,20 @@
       window.filterVideos("all", document.getElementById("tab-all"));
       window.scrollTo({ top: 0, behavior: "smooth" });
 
-      showToast(
-        playable
-          ? `🎬 Live on Home Feed: Playing "${title}"!`
-          : `✅ Live on Home Feed: "${title}" published!`
-      );
+      if (countTowardFreeQuota) {
+        const rem = Math.max(0, FREE_ADS_QUOTA - usedCountAfterPublish);
+        showToast(
+          rem > 0
+            ? `✅ Free Ad #${usedCountAfterPublish} published! (${rem} free ad remaining)`
+            : `✅ Free Ad #${usedCountAfterPublish} published! (Next ad requires 1 Pi via Pi Browser)`
+        );
+      } else {
+        showToast(
+          playable
+            ? `🎬 Live on Home Feed: Playing "${title}"!`
+            : `✅ Live on Home Feed: "${title}" published!`
+        );
+      }
 
       // Persist to Firestore in background and sync the generated Firestore doc ID
       try {
@@ -2910,20 +2970,7 @@
       });
       const couponCode = couponInput ? normalizeCouponCode(couponInput.value) : "";
 
-      // Capture submitter Pi @username via Pi.authenticate if Pi SDK is available
-      if (window.Pi && !hasVerifiedPiWallet()) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Connecting Pi Account...";
-        await window.authenticatePioneer(false);
-        submitBtn.disabled = false;
-        syncPortalModalRoleUI();
-      }
-
-      const capturedSubmitter = currentUser && currentUser.username
-        ? normalizeHandle(currentUser.username)
-        : (isAdminUser() ? normalizeHandle(ADMIN_USERNAME) : "");
-
-      // Admin (@1978arun) bypasses Pi payment and publishes immediately
+      // Admin (@1978arun / @1978 अरुण ठाकुर) bypasses Pi payment and publishes permanently free
       if (isAdminUser()) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Publishing Free (Admin)...";
@@ -2932,9 +2979,12 @@
             title,
             url: finalUrl,
             couponCode,
-            submitterUsername: capturedSubmitter,
+            submitterUsername: currentUser && currentUser.username
+              ? normalizeHandle(currentUser.username)
+              : normalizeHandle(ADMIN_USERNAME),
             paymentProof: null,
-            isLocalBlob
+            isLocalBlob,
+            countTowardFreeQuota: false
           });
         } finally {
           submitBtn.disabled = false;
@@ -2943,10 +2993,73 @@
         return;
       }
 
-      // Mandatory Pi Payment (Pi.authenticate(['username', 'payments']) + Pi.createPayment) for non-admin users
+      // First 2 ads are FREE directly from any laptop or regular browser without needing Pi Browser
+      const remainingFree = getRemainingFreeAdsCount();
+      if (remainingFree > 0) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Publishing Free Ad...";
+        try {
+          const submitter = currentUser && currentUser.username
+            ? normalizeHandle(currentUser.username)
+            : "pioneer";
+          await publishAdToFirestore({
+            title,
+            url: finalUrl,
+            couponCode,
+            submitterUsername: submitter,
+            paymentProof: null,
+            isLocalBlob,
+            countTowardFreeQuota: true
+          });
+        } finally {
+          submitBtn.disabled = false;
+          syncPortalModalRoleUI();
+        }
+        return;
+      }
+
+      // Starting from 3rd ad: require 1 Pi via Pi Browser (unless Pi login auto-detects Admin)
+      if (!window.Pi) {
+        showToast("⚠️ You have used your 2 free ads. Open in Pi Browser to pay 1 Pi for your 3rd+ ad.");
+        return;
+      }
+
+      if (!hasVerifiedPiWallet()) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Connecting Pi Account...";
+        await window.authenticatePioneer(false);
+        submitBtn.disabled = false;
+        syncPortalModalRoleUI();
+      }
+
+      // Re-check if Pi authentication just auto-detected the Admin account (@1978arun)
+      if (isAdminUser()) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Publishing Free (Admin)...";
+        try {
+          await publishAdToFirestore({
+            title,
+            url: finalUrl,
+            couponCode,
+            submitterUsername: normalizeHandle(ADMIN_USERNAME),
+            paymentProof: null,
+            isLocalBlob,
+            countTowardFreeQuota: false
+          });
+        } finally {
+          submitBtn.disabled = false;
+          syncPortalModalRoleUI();
+        }
+        return;
+      }
+
+      const capturedSubmitter = currentUser && currentUser.username
+        ? normalizeHandle(currentUser.username)
+        : "";
+
       await triggerDirectPiPayment({
         amount: 1,
-        memo: `Pi Portal Ad Publish: ${title}`,
+        memo: `Pi Portal Ad Publish (3rd+ Ad): ${title}`,
         metadata: {
           type: "portal_ad_publish",
           title,
@@ -2964,7 +3077,8 @@
             couponCode,
             submitterUsername: verifiedSubmitter,
             paymentProof: { paymentId, txid },
-            isLocalBlob
+            isLocalBlob,
+            countTowardFreeQuota: false
           });
         }
       });
@@ -2991,7 +3105,12 @@
     window.authenticatePioneer = async (showFeedback = false) => {
       if (!window.Pi) {
         if (showFeedback) {
-          showToast("⚠️ Pi SDK not available. Open in Pi Browser to authenticate & pay with Pi.");
+          const rem = getRemainingFreeAdsCount();
+          showToast(
+            rem > 0
+              ? `🎁 You have ${rem} of ${FREE_ADS_QUOTA} free ads available right here in your browser!`
+              : "⚠️ Pi SDK not available. Open in Pi Browser to authenticate & pay 1 Pi for 3rd+ ads."
+          );
         }
         return null;
       }
@@ -3024,7 +3143,7 @@
             syncPortalModalRoleUI();
             renderFeed();
             if (isPiAdminDetected(currentUser)) {
-              showToast(`🔓 Auto-detected Admin @${uname}!`);
+              showToast(`🔓 Auto-detected Admin @${ADMIN_DISPLAY_NAME}!`);
             } else if (showFeedback) {
               showToast(`✅ Connected as @${uname}`);
             }
