@@ -41,27 +41,21 @@
       will-change: opacity;
       animation: splashFadeOut 0.5s ease-out 9.5s forwards;
     }
-    .splash-logo-box {
-      width: 100%;
-      height: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-      will-change: transform, opacity;
-      animation: splashEnter 0.6s ease-out forwards;
-    }
-    .splash-logo-video {
-      width: 100%;
-      height: auto;
-      max-width: 520px;
-      object-fit: cover;
-      border-radius: 24px;
-      border: 3px solid #f5b400;
-      box-shadow: 0 10px 28px rgba(245, 180, 0, 0.6), inset 0 0 12px rgba(255, 224, 130, 0.45);
-      background: #0d0902;
-      display: block;
-    }
+   .splash-logo-box {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+}
+.splash-logo-video {
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+}
+ 
+    
     .splash-title {
       font-size: 24px;
       font-weight: 900;
@@ -938,19 +932,7 @@
 </head>
 <body>
 
-  <!-- Full-Width Top Banner Video (Plays Once After Splash — Hides on End so Header Sits at Top) -->
-  <div class="top-banner-video-wrap" id="topBannerVideoWrap">
-    <video
-      id="topBannerVideo"
-      class="top-banner-video"
-      src="logo.mp4.mp4"
-      muted
-      playsinline
-      preload="metadata"
-      onended="document.getElementById('topBannerVideoWrap').style.display='none';"
-      onerror="if(!this.dataset.fallbackUsed){this.dataset.fallbackUsed='1';this.src='https://arunthakur782.github.io/pi-boost/gemini_generated_video_a49d5be2.mp4';}else{document.getElementById('topBannerVideoWrap').style.display='none';}"
-    ></video>
-  </div>
+  
 
   <!-- 10-Second Opening Splash Screen Welcome Section with logo.mp4.mp4 -->
   <div id="splashScreen" onclick="unmuteAndChimeSplash()">
