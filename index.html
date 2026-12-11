@@ -4490,16 +4490,34 @@
         videoEl.preload = "metadata";
         container.appendChild(videoEl);
       } else {
-        const iframe = document.createElement("iframe");
-        iframe.id = "ytPlayerFrame";
-        iframe.loading = "lazy";
-        iframe.src = getEmbedUrl(vid.url);
-        iframe.title = vid.title || "Pi Boost Video Player";
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-        iframe.allowFullscreen = true;
-        container.appendChild(iframe);
-      }
+       const iframe = document.createElement("iframe");
+  iframe.id = "ytPlayerFrame";
+  iframe.loading = "lazy";
+  iframe.src = getEmbedUrl(vid.url);
+  iframe.title = vid.title || "Pi Boost Video Player";
+  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+  iframe.allowFullscreen = true;
+  iframe.setAttribute("allowfullscreen", "true");
+  iframe.setAttribute("webkitallowfullscreen", "true");
+  iframe.setAttribute("playsinline", "true");
+  container.appendChild(iframe);
 
+  const fsBtn = document.createElement("button");
+  fsBtn.textContent = "⛶ Full Screen";
+  fsBtn.style.cssText = "position:absolute; top:10px; right:10px; z-index:20; background:rgba(0,0,0,0.75); color:#fff; border:1px solid #555; border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer;";
+  fsBtn.onclick = () => {
+    const req = container.requestFullscreen || container.webkitRequestFullscreen || iframe.requestFullscreen;
+    if (req) {
+      req.call(container.requestFullscreen || container.webkitRequestFullscreen ? container : iframe).catch(() => {});
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock("landscape").catch(() => {});
+    }
+  };
+  container.appendChild(fsBtn);
+}
+
+  
       const submitterHandle = formatAtUsername(vid.postedBy || vid.creator);
       const metrics = getAdMetrics(vid);
       document.getElementById("watchVideoTitle").textContent = vid.title;
