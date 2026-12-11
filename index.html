@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
     /* Full-Width Top Banner Video (Plays Once After Splash — Hides on End so Header Sits at Top) */
@@ -201,7 +201,23 @@
     }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; cursor: pointer; }
+    .user-pill { font-size: 12px; color: #f5b400; background: #262010; border: 1px solid #5c4608; padding: 6px 10px; border-radius: 16px; cursor: pointer; font-weight: 700; }
+    .free-quota-pill {
+      font-size: 11px;
+      color: #86efac;
+      background: rgba(20, 83, 45, 0.35);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 6px 10px;
+      border-radius: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .free-quota-pill.exhausted {
+      color: #fcd34d;
+      background: rgba(120, 53, 15, 0.35);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
     .about-rules-btn {
       background: #1a1a1a;
       color: #ffd54f;
@@ -278,6 +294,197 @@
       text-align: center;
     }
 
+    /* Feature 4: Daily Check-In & Watch Rewards Strip */
+    .rewards-hub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #1b1507 0%, #141218 50%, #1b1507 100%);
+      border-bottom: 1px solid #33270a;
+    }
+    .rewards-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .boost-points-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #281f09;
+      border: 1px solid #f5b400;
+      color: #ffd54f;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .free-boost-credit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #041309;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 2px 10px rgba(34, 197, 94, 0.3);
+    }
+    .rewards-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 190px;
+    }
+    .rewards-progress-label {
+      font-size: 11px;
+      color: #d6c596;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rewards-progress-track {
+      width: 100%;
+      height: 6px;
+      background: #272216;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .rewards-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f5b400, #ff9800);
+      border-radius: 6px;
+      transition: width 0.3s ease;
+    }
+    .rewards-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .watch-quest-pill {
+      font-size: 11px;
+      color: #cbd5e1;
+      background: #1e1e24;
+      border: 1px solid #33333d;
+      padding: 5px 10px;
+      border-radius: 16px;
+      font-weight: 700;
+    }
+    .watch-quest-pill.completed {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(20, 83, 45, 0.3);
+    }
+    .daily-checkin-btn {
+      background: linear-gradient(135deg, #ffd54f, #f5b400);
+      color: #000;
+      border: none;
+      padding: 6px 13px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .daily-checkin-btn.claimed {
+      background: #222;
+      color: #86efac;
+      border: 1px solid #2e5939;
+      cursor: default;
+    }
+
+    /* Feature 5: Weekly Creator Leaderboard Section */
+    .leaderboard-section {
+      margin: 12px 16px 4px;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, #18140c 0%, #121212 100%);
+      border: 1px solid #382c10;
+      border-radius: 14px;
+    }
+    .leaderboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .leaderboard-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffd54f;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .leaderboard-sub {
+      font-size: 11px;
+      color: #aaa;
+    }
+    .leaderboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .lb-card {
+      background: #171717;
+      border: 1px solid #2b2b2b;
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lb-card.rank-1 {
+      border-color: rgba(245, 180, 0, 0.65);
+      background: linear-gradient(135deg, rgba(245, 180, 0, 0.12), #171717);
+    }
+    .lb-rank-medal {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .lb-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .lb-creator-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .lb-creator-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lb-reward-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(245, 180, 0, 0.18);
+      color: #ffd54f;
+      border: 1px solid rgba(245, 180, 0, 0.4);
+      white-space: nowrap;
+    }
+    .lb-stats {
+      font-size: 11px;
+      color: #bbb;
+      margin-top: 3px;
+    }
+
     /* Feed Filter Chips Bar */
     .tabs { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; background: #0f0f0f; border-bottom: 1px solid #222; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
@@ -285,7 +492,7 @@
     .tab:hover { background: #3a3a3a; }
     .tab.active { background: #f1f1f1; color: #0f0f0f; font-weight: 700; }
 
-    .sync-bar { padding: 7px 16px; background: #141414; color: #aaa; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; }
+    .sync-bar { padding: 7px 16px; background: #141414; color: #aaa; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; flex-wrap: wrap; gap: 6px; }
 
     /* Optimized Feed Grid with Content Visibility */
     .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px 16px; padding: 18px 16px; }
@@ -295,7 +502,7 @@
       display: flex;
       flex-direction: column;
       content-visibility: auto;
-      contain-intrinsic-size: 310px;
+      contain-intrinsic-size: 330px;
     }
     .yt-card.is-featured-card {
       background: linear-gradient(180deg, rgba(245, 180, 0, 0.08) 0%, rgba(15, 15, 15, 0) 100%);
@@ -390,6 +597,22 @@
       font-weight: 700;
       pointer-events: none;
     }
+    .yt-analytics-overlay-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(15, 15, 15, 0.88);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .yt-category-tag {
       position: absolute;
       top: 8px;
@@ -448,11 +671,28 @@
       font-size: 12px;
       color: #ffd54f;
       font-weight: 600;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+    }
+    .yt-live-metrics-row {
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+      flex-wrap: wrap;
+    }
+    .yt-live-metric-pill {
+      background: #18181b;
+      border: 1px solid #27272a;
+      padding: 1px 6px;
+      border-radius: 6px;
+      color: #d4d4d8;
+      font-weight: 600;
     }
     .verified-pioneer-badge {
       display: inline-flex;
@@ -496,17 +736,18 @@
       background: linear-gradient(135deg, #f5b400, #ff9800);
       color: #000;
       border: none;
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 14px;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       text-decoration: none;
+      box-shadow: 0 2px 8px rgba(245, 180, 0, 0.25);
     }
-    .yt-order-btn:hover { filter: brightness(1.07); }
+    .yt-order-btn:hover { filter: brightness(1.08); }
     .yt-coupon-pill {
       background: #1b170c;
       color: #ffd54f;
@@ -535,6 +776,11 @@
       gap: 4px;
     }
     .yt-pin-btn:hover { background: #2e2440; }
+    .yt-pin-btn.free-reward-pin {
+      background: rgba(20, 83, 45, 0.45);
+      color: #86efac;
+      border-color: #22c55e;
+    }
     .yt-pin-btn.is-pinned {
       background: #2b2108;
       color: #ffd54f;
@@ -987,12 +1233,43 @@
 
     <div class="header-actions">
       <span class="user-pill" id="piUserPill" onclick="authenticatePioneer(true)" title="Tap to connect Pi Wallet">π Connect Pi</span>
+      <span class="free-quota-pill" id="freeStartCounterPill" onclick="openAddLinkModal()" title="Free Start: First 2 ads free for every creator">🎁 2/2 Free Ads Left</span>
       <button type="button" class="about-rules-btn" id="aboutRulesBtn" onclick="openAboutRulesModal()" title="About Pioneer Boost & Hackathon Rules">ℹ️ About</button>
       <button type="button" class="admin-login-btn" id="adminLoginBtn" onclick="handleAdminLockButtonClick()" title="Admin Login / Logout">🔒</button>
       <button type="button" class="add-portal-btn" onclick="openAddLinkModal()">+ Add Link / Portal</button>
       <button type="button" class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
     </div>
   </header>
+
+  <!-- Feature 4: Daily Check-In & Watch Rewards Hub -->
+  <section class="rewards-hub-bar" aria-label="Daily Check-In and Watch Rewards">
+    <div class="rewards-left">
+      <span class="boost-points-badge" id="boostPointsDisplay">⭐ 0 / 100 Boost Points</span>
+      <span class="free-boost-credit-badge" id="freeBoostCreditsDisplay" style="display:none;">🎟️ 1 Free Ad Boost Ready (1π Value)</span>
+      <div class="rewards-progress-wrap">
+        <div class="rewards-progress-label">
+          <span>100 Pts = 1 Free Ad Boost (1π Value)</span>
+          <span id="boostPointsPercent">0%</span>
+        </div>
+        <div class="rewards-progress-track">
+          <div class="rewards-progress-fill" id="boostPointsProgressFill"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rewards-right">
+      <span class="watch-quest-pill" id="dailyWatchQuestPill">🎬 Watch 5 Ads Today: 0/5 (+10 Pts)</span>
+      <button type="button" class="daily-checkin-btn" id="dailyCheckinBtn" onclick="claimDailyCheckIn()">📅 Daily Check-In (+10 Pts)</button>
+    </div>
+  </section>
+
+  <!-- Feature 5: Weekly Creator Leaderboard (Top 3 Creators) -->
+  <section class="leaderboard-section" aria-label="Weekly Creator Leaderboard">
+    <div class="leaderboard-header">
+      <div class="leaderboard-title">🏆 Weekly Creator Leaderboard — Top 3 Pioneers</div>
+      <div class="leaderboard-sub">Ranked live by Views, Clicks &amp; 1π Super Tips • Top 3 earn Weekly Featured Boosts</div>
+    </div>
+    <div class="leaderboard-grid" id="creatorLeaderboardGrid"></div>
+  </section>
 
   <!-- Feed Filter Chips (YouTube-style Home Tabs) -->
   <div class="tabs">
@@ -1038,9 +1315,9 @@
           </div>
         </div>
         <div class="about-rule-card">
-          <div class="about-rule-title">2. Public Listings, Comments &amp; Storage</div>
+          <div class="about-rule-title">2. Public Listings, Live Analytics &amp; Storage</div>
           <div class="about-rule-desc">
-            Submitted video links, portal URLs, promo coupon codes, likes, and public comments are stored in Google Firebase Firestore so all Pioneers can discover and interact with promotions in real time.
+            Submitted video links, portal URLs, promo coupon codes, impressions, clicks, likes, and public comments are stored in Google Firebase Firestore so all Pioneers can discover and interact with promotions in real time.
           </div>
         </div>
         <div class="about-rule-card">
@@ -1065,23 +1342,23 @@
         <div class="about-rule-card">
           <div class="about-rule-title">🚀 What is Pioneer Boost Marketing Hub?</div>
           <div class="about-rule-desc">
-            A decentralized video streaming &amp; creator promotion portal built for the Pi Network ecosystem. Pioneers can discover videos, copy promo coupon codes, and order directly from verified creators.
+            A decentralized video streaming &amp; creator promotion portal built for the Pi Network ecosystem. Pioneers can discover videos, copy promo coupon codes, earn Boost Points, and order directly from verified creators.
           </div>
         </div>
         <div class="about-rule-card">
-          <div class="about-rule-title">π Free Trial &amp; Pi SDK Utility</div>
+          <div class="about-rule-title">π Free Start, Boost Points &amp; Pi SDK Utility</div>
           <div class="about-rule-desc">
-- <strong>First 2 Ads Free:</strong> Publish up to 2 videos or links for free directly from any laptop or browser.<br />
-- <strong>3rd Ad Onwards (1 Test-Pi):</strong> Starting from your 3rd ad, publishing requires 1 Pi via Pi Browser (Admin @1978arun publishes free forever).<br />
-- <strong>Pin Featured Ad &amp; 1π Super Tips:</strong> Pin ads to the top or tip creators inside the watch player.
+            • <strong>Free Start (2 Free Ads):</strong> Every new merchant/creator gets their first 2 ads completely free.<br />
+            • <strong>Daily Check-In &amp; Watch Rewards:</strong> Earn +10 Boost Points for daily check-in and +10 Boost Points for watching 5 ads. Reaching 100 Points unlocks a Free Ad Boost (1π value)!<br />
+            • <strong>Weekly Creator Leaderboard:</strong> Top 3 creators ranked by Views &amp; 1π Super Tips earn weekly spotlight badges.
           </div>
         </div>
         <div class="about-rule-card">
           <div class="about-rule-title">🛡️ Hackathon &amp; Community Guidelines</div>
           <div class="about-rule-desc">
-- Every Pioneer has immediate open access to browse and watch live promotions.<br />
-- Only verified Pi Network links, family-friendly videos, and legitimate Pi stores are permitted.<br />
-- Creators can delete their own listings at any time; admin moderation keeps the stream spam-free.
+            • Every Pioneer has immediate open access to browse and watch live promotions.<br />
+            • Only verified Pi Network links, family-friendly videos, and legitimate Pi stores are permitted.<br />
+            • Creators can delete their own listings at any time; admin moderation keeps the stream spam-free.
           </div>
         </div>
       </div>
@@ -1147,7 +1424,7 @@
           <input
             type="url"
             id="portalUrl"
-            placeholder="https://www.youtube.com/watch?v=... or upload a video below"
+            placeholder="https://www.youtube.com/watch?v=... or store/contact link"
           />
           <input
             type="file"
@@ -1171,13 +1448,13 @@
           <input
             type="text"
             id="portalCoupon"
-            placeholder="e.g., PIONEER20 or PI10OFF"
+            placeholder="e.g., PIBOOST10 or PIONEER20"
             maxlength="32"
             oninput="syncPortalModalRoleUI()"
           />
         </div>
         <div class="portal-publish-hint" id="portalPublishHint">
-          🎁 Free Trial: Publish your first 2 ads free from any browser! 3rd ad onwards requires 1 Pi via Pi Browser (Admin @1978arun publishes free forever).
+          🎁 Free Start: Publish your first 2 ads free from any browser! 3rd ad onwards requires 1 Pi via Pi Browser.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitPortalBtn">🚀 Publish Free Ad (1 of 2 Free)</button>
       </form>
@@ -1222,7 +1499,7 @@
           <button type="button" class="pill-btn pin-featured-pill" id="watchPinFeaturedBtn" onclick="pinVideoAsFeatured(currentVideo, event)">
             📌 Pin Featured (1π)
           </button>
-          <a class="pill-btn" id="visitExternalLinkBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <a class="pill-btn" id="visitExternalLinkBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="recordAdAnalytics(currentVideo, 'click')">
             🌐 Open Link
           </a>
           <button type="button" class="pill-btn" onclick="shareCurrentVideo()">
@@ -1235,10 +1512,10 @@
       </div>
 
       <div class="watch-desc-box">
-        <div class="watch-desc-stats" id="watchVideoStats">3.4K views • Pi Boost Verified Stream</div>
+        <div class="watch-desc-stats" id="watchVideoStats">3.4K views • 0 clicks • Pi Boost Verified Stream</div>
         <div id="watchVideoDesc">Video description goes here.</div>
         <div class="watch-coupon-banner" id="watchCouponBanner" onclick="copyCouponCode(currentVideo?.couponCode)">
-          <span id="watchCouponText">🎟️ Promo Code: PIONEER10</span>
+          <span id="watchCouponText">🎟️ Promo Code: PIBOOST10</span>
           <span>Tap to Copy</span>
         </div>
       </div>
@@ -1321,6 +1598,10 @@
     const FREE_ADS_QUOTA = 2;
     const PAYMENT_TIMEOUT_MS = 120000;
     const BACKEND_REQ_TIMEOUT_MS = 35000;
+
+    // Storage keys for Live Analytics & Daily Rewards
+    const ANALYTICS_STORAGE_KEY = "pi_boost_live_analytics_v1";
+    const REWARDS_STORAGE_KEY = "pi_boost_daily_rewards_v1";
 
     // Wake up Render backend in the background without blocking feed rendering
     fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
@@ -1464,6 +1745,9 @@
         featured: true,
         pinnedAt: nowTs,
         url: "logo.mp4.mp4",
+        baseViews: 1420,
+        baseClicks: 318,
+        baseTips: 12,
         baseLikes: 120,
         baseSubs: "1.5K",
         _ts: nowTs - 1000
@@ -1480,6 +1764,9 @@
         categoryLabel: "General",
         couponCode: "CRICKET11",
         url: "https://www.youtube.com/watch?v=8Z1eMy2FoX4",
+        baseViews: 980,
+        baseClicks: 215,
+        baseTips: 8,
         baseLikes: 940,
         baseSubs: "11.2M",
         _ts: nowTs - 86400000
@@ -1496,6 +1783,9 @@
         categoryLabel: "General",
         couponCode: "WEB3LOOT",
         url: "https://www.youtube.com/watch?v=qC5KtatMcUw",
+        baseViews: 760,
+        baseClicks: 164,
+        baseTips: 5,
         baseLikes: 780,
         baseSubs: "1.1M",
         _ts: nowTs - 2 * 86400000
@@ -1512,6 +1802,9 @@
         categoryLabel: "General",
         couponCode: "PIMALL15",
         url: "https://www.youtube.com/watch?v=1S8L7B2Q62c",
+        baseViews: 1150,
+        baseClicks: 290,
+        baseTips: 9,
         baseLikes: 1340,
         baseSubs: "19.5M",
         _ts: nowTs - 4 * 86400000
@@ -1527,6 +1820,9 @@
         category: "General",
         categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=Ms62_30-2-c",
+        baseViews: 1290,
+        baseClicks: 244,
+        baseTips: 11,
         baseLikes: 2890,
         baseSubs: "1.4M",
         _ts: nowTs - 5 * 86400000
@@ -1542,6 +1838,9 @@
         category: "General",
         categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=AETFvQonfV8",
+        baseViews: 840,
+        baseClicks: 142,
+        baseTips: 4,
         baseLikes: 2150,
         baseSubs: "72.0M",
         _ts: nowTs - 2.5 * 86400000
@@ -1557,6 +1856,9 @@
         category: "General",
         categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=bBC-nXj3Ng4",
+        baseViews: 620,
+        baseClicks: 118,
+        baseTips: 3,
         baseLikes: 1870,
         baseSubs: "6.8M",
         _ts: nowTs - 3 * 86400000
@@ -1572,6 +1874,9 @@
         category: "General",
         categoryLabel: "General",
         url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        baseViews: 590,
+        baseClicks: 96,
+        baseTips: 2,
         baseLikes: 3120,
         baseSubs: "1.2M",
         _ts: nowTs - 3.5 * 86400000
@@ -1585,9 +1890,11 @@
     let pinnedFeaturedMap = {};
     let hiddenDefaultIds = new Set();
     let deletedAdIds = new Set();
+    let engagementMap = {};
+    let analyticsMap = {};
+    let sessionImpressedIds = new Set();
     let currentVideo = null;
     let activeInlineCardId = null;
-    let engagementMap = {};
     let currentUser = null;
     let currentAccessToken = null;
     let authPromise = null;
@@ -1602,6 +1909,142 @@
     try {
       manualAdminUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
     } catch (_) {}
+
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    let rewardState = {
+      points: 0,
+      freeBoostCredits: 0,
+      lastCheckInDate: "",
+      watchDate: getTodayDateKey(),
+      watchedAdIdsToday: [],
+      watchQuestRewardedToday: false
+    };
+
+    try {
+      const savedRewards = localStorage.getItem(REWARDS_STORAGE_KEY);
+      if (savedRewards) {
+        const parsed = JSON.parse(savedRewards);
+        rewardState = { ...rewardState, ...parsed };
+      }
+      if (rewardState.watchDate !== getTodayDateKey()) {
+        rewardState.watchDate = getTodayDateKey();
+        rewardState.watchedAdIdsToday = [];
+        rewardState.watchQuestRewardedToday = false;
+      }
+    } catch (_) {}
+
+    function saveRewardState() {
+      try {
+        localStorage.setItem(REWARDS_STORAGE_KEY, JSON.stringify(rewardState));
+      } catch (_) {}
+    }
+
+    function awardBoostPoints(pts, reasonText) {
+      rewardState.points = (rewardState.points || 0) + pts;
+      let unlockedCredit = false;
+      while (rewardState.points >= 100) {
+        rewardState.points -= 100;
+        rewardState.freeBoostCredits = (rewardState.freeBoostCredits || 0) + 1;
+        unlockedCredit = true;
+      }
+      saveRewardState();
+      syncRewardsHubUI();
+      renderFeed();
+      if (unlockedCredit) {
+        showToast(`🎉 100 Boost Points Reached! You earned 1 FREE Ad Boost (1π Value)!`, 6000);
+      } else if (reasonText) {
+        showToast(reasonText, 4000);
+      }
+    }
+
+    window.claimDailyCheckIn = () => {
+      const today = getTodayDateKey();
+      if (rewardState.lastCheckInDate === today) {
+        showToast("✅ You already claimed today's +10 Boost Points check-in!");
+        return;
+      }
+      rewardState.lastCheckInDate = today;
+      awardBoostPoints(10, "📅 Daily Check-In Complete! +10 Boost Points added.");
+    };
+
+    function trackAdWatchForDailyQuest(vid) {
+      if (!vid) return;
+      const today = getTodayDateKey();
+      if (rewardState.watchDate !== today) {
+        rewardState.watchDate = today;
+        rewardState.watchedAdIdsToday = [];
+        rewardState.watchQuestRewardedToday = false;
+      }
+      const adKey = String(vid.id || vid.url || vid.title || "");
+      if (!adKey || rewardState.watchedAdIdsToday.includes(adKey)) return;
+
+      rewardState.watchedAdIdsToday.push(adKey);
+      const count = rewardState.watchedAdIdsToday.length;
+      if (count >= 5 && !rewardState.watchQuestRewardedToday) {
+        rewardState.watchQuestRewardedToday = true;
+        awardBoostPoints(10, "🎬 5 Ads Watched Today! +10 Boost Points earned!");
+      } else {
+        saveRewardState();
+        syncRewardsHubUI();
+      }
+    }
+
+    function syncRewardsHubUI() {
+      const pts = rewardState.points || 0;
+      const credits = rewardState.freeBoostCredits || 0;
+      const today = getTodayDateKey();
+      const checkedInToday = rewardState.lastCheckInDate === today;
+      const watchedCount = rewardState.watchDate === today ? (rewardState.watchedAdIdsToday?.length || 0) : 0;
+
+      const ptsDisplay = document.getElementById("boostPointsDisplay");
+      const ptsPercent = document.getElementById("boostPointsPercent");
+      const ptsFill = document.getElementById("boostPointsProgressFill");
+      const creditBadge = document.getElementById("freeBoostCreditsDisplay");
+      const watchPill = document.getElementById("dailyWatchQuestPill");
+      const checkinBtn = document.getElementById("dailyCheckinBtn");
+      const directBoostBtn = document.getElementById("directBoostBtn");
+
+      if (ptsDisplay) ptsDisplay.textContent = `⭐ ${pts} / 100 Boost Points`;
+      if (ptsPercent) ptsPercent.textContent = `${Math.min(100, pts)}%`;
+      if (ptsFill) ptsFill.style.width = `${Math.min(100, pts)}%`;
+
+      if (creditBadge) {
+        if (credits > 0) {
+          creditBadge.style.display = "inline-flex";
+          creditBadge.textContent = `🎟️ ${credits} Free Ad Boost${credits > 1 ? "s" : ""} Ready (1π Value)`;
+        } else {
+          creditBadge.style.display = "none";
+        }
+      }
+
+      if (watchPill) {
+        const capped = Math.min(5, watchedCount);
+        watchPill.textContent = rewardState.watchQuestRewardedToday
+          ? `✅ 5/5 Ads Watched (+10 Pts Claimed)`
+          : `🎬 Watch 5 Ads Today: ${capped}/5 (+10 Pts)`;
+        watchPill.classList.toggle("completed", Boolean(rewardState.watchQuestRewardedToday));
+      }
+
+      if (checkinBtn) {
+        if (checkedInToday) {
+          checkinBtn.textContent = "✅ Checked In Today";
+          checkinBtn.classList.add("claimed");
+        } else {
+          checkinBtn.textContent = "📅 Daily Check-In (+10 Pts)";
+          checkinBtn.classList.remove("claimed");
+        }
+      }
+
+      if (directBoostBtn) {
+        directBoostBtn.textContent = credits > 0
+          ? `🎟️ Use Free Boost (${credits} Left)`
+          : "⚡ Boost Feed (1π)";
+      }
+    }
 
     function normalizeHandle(raw) {
       return String(raw || "").trim().replace(/^@+/, "").toLowerCase();
@@ -1728,15 +2171,33 @@
 
     function updateUserPillDisplay() {
       const pill = document.getElementById("piUserPill");
-      if (!pill) return;
-      if (currentUser && currentUser.username) {
-        const uname = normalizeHandle(currentUser.username);
-        pill.textContent = isAdminUser() ? `@${uname} • Admin` : `@${uname}`;
-      } else if (manualAdminUnlocked) {
-        pill.textContent = `@${ADMIN_DISPLAY_NAME} • Admin`;
-      } else {
-        const rem = getRemainingFreeAdsCount();
-        pill.textContent = rem > 0 ? `🎁 ${rem}/${FREE_ADS_QUOTA} Free Ads` : "π Connect Pi";
+      const freePill = document.getElementById("freeStartCounterPill");
+
+      if (pill) {
+        if (currentUser && currentUser.username) {
+          const uname = normalizeHandle(currentUser.username);
+          pill.textContent = isAdminUser() ? `@${uname} • Admin` : `@${uname}`;
+        } else if (manualAdminUnlocked) {
+          pill.textContent = `@${ADMIN_DISPLAY_NAME} • Admin`;
+        } else {
+          pill.textContent = "π Connect Pi";
+        }
+      }
+
+      if (freePill) {
+        if (isAdminUser()) {
+          freePill.textContent = "👑 Admin Unlimited Free Ads";
+          freePill.classList.remove("exhausted");
+        } else {
+          const rem = getRemainingFreeAdsCount();
+          if (rem > 0) {
+            freePill.textContent = `🎁 Free Start: ${rem}/${FREE_ADS_QUOTA} Free Ads Left`;
+            freePill.classList.remove("exhausted");
+          } else {
+            freePill.textContent = `⚡ 0/${FREE_ADS_QUOTA} Free Left • 1π/Ad`;
+            freePill.classList.add("exhausted");
+          }
+        }
       }
     }
 
@@ -1750,8 +2211,11 @@
       const watchPinBtn = document.getElementById("watchPinFeaturedBtn");
       if (!watchPinBtn || !currentVideo) return;
       const pinned = isVideoFeatured(currentVideo);
+      const hasFreeBoost = (rewardState.freeBoostCredits || 0) > 0;
       watchPinBtn.classList.toggle("is-pinned", pinned);
-      watchPinBtn.textContent = pinned ? "📌 Featured Ad" : "📌 Pin Featured (1π)";
+      watchPinBtn.textContent = pinned
+        ? "📌 Featured Ad"
+        : (hasFreeBoost ? "🎟️ Pin Featured (Free Boost)" : "📌 Pin Featured (1π)");
     }
 
     window.syncPortalModalRoleUI = function syncPortalModalRoleUI() {
@@ -1762,6 +2226,7 @@
       const adminHint = document.getElementById("adminStatusHint");
 
       updateUserPillDisplay();
+      syncRewardsHubUI();
       syncWatchDeleteButton();
       syncWatchFeaturedButton();
 
@@ -1801,10 +2266,10 @@
 
       if (remainingFree > 0) {
         const nextAdNumber = usedFree + 1;
-        hintEl.textContent = `🎁 Free Launch Offer: Publish directly from your laptop or regular browser (${remainingFree} of ${FREE_ADS_QUOTA} free ads remaining). Saved permanently to Firebase Firestore. Starting from your 3rd ad, 1 Pi via Pi Browser is required.`;
+        hintEl.textContent = `🎁 Free Start Offer: Every new creator gets ${FREE_ADS_QUOTA} free ads (${remainingFree} of ${FREE_ADS_QUOTA} free ads remaining). Saved permanently to Firebase Firestore. Starting from your 3rd ad, 1 Pi via Pi Browser is required.`;
         submitBtn.textContent = `🚀 Publish Free Ad (${nextAdNumber} of ${FREE_ADS_QUOTA} Free)`;
       } else {
-        hintEl.textContent = `π You have used your ${FREE_ADS_QUOTA} free ads. Starting from your 3rd ad, publishing requires 1 Pi via Pi Browser (Admin @${ADMIN_DISPLAY_NAME} publishes free forever).`;
+        hintEl.textContent = `π You have used your ${FREE_ADS_QUOTA} Free Start ads. Starting from your 3rd ad, publishing requires 1 Pi via Pi Browser (Admin @${ADMIN_DISPLAY_NAME} publishes free forever).`;
         submitBtn.textContent = "π Pay 1 Pi via Pi Browser & Publish Ad";
       }
     };
@@ -1964,6 +2429,8 @@
       if (deletedSaved) deletedAdIds = new Set(JSON.parse(deletedSaved));
       const savedEng = localStorage.getItem(ENGAGEMENT_STORAGE_KEY);
       if (savedEng) engagementMap = JSON.parse(savedEng);
+      const savedAnalytics = localStorage.getItem(ANALYTICS_STORAGE_KEY);
+      if (savedAnalytics) analyticsMap = JSON.parse(savedAnalytics);
     } catch (_) {}
 
     function persistFirebaseCache() {
@@ -1987,6 +2454,12 @@
       } catch (_) {}
     }
 
+    function saveAnalyticsMap() {
+      try {
+        localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(analyticsMap));
+      } catch (_) {}
+    }
+
     function saveHiddenDefaults() {
       try {
         localStorage.setItem(HIDDEN_DEFAULTS_KEY, JSON.stringify(Array.from(hiddenDefaultIds)));
@@ -1997,6 +2470,139 @@
       try {
         localStorage.setItem(DELETED_ADS_KEY, JSON.stringify(Array.from(deletedAdIds)));
       } catch (_) {}
+    }
+
+    // =========================================================================
+    // FEATURE 1: LIVE ANALYTICS (IMPRESSIONS/VIEWS, CLICKS & SUPER TIPS)
+    // =========================================================================
+    function formatCompactCount(num) {
+      const n = Number(num) || 0;
+      if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
+      if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
+      return String(n);
+    }
+
+    function getAdMetrics(vid) {
+      const docId = getVideoDocId(vid);
+      const stored = analyticsMap[docId] || {};
+      const views = (vid.baseViews || 120) + (stored.viewDelta || 0);
+      const clicks = (vid.baseClicks || 18) + (stored.clickDelta || 0);
+      const tips = (vid.baseTips || 0) + (stored.tipDelta || 0);
+      return { views, clicks, tips };
+    }
+
+    function updateLiveCardMetricDOM(vid) {
+      if (!vid) return;
+      const docId = getVideoDocId(vid);
+      const metrics = getAdMetrics(vid);
+      document.querySelectorAll(`[data-metric-views="${docId}"]`).forEach((el) => {
+        el.textContent = `👁️ ${formatCompactCount(metrics.views)} views`;
+      });
+      document.querySelectorAll(`[data-metric-clicks="${docId}"]`).forEach((el) => {
+        el.textContent = `👆 ${formatCompactCount(metrics.clicks)} clicks`;
+      });
+      document.querySelectorAll(`[data-metric-overlay="${docId}"]`).forEach((el) => {
+        el.textContent = `👁️ ${formatCompactCount(metrics.views)} • 👆 ${formatCompactCount(metrics.clicks)}`;
+      });
+
+      if (currentVideo && getVideoDocId(currentVideo) === docId) {
+        const statsEl = document.getElementById("watchVideoStats");
+        if (statsEl) {
+          statsEl.textContent = `👁️ ${metrics.views.toLocaleString()} live views • 👆 ${metrics.clicks.toLocaleString()} clicks • ${vid.timeAgo || "Live Stream"}`;
+        }
+      }
+    }
+
+    window.recordAdAnalytics = async (vid, eventType = "impression") => {
+      if (!vid) return;
+      const docId = getVideoDocId(vid);
+      if (!analyticsMap[docId]) {
+        analyticsMap[docId] = { viewDelta: 0, clickDelta: 0, tipDelta: 0 };
+      }
+
+      const firestoreUpdates = { updatedAt: serverTimestamp() };
+      if (eventType === "impression") {
+        analyticsMap[docId].viewDelta = (analyticsMap[docId].viewDelta || 0) + 1;
+        firestoreUpdates.viewDelta = increment(1);
+      } else if (eventType === "click") {
+        analyticsMap[docId].clickDelta = (analyticsMap[docId].clickDelta || 0) + 1;
+        firestoreUpdates.clickDelta = increment(1);
+      } else if (eventType === "tip") {
+        analyticsMap[docId].tipDelta = (analyticsMap[docId].tipDelta || 0) + 1;
+        firestoreUpdates.tipDelta = increment(1);
+      }
+
+      saveAnalyticsMap();
+      updateLiveCardMetricDOM(vid);
+      renderCreatorLeaderboard();
+
+      if (db && !vid.isLocalBlob) {
+        try {
+          await setDoc(doc(db, "ad_analytics", docId), firestoreUpdates, { merge: true });
+        } catch (_) {}
+      }
+    };
+
+    // =========================================================================
+    // FEATURE 5: WEEKLY CREATOR LEADERBOARD (TOP 3 CREATORS)
+    // =========================================================================
+    function renderCreatorLeaderboard() {
+      const grid = document.getElementById("creatorLeaderboardGrid");
+      if (!grid) return;
+
+      const allAds = getAllVideos();
+      const creatorStats = new Map();
+
+      allAds.forEach((vid) => {
+        const handle = formatAtUsername(vid.postedBy || vid.creator);
+        const m = getAdMetrics(vid);
+        const existing = creatorStats.get(handle) || {
+          handle,
+          totalViews: 0,
+          totalClicks: 0,
+          totalTips: 0,
+          adsCount: 0
+        };
+        existing.totalViews += m.views;
+        existing.totalClicks += m.clicks;
+        existing.totalTips += m.tips;
+        existing.adsCount += 1;
+        creatorStats.set(handle, existing);
+      });
+
+      const ranked = Array.from(creatorStats.values())
+        .map((c) => ({
+          ...c,
+          score: c.totalViews + c.totalClicks * 3 + c.totalTips * 150
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      grid.innerHTML = "";
+      const medals = ["🥇", "🥈", "🥉"];
+      const rewardBadges = [
+        "👑 Weekly Champion (3π Boost)",
+        "⚡ Top Performer (2π Boost)",
+        "🌟 Rising Creator (1π Boost)"
+      ];
+
+      ranked.forEach((entry, idx) => {
+        const card = document.createElement("div");
+        card.className = idx === 0 ? "lb-card rank-1" : "lb-card";
+        card.innerHTML = `
+          <div class="lb-rank-medal">${medals[idx] || "🏅"}</div>
+          <div class="lb-info">
+            <div class="lb-creator-row">
+              <span class="lb-creator-name">${entry.handle}</span>
+              <span class="lb-reward-tag">${rewardBadges[idx]}</span>
+            </div>
+            <div class="lb-stats">
+              👁️ ${formatCompactCount(entry.totalViews)} views • 👆 ${formatCompactCount(entry.totalClicks)} clicks • π ${entry.totalTips} Tips
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
     }
 
     window.copyCouponCode = (code, event) => {
@@ -2012,18 +2618,20 @@
       showToast(`🎟️ Promo code "${cleanCode}" copied!`);
     };
 
+    // Feature 3: Direct Contact / Order Now Handler + Live Click Counter
     window.triggerContactOrderNow = (vid, event) => {
       if (event) {
         event.preventDefault();
         event.stopPropagation();
       }
       if (!vid || !vid.url) return;
+      window.recordAdAnalytics(vid, "click");
       const cleanCode = normalizeCouponCode(vid.couponCode);
       if (cleanCode && navigator.clipboard) {
         navigator.clipboard.writeText(cleanCode).catch(() => {});
-        showToast(`🛒 Opening order link • Promo "${cleanCode}" copied!`);
+        showToast(`🛒 Opening Contact / Order link • Promo "${cleanCode}" copied!`);
       } else {
-        showToast(`🛒 Opening "${vid.title}"...`);
+        showToast(`🛒 Connecting to ${formatAtUsername(vid.postedBy || vid.creator)}...`);
       }
       window.open(vid.url, "_blank", "noopener,noreferrer");
     };
@@ -2043,6 +2651,25 @@
             obs.unobserve(target);
           });
         }, { rootMargin: "200px 0px" })
+      : null;
+
+    // IntersectionObserver for Live Ad Impressions
+    const impressionObserver = ("IntersectionObserver" in window)
+      ? new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const card = entry.target;
+            const vid = card._videoData;
+            if (vid) {
+              const docId = getVideoDocId(vid);
+              if (!sessionImpressedIds.has(docId)) {
+                sessionImpressedIds.add(docId);
+                window.recordAdAnalytics(vid, "impression");
+              }
+            }
+            obs.unobserve(card);
+          });
+        }, { threshold: 0.45 })
       : null;
 
     function observeLazyImage(img, src) {
@@ -2112,18 +2739,8 @@
       const localLikes = engagementMap[key]?.likes;
       const likes = typeof localLikes === "number" ? localLikes : (vid.baseLikes || 0);
       const boostBonus = vid.promoted ? 5000 : 0;
-
-      const viewStr = String(vid.views || "").toLowerCase();
-      let viewWeight = 0;
-      const numMatch = viewStr.match(/([\d.]+)\s*([km])?/);
-      if (numMatch) {
-        const val = parseFloat(numMatch[1]) || 0;
-        const unit = numMatch[2];
-        if (unit === "m") viewWeight = val * 1000;
-        else if (unit === "k") viewWeight = val;
-        else viewWeight = val / 1000;
-      }
-      return boostBonus + likes + viewWeight;
+      const m = getAdMetrics(vid);
+      return boostBonus + likes + m.views + m.clicks * 3 + m.tips * 100;
     }
 
     function getAllVideos() {
@@ -2287,6 +2904,16 @@
         return;
       }
 
+      // Redeem Free Ad Boost earned from 100 Boost Points
+      if ((rewardState.freeBoostCredits || 0) > 0) {
+        rewardState.freeBoostCredits -= 1;
+        saveRewardState();
+        syncRewardsHubUI();
+        await applyPinFeaturedToVideo(vid, null);
+        showToast(`🎟️ Redeemed 1 Free Ad Boost (1π Value)! "${vid.title}" pinned to top!`);
+        return;
+      }
+
       await triggerDirectPiPayment({
         amount: 1,
         memo: `Pin Featured Ad (1 Pi): ${vid.title}`,
@@ -2350,6 +2977,7 @@
       persistFirebaseCache();
 
       renderFeed();
+      renderCreatorLeaderboard();
 
       if (db && !isDefaultItem && !vid.isLocalBlob) {
         try {
@@ -2447,6 +3075,8 @@
       thumbWrap.innerHTML = "";
       const thumbUrl = getThumbnailUrl(vid.url);
       const directVid = isDirectVideoFile(vid.url);
+      const docId = getVideoDocId(vid);
+      const metrics = getAdMetrics(vid);
 
       if (thumbUrl) {
         const img = document.createElement("img");
@@ -2482,6 +3112,12 @@
         thumbWrap.appendChild(statusBadge);
       }
 
+      const analyticsOverlay = document.createElement("span");
+      analyticsOverlay.className = "yt-analytics-overlay-badge";
+      analyticsOverlay.dataset.metricOverlay = docId;
+      analyticsOverlay.textContent = `👁️ ${formatCompactCount(metrics.views)} • 👆 ${formatCompactCount(metrics.clicks)}`;
+      thumbWrap.appendChild(analyticsOverlay);
+
       const dur = document.createElement("span");
       dur.className = "yt-duration-badge";
       dur.textContent = thumbUrl ? (vid.duration || "HD") : (directVid ? "MP4" : "PORTAL");
@@ -2490,9 +3126,15 @@
 
     function buildCardElement(vid) {
       const featured = isVideoFeatured(vid);
+      const docId = getVideoDocId(vid);
+      const metrics = getAdMetrics(vid);
       const card = document.createElement("div");
       card.className = featured ? "yt-card is-featured-card" : "yt-card";
       card._videoData = vid;
+
+      if (impressionObserver) {
+        impressionObserver.observe(card);
+      }
 
       const thumbWrap = document.createElement("div");
       thumbWrap.className = "yt-thumb-wrap";
@@ -2507,6 +3149,8 @@
       thumbWrap.onclick = (e) => {
         if (thumbWrap.classList.contains("is-playing")) return;
         e.stopPropagation();
+        window.recordAdAnalytics(vid, "click");
+        trackAdWatchForDailyQuest(vid);
         if (isPlayableVideo(vid.url)) {
           mountInlinePlayer(thumbWrap, vid, true);
         } else {
@@ -2537,8 +3181,17 @@
       postedByRow.className = "yt-card-channel";
       postedByRow.textContent = `Posted by ${submitterHandle}`;
 
+      // Live Views & Clicks Row
+      const metricsRow = document.createElement("div");
+      metricsRow.className = "yt-live-metrics-row";
+      metricsRow.innerHTML = `
+        <span class="yt-live-metric-pill" data-metric-views="${docId}">👁️ ${formatCompactCount(metrics.views)} views</span>
+        <span class="yt-live-metric-pill" data-metric-clicks="${docId}">👆 ${formatCompactCount(metrics.clicks)} clicks</span>
+      `;
+
       metaWrap.appendChild(title);
       metaWrap.appendChild(postedByRow);
+      metaWrap.appendChild(metricsRow);
 
       if (vid.url) {
         const promoLink = document.createElement("a");
@@ -2548,7 +3201,10 @@
         promoLink.rel = "noopener noreferrer";
         promoLink.title = vid.url;
         promoLink.textContent = `🔗 ${vid.url}`;
-        promoLink.addEventListener("click", (e) => e.stopPropagation());
+        promoLink.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.recordAdAnalytics(vid, "click");
+        });
         metaWrap.appendChild(promoLink);
       }
 
@@ -2569,7 +3225,7 @@
         body.appendChild(delBtn);
       }
 
-      // Action Bar: Contact / Order Now + Promo Coupon Code + Pin Featured (1π)
+      // Action Bar: Contact / Order Now + Promo Coupon Code + Pin Featured
       const ctaRow = document.createElement("div");
       ctaRow.className = "yt-card-cta-row";
 
@@ -2590,10 +3246,15 @@
         ctaRow.appendChild(couponBtn);
       }
 
+      const hasFreeBoost = (rewardState.freeBoostCredits || 0) > 0;
       const pinBtn = document.createElement("button");
       pinBtn.type = "button";
-      pinBtn.className = featured ? "yt-pin-btn is-pinned" : "yt-pin-btn";
-      pinBtn.textContent = featured ? "📌 Featured" : "📌 Pin Featured (1π)";
+      pinBtn.className = featured
+        ? "yt-pin-btn is-pinned"
+        : (hasFreeBoost ? "yt-pin-btn free-reward-pin" : "yt-pin-btn");
+      pinBtn.textContent = featured
+        ? "📌 Featured"
+        : (hasFreeBoost ? "🎟️ Pin (Free Boost)" : "📌 Pin Featured (1π)");
       pinBtn.addEventListener("click", (e) => window.pinVideoAsFeatured(vid, e));
       ctaRow.appendChild(pinBtn);
 
@@ -2666,11 +3327,12 @@
       updateLoadMoreControls(filtered.length, Math.min(visibleLimit, filtered.length));
     };
 
-    // 1) Render initial & cached cards immediately on script execution (no Pi SDK wait)
+    // 1) Render initial & cached cards + Leaderboard + Rewards immediately on script execution
     window.syncPortalModalRoleUI();
+    renderCreatorLeaderboard();
     renderFeed();
 
-    // 2) Connect directly to Firebase Firestore immediately on page load so all saved links persist across refreshes
+    // 2) Connect directly to Firebase Firestore immediately on page load so all saved links & analytics persist
     let db = null;
     try {
       const app = initializeApp(firebaseConfig);
@@ -2679,6 +3341,27 @@
           tabManager: persistentMultipleTabManager()
         })
       });
+
+      // Live Listener for Ad Analytics (Views, Clicks, Tips)
+      onSnapshot(
+        query(collection(db, "ad_analytics"), limit(300)),
+        (snap) => {
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            const docId = docSnap.id;
+            const existing = analyticsMap[docId] || { viewDelta: 0, clickDelta: 0, tipDelta: 0 };
+            analyticsMap[docId] = {
+              viewDelta: Math.max(existing.viewDelta || 0, typeof d.viewDelta === "number" ? d.viewDelta : 0),
+              clickDelta: Math.max(existing.clickDelta || 0, typeof d.clickDelta === "number" ? d.clickDelta : 0),
+              tipDelta: Math.max(existing.tipDelta || 0, typeof d.tipDelta === "number" ? d.tipDelta : 0)
+            };
+          });
+          saveAnalyticsMap();
+          getAllVideos().forEach((vid) => updateLiveCardMetricDOM(vid));
+          renderCreatorLeaderboard();
+        },
+        () => {}
+      );
 
       const adsQuery = query(collection(db, "promoted_ads"), limit(200));
 
@@ -2719,6 +3402,9 @@
                 pinnedAt,
                 url,
                 promoted: Boolean(d.promoted),
+                baseViews: 100,
+                baseClicks: 15,
+                baseTips: d.promoted ? 1 : 0,
                 baseLikes: 24,
                 baseSubs: "2.1K",
                 _ts: ts
@@ -2726,7 +3412,6 @@
             })
             .filter((item) => Boolean(item.url));
 
-          // Keep any in-flight optimistic item that has not yet appeared in Firestore snapshot
           const syncedUrlsAndTitles = new Set(docs.map((d) => `${d.url}__${d.title}`));
           const stillPending = pendingUnsyncedItems.filter(
             (p) => !syncedUrlsAndTitles.has(`${p.url}__${p.title}`)
@@ -2740,9 +3425,10 @@
           const isFromCache = snapshot.metadata && snapshot.metadata.fromCache;
           document.getElementById("dbStatusText").textContent = isFromCache
             ? "🟢 Firebase Cache Ready (Syncing...)"
-            : "🟢 Live Global Pi Boost Stream (Firestore Synced)";
+            : "🟢 Live Global Pi Boost Stream (Analytics & Firestore Synced)";
 
           renderFeed();
+          renderCreatorLeaderboard();
           window.syncPortalModalRoleUI();
           syncWatchDeleteButton();
           syncWatchFeaturedButton();
@@ -2759,7 +3445,7 @@
     }
 
     // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL (PERSISTENT FIRESTORE SAVE + FREE QUOTA + ADMIN)
+    // POP-UP FORM: + ADD LINK / PORTAL (PERSISTENT FIRESTORE SAVE + FREE START)
     // =========================================================================
     function buildFallbackTitle({ rawTitle, url, file }) {
       const cleaned = String(rawTitle || "").trim();
@@ -2831,7 +3517,6 @@
       document.getElementById("addLinkModal").style.display = "none";
     };
 
-    // 3) Save new link/ad directly to Firebase Firestore so it persists permanently across page refreshes
     async function publishAdToFirestore({ title, url, couponCode = "", submitterUsername = "", paymentProof = null, isLocalBlob = false, countTowardFreeQuota = false, adminPromoBypass = false }) {
       const adminBypass = Boolean(isAdminUser() || adminPromoBypass);
       const resolvedUsername = normalizeHandle(submitterUsername)
@@ -2874,7 +3559,6 @@
         createdAt: serverTimestamp()
       };
 
-      // Optimistically render immediately in the feed
       if (playable) activeInlineCardId = localCardId;
       firebaseVideos = firebaseVideos.filter((item) => item.id !== localCardId);
       firebaseVideos.unshift({
@@ -2893,21 +3577,23 @@
         views: paymentProof ? "Boosted • Live" : (playable ? "In-App Video" : "Community Portal"),
         timeAgo: "Just now",
         duration: isYouTubeUrl(url) ? "HD" : (isDirectVideoFile(url) ? "MP4" : "PORTAL"),
+        baseViews: 1,
+        baseClicks: 0,
+        baseTips: paymentProof ? 1 : 0,
         baseLikes: 1,
         baseSubs: "1.0K",
         _ts: createdNow
       });
       persistFirebaseCache();
 
-      // Close modal & switch to "All" feed immediately
       document.getElementById("addLinkForm").reset();
       window.clearLocalVideoFile();
       window.closeAddLinkModal();
       window.syncPortalModalRoleUI();
+      renderCreatorLeaderboard();
       window.filterVideos("all", document.getElementById("tab-all"));
       window.scrollTo({ top: 0, behavior: "smooth" });
 
-      // Persist permanently to Firebase Firestore
       if (db && !isLocalBlob) {
         try {
           const docRef = await addDoc(collection(db, "promoted_ads"), firestorePayload);
@@ -2920,13 +3606,14 @@
               activeInlineCardId = docRef.id;
             }
             renderFeed();
+            renderCreatorLeaderboard();
           }
           if (countTowardFreeQuota) {
             const rem = Math.max(0, FREE_ADS_QUOTA - usedCountAfterPublish);
             showToast(
               rem > 0
-                ? `✅ Saved to Firebase! Free Ad #${usedCountAfterPublish} live (${rem} free ad remaining).`
-                : `✅ Saved to Firebase! Free Ad #${usedCountAfterPublish} live (Next ad requires 1 Pi via Pi Browser).`
+                ? `✅ Saved to Firebase! Free Start Ad #${usedCountAfterPublish} live (${rem} free ad remaining).`
+                : `✅ Saved to Firebase! Free Start Ad #${usedCountAfterPublish} live (Next ad requires 1 Pi via Pi Browser).`
             );
           } else {
             showToast(`✅ Saved permanently to Firebase Firestore: "${title}" is live!`);
@@ -2978,7 +3665,6 @@
       const hasAdminPromoCode = rawCouponInput.trim().toLowerCase() === ADMIN_PROMO_CODE;
       const couponCode = hasAdminPromoCode ? "" : normalizeCouponCode(rawCouponInput);
 
-      // Admin (@1978arun / @1978 अरुण ठाकुर) OR Admin Promo Code (arun782) bypasses Pi authentication & payment for unlimited free Firebase publishing
       if (isAdminUser() || hasAdminPromoCode) {
         if (hasAdminPromoCode) {
           manualAdminUnlocked = true;
@@ -3009,7 +3695,7 @@
         return;
       }
 
-      // First 2 ads are FREE directly from any laptop or regular browser without needing Pi Browser
+      // Feature 2: First 2 ads are FREE directly from any browser
       const remainingFree = getRemainingFreeAdsCount();
       if (remainingFree > 0) {
         submitBtn.disabled = true;
@@ -3034,9 +3720,9 @@
         return;
       }
 
-      // Starting from 3rd ad: require 1 Pi via Pi Browser (unless Pi login auto-detects Admin)
+      // Starting from 3rd ad: require 1 Pi via Pi Browser
       if (!window.Pi) {
-        showToast("⚠️ You have used your 2 free ads. Open in Pi Browser to pay 1 Pi for your 3rd+ ad.");
+        showToast("⚠️ You have used your 2 Free Start ads. Open in Pi Browser to pay 1 Pi for your 3rd+ ad.");
         return;
       }
 
@@ -3048,7 +3734,6 @@
         window.syncPortalModalRoleUI();
       }
 
-      // Re-check if Pi authentication just auto-detected the Admin account (@1978arun)
       if (isAdminUser()) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Saving to Firebase (Admin)...";
@@ -3124,7 +3809,7 @@
           const rem = getRemainingFreeAdsCount();
           showToast(
             rem > 0
-              ? `🎁 You have ${rem} of ${FREE_ADS_QUOTA} free ads available right here in your browser!`
+              ? `🎁 Free Start: You have ${rem} of ${FREE_ADS_QUOTA} free ads available right here in your browser!`
               : "⚠️ Pi SDK not available. Open in Pi Browser to authenticate & pay 1 Pi for 3rd+ ads."
           );
         }
@@ -3202,7 +3887,6 @@
 
       try {
         initPiSdkOnce();
-        // Mandatory Pi.authenticate(['username', 'payments']) before Pi.createPayment
         const auth = await Promise.race([
           Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
           new Promise((_, reject) =>
@@ -3347,6 +4031,7 @@
           triggerBtn.disabled = false;
           triggerBtn.textContent = originalLabel;
         }
+        syncRewardsHubUI();
       }
     }
 
@@ -3355,6 +4040,16 @@
       const targetVideo = currentVideo || getFilteredVideos()[0] || getAllVideos()[0];
       if (!targetVideo) {
         showToast("⚠️ Add a video or portal first before boosting.");
+        return;
+      }
+
+      // Redeem Free Ad Boost from 100 Boost Points if available
+      if ((rewardState.freeBoostCredits || 0) > 0) {
+        rewardState.freeBoostCredits -= 1;
+        saveRewardState();
+        syncRewardsHubUI();
+        await applyPinFeaturedToVideo(targetVideo, null);
+        showToast(`🎟️ Redeemed 1 Free Ad Boost (1π Value)! "${targetVideo.title}" boosted to top!`);
         return;
       }
 
@@ -3582,6 +4277,7 @@
         triggerBtn: btn,
         onSuccess: async () => {
           await createCommentEntry(amount, finalTipMessage);
+          await window.recordAdAnalytics(currentVideo, "tip");
           showToast(`✅ ${amount} Pi Super Tip posted to ${currentVideo.creator}!`);
         }
       });
@@ -3735,7 +4431,8 @@
 
         const meta = document.createElement("div");
         meta.className = "up-next-meta";
-        meta.textContent = `Posted by ${formatAtUsername(vid.postedBy || vid.creator)}`;
+        const m = getAdMetrics(vid);
+        meta.textContent = `${formatAtUsername(vid.postedBy || vid.creator)} • 👁️ ${formatCompactCount(m.views)} • 👆 ${formatCompactCount(m.clicks)}`;
 
         info.appendChild(vtitle);
         info.appendChild(meta);
@@ -3759,6 +4456,9 @@
       }
 
       currentVideo = vid;
+      window.recordAdAnalytics(vid, "click");
+      trackAdWatchForDailyQuest(vid);
+
       const container = document.getElementById("playerContainer");
       container.innerHTML = "";
 
@@ -3782,10 +4482,11 @@
       }
 
       const submitterHandle = formatAtUsername(vid.postedBy || vid.creator);
+      const metrics = getAdMetrics(vid);
       document.getElementById("watchVideoTitle").textContent = vid.title;
       document.getElementById("watchChannelName").textContent = submitterHandle;
       document.getElementById("watchChannelAvatar").textContent = submitterHandle.replace("@", "").charAt(0).toUpperCase();
-      document.getElementById("watchVideoStats").textContent = `${vid.views || "2.5K views"} • ${vid.timeAgo || "Today"}`;
+      document.getElementById("watchVideoStats").textContent = `👁️ ${metrics.views.toLocaleString()} live views • 👆 ${metrics.clicks.toLocaleString()} clicks • ${vid.timeAgo || "Today"}`;
       document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
       document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
 
