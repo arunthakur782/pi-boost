@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
     /* Full-Width Top Banner Video (Plays Once After Splash — Hides on End so Header Sits at Top) */
@@ -37,7 +37,8 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 24px 24px 56px;
+      overflow-y: auto;
       will-change: opacity;
       animation: splashFadeOut 0.5s ease-out 9.5s forwards;
     }
@@ -75,10 +76,11 @@
     }
     .splash-sub {
       font-size: 12px;
-      color: #c7b279;
+      color: #60a5fa;
       letter-spacing: 1.6px;
       text-transform: uppercase;
       margin-top: 8px;
+      padding-bottom: 8px;
       animation: splashEnter 0.6s ease-out 0.25s both;
     }
     .splash-loader {
@@ -1187,7 +1189,7 @@
 </head>
 <body>
 
-  <!-- 13-Second Opening Splash Screen Welcome Section with logo.mp4.mp4 -->
+  <!-- 10-Second Opening Splash Screen Welcome Section with logo.mp4 -->
   <div id="splashScreen" onclick="unmuteAndChimeSplash()">
     <div class="splash-logo-box">
       <video
@@ -1359,25 +1361,25 @@
         <div class="about-rule-card">
   <div class="about-rule-title">🚀 Key Benefits of Pioneer Boost</div>
   <div class="about-rule-desc">
-    • <strong>Worldwide Pi Reach:</strong> Promote your videos, portals, and projects directly to active global Pioneers.<br>
-    • <strong>High Viewer Engagement:</strong> Rewarded watch points encourage genuine views, longer watch time, and real community interaction.<br>
-    • <strong>Zero-Cost Growth:</strong> Start with 2 free ads and earn free boost credits through daily check-ins and watching ads.
+- <strong>Worldwide Pi Reach:</strong> Promote your videos, portals, and projects directly to active global Pioneers.<br>
+- <strong>High Viewer Engagement:</strong> Rewarded watch points encourage genuine views, longer watch time, and real community interaction.<br>
+- <strong>Zero-Cost Growth:</strong> Start with 2 free ads and earn free boost credits through daily check-ins and watching ads.
   </div>
 </div>
         <div class="about-rule-card">
           <div class="about-rule-title">π Free Start, Boost Points &amp; Pi SDK Utility</div>
           <div class="about-rule-desc">
-            • <strong>Free Start (2 Free Ads):</strong> Every new merchant/creator gets their first 2 ads completely free.<br />
-            • <strong>Daily Check-In &amp; Watch Rewards:</strong> Earn +10 Boost Points for daily check-in and +10 Boost Points for watching 5 ads. Reaching 100 Points unlocks a Free Ad Boost (1π value)!<br />
-            • <strong>Weekly Creator Leaderboard:</strong> Top 3 creators ranked by Views &amp; 1π Super Tips earn weekly spotlight badges.
+- <strong>Free Start (2 Free Ads):</strong> Every new merchant/creator gets their first 2 ads completely free.<br />
+- <strong>Daily Check-In &amp; Watch Rewards:</strong> Earn +10 Boost Points for daily check-in and +10 Boost Points for watching 5 ads. Reaching 100 Points unlocks a Free Ad Boost (1π value)!<br />
+- <strong>Weekly Creator Leaderboard:</strong> Top 3 creators ranked by Views &amp; 1π Super Tips earn weekly spotlight badges.
           </div>
         </div>
         <div class="about-rule-card">
           <div class="about-rule-title">🛡️ Hackathon &amp; Community Guidelines</div>
           <div class="about-rule-desc">
-            • Every Pioneer has immediate open access to browse and watch live promotions.<br />
-            • Only verified Pi Network links, family-friendly videos, and legitimate Pi stores are permitted.<br />
-            • Creators can delete their own listings at any time; admin moderation keeps the stream spam-free.
+- Every Pioneer has immediate open access to browse and watch live promotions.<br />
+- Only verified Pi Network links, family-friendly videos, and legitimate Pi stores are permitted.<br />
+- Creators can delete their own listings at any time; admin moderation keeps the stream spam-free.
           </div>
         </div>
       </div>
@@ -1671,8 +1673,12 @@
       "new": "New"
     };
 
-    // Clean Web Audio API Startup Chime + Splash Video Unmute
+    // Clean Web Audio API Startup Chime + Splash Video Unmute + TTS Voiceover Gate
     let startupChimePlayed = false;
+    let splashTimerDone = false;
+    let ttsSpeechDone = false;
+    let ttsStarted = false;
+
     function playWelcomeChime() {
       if (startupChimePlayed) return;
       try {
@@ -1703,11 +1709,60 @@
       } catch (_) {}
     }
 
+    function checkAndFinishSplash() {
+      if (splashTimerDone && ttsSpeechDone) {
+        finishSplashScreen();
+      }
+    }
+
+    function startSplashVoiceover() {
+      if (ttsStarted) return;
+      ttsStarted = true;
+      setTimeout(() => {
+        try {
+          if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(
+              "Welcome to Pioneer Boost Marketing Hub, your Pi Network video stream and creator portal."
+            );
+            utter.rate = 1.0;
+            utter.pitch = 1.0;
+            utter.onend = () => {
+              ttsSpeechDone = true;
+              checkAndFinishSplash();
+            };
+            utter.onerror = () => {
+              ttsSpeechDone = true;
+              checkAndFinishSplash();
+            };
+            window.speechSynthesis.speak(utter);
+            setTimeout(() => {
+              if (!ttsSpeechDone) {
+                ttsSpeechDone = true;
+                checkAndFinishSplash();
+              }
+            }, 9000);
+          } else {
+            ttsSpeechDone = true;
+            checkAndFinishSplash();
+          }
+        } catch (_) {
+          ttsSpeechDone = true;
+          checkAndFinishSplash();
+        }
+      }, 300);
+    }
+
     const splashVideoEl = document.getElementById("splashLogoVideo");
 
     function finishSplashScreen() {
       const splash = document.getElementById("splashScreen");
       if (splash && splash.style.display !== "none") {
+        try {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (_) {}
         if (splashVideoEl) {
           splashVideoEl.pause();
           splashVideoEl.muted = true;
@@ -1719,6 +1774,7 @@
 
     window.unmuteAndChimeSplash = () => {
       playWelcomeChime();
+      startSplashVoiceover();
       if (splashVideoEl) {
         splashVideoEl.muted = false;
         splashVideoEl.volume = 0.85;
@@ -1729,6 +1785,8 @@
     };
 
     window.skipSplashIntro = () => {
+      splashTimerDone = true;
+      ttsSpeechDone = true;
       finishSplashScreen();
     };
 
@@ -1737,6 +1795,8 @@
       splashVideoEl.play().catch(() => {});
     }
     playWelcomeChime();
+    startSplashVoiceover();
+
     ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
       window.addEventListener(evt, () => {
         const splash = document.getElementById("splashScreen");
@@ -1746,7 +1806,10 @@
       }, { once: true, passive: true });
     });
 
-    setTimeout(finishSplashScreen, 13000);
+    setTimeout(() => {
+      splashTimerDone = true;
+      checkAndFinishSplash();
+    }, 10000);
 
     const nowTs = Date.now();
     const defaultVideos = [
