@@ -2252,8 +2252,8 @@ window.submitAdminPinLogin = function() {
   const pinInput = document.getElementById('adminPinInput');
   const enteredPin = pinInput ? pinInput.value.trim() : '';
   
-  // यहाँ अपना मनचाहा 4 या 6 अंकों का Admin PIN सेट करें (डिफ़ॉल्ट: 7820)
-  const ADMIN_SECRET_PIN = "7820";
+  // यहाँ अपना मनचाहा 4 या 6 अंकों का Admin PIN सेट करें (डिफ़ॉल्ट: aarv13)
+  const ADMIN_SECRET_PIN = "aarv13";
 
   if (enteredPin === ADMIN_SECRET_PIN) {
     localStorage.setItem('pi_boost_admin', 'true');
