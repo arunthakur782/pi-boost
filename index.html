@@ -3964,12 +3964,25 @@ window.submitAdminPinLogin = function() {
             return currentUser;
           }
           throw new Error("Could not read Pi username.");
-        } catch (err) {
-          if (showFeedback) {
-            showToast(`⚠️ ${err.message || "Please open in Pi Browser to sign in with Pi."}`);
+         } catch (err) {
+        if (showFeedback) {
+          const guestName = prompt("Pi Browser detected nahi hua. Laptop Demo/Guest Login ke liye apna username daalein (jaise 1978arun):");
+          if (guestName && guestName.trim()) {
+            const cleanName = guestName.trim().replace(/^@/, "");
+            currentUser = { username: cleanName, uid: "guest_" + cleanName };
+            window.currentPiUser = currentUser;
+            localStorage.setItem("pi_user", JSON.stringify(currentUser));
+            if (typeof window.syncPortalModalRoleUI === "function") window.syncPortalModalRoleUI();
+            renderFeed();
+            showToast(`✅ Guest Connected as @${cleanName}`);
+            return currentUser;
           }
-          return null;
-        } finally {
+          showToast(`⚠️ ${err.message || "Please open in Pi Browser to sign in with Pi."}`);
+        }
+        return null;
+      } finally {
+
+
           authPromise = null;
         }
       })();
