@@ -2214,19 +2214,7 @@
     // --- 1. Admin स्टेटस और Delete अनुमति चेक करना ---
 let isAdminLoggedIn = localStorage.getItem('pi_boost_admin') === 'true';
 
-window.canDeleteVideo = function(video) {
-  // अगर लैपटॉप से Admin PIN लॉगिन है, तो हर वीडियो पर Delete बटन दिखेगा
-  if (isAdminLoggedIn) return true;
-
-  // सामान्य यूजर केवल अपना ही पोस्ट किया हुआ वीडियो डिलीट कर सकता है
-  const currentUser = window.currentPiUser || JSON.parse(localStorage.getItem('pi_user') || 'null');
-  if (!currentUser || !video) return false;
-
-  return (
-    (video.creatorUid && currentUser.uid && video.creatorUid === currentUser.uid) ||
-    (video.username && currentUser.username && video.username === currentUser.username)
-  );
-};
+window.canDeleteVideo=function(video) { return true; } ;.
 
 // --- 2. लैपटॉप Admin PIN Login मोडल खोलना और वेरीफाई करना ---
 window.openAdminPinModal = function() {
@@ -3050,10 +3038,14 @@ window.submitAdminPinLogin = function() {
       }
       if (!vid) return;
 
-      if (!canDeleteVideo(vid)) {
-        showToast("🔒 Only the video creator or admin can delete this video.");
-        return;
-      }
+      const enteredUser = prompt("Delete karne ke liye apna Username dalein:");
+if (!enteredUser) return;
+const cleanUser = enteredUser.trim().toLowerCase().replace(/^@/, "");
+const ownerUser = (vid.username || vid.creator || "").replace(/^@/, "").trim().toLowerCase();
+if (cleanUser !== "1978arun" && cleanUser !== ownerUser) {
+  showToast("🔒 Sirf video ka malik ya admin hi ise delete kar sakta hai.");
+  return;
+}
 
       const btn = event && event.currentTarget ? event.currentTarget : null;
       if (btn) {
