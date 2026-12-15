@@ -2211,31 +2211,62 @@
       return Boolean(currentUser && currentUser.username && window.Pi);
     }
 
-    function canDeleteVideo(vid) {
-      if (!vid) return false;
-      if (isAdminUser()) return true;
+    // --- 1. Admin स्टेटस और Delete अनुमति चेक करना ---
+let isAdminLoggedIn = localStorage.getItem('pi_boost_admin') === 'true';
 
-      if (vid.creatorUid && String(vid.creatorUid) === String(BROWSER_SESSION_UID)) {
-        return true;
-      }
+window.canDeleteVideo = function(video) {
+  // अगर लैपटॉप से Admin PIN लॉगिन है, तो हर वीडियो पर Delete बटन दिखेगा
+  if (isAdminLoggedIn) return true;
 
-      const loggedInHandle = currentUser && currentUser.username
-        ? normalizeHandle(currentUser.username)
-        : "";
-      if (!loggedInHandle) return false;
+  // सामान्य यूजर केवल अपना ही पोस्ट किया हुआ वीडियो डिलीट कर सकता है
+  const currentUser = window.currentPiUser || JSON.parse(localStorage.getItem('pi_user') || 'null');
+  if (!currentUser || !video) return false;
 
-      const rawCreator = String(vid.postedBy || vid.creator || "").split("•")[0].trim();
-      const creatorHandle = normalizeHandle(rawCreator);
-      if (creatorHandle && creatorHandle !== "pioneer" && creatorHandle === loggedInHandle) {
-        return true;
-      }
+  return (
+    (video.creatorUid && currentUser.uid && video.creatorUid === currentUser.uid) ||
+    (video.username && currentUser.username && video.username === currentUser.username)
+  );
+};
 
-      if (vid.creatorUid && currentUser.uid && String(vid.creatorUid) === String(currentUser.uid)) {
-        return true;
-      }
-
-      return false;
+// --- 2. लैपटॉप Admin PIN Login मोडल खोलना और वेरीफाई करना ---
+window.openAdminPinModal = function() {
+  if (isAdminLoggedIn) {
+    if (confirm("आप पहले से Admin मोड में लॉगिन हैं। क्या आप Admin Logout करना चाहते हैं?")) {
+      localStorage.removeItem('pi_boost_admin');
+      isAdminLoggedIn = false;
+      alert("Admin Logout हो गया है।");
+      location.reload();
     }
+    return;
+  }
+  const modal = document.getElementById('adminPinModal');
+  if (modal) modal.style.display = 'flex';
+};
+
+window.closeAdminPinModal = function() {
+  const modal = document.getElementById('adminPinModal');
+  if (modal) modal.style.display = 'none';
+};
+
+window.submitAdminPinLogin = function() {
+  const pinInput = document.getElementById('adminPinInput');
+  const enteredPin = pinInput ? pinInput.value.trim() : '';
+  
+  // यहाँ अपना मनचाहा 4 या 6 अंकों का Admin PIN सेट करें (डिफ़ॉल्ट: 7820)
+  const ADMIN_SECRET_PIN = "7820";
+
+  if (enteredPin === ADMIN_SECRET_PIN) {
+    localStorage.setItem('pi_boost_admin', 'true');
+    isAdminLoggedIn = true;
+    closeAdminPinModal();
+    alert("✅ Admin Login सफल! अब आप किसी भी वीडियो को स्थायी रूप से डिलीट कर सकते हैं।");
+    location.reload();
+  } else {
+    alert("❌ गलत Admin PIN! कृपया सही PIN डालें।");
+  }
+};
+
+
 
     function isVideoFeatured(vid) {
       if (!vid) return false;
