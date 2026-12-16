@@ -3054,11 +3054,9 @@ window.submitAdminPinLogin = async function() {
       }
       if (!vid) return;
 
-      const enteredUser = prompt("Delete karne ke liye apna Username dalein:");
-if (!enteredUser) return;
-const cleanUser = enteredUser.trim().toLowerCase().replace(/^@/, "");
+    const loggedUser = (currentUser && currentUser.username ? currentUser.username : "").replace(/^@/, "").trim().toLowerCase();
 const ownerUser = (vid.username || vid.creator || "").replace(/^@/, "").trim().toLowerCase();
-if (cleanUser !== "1978arun" && cleanUser !== ownerUser) {
+if (!isAdminLoggedIn && (!loggedUser || loggedUser !== ownerUser)) {
   showToast("🔒 Sirf video ka malik ya admin hi ise delete kar sakta hai.");
   return;
 }
