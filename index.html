@@ -37,7 +37,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 0px ;
+      padding: 24px 24px 56px;
       overflow-y: auto;
       will-change: opacity;
       animation: splashFadeOut 0.5s ease-out 9.5s forwards;
@@ -147,8 +147,8 @@
     .logo-wrap { display: flex; align-items: center; gap: 11px; cursor: pointer; }
     .header-logo-3d-frame {
       position: relative;
-      width: 80px;
-      height: 80px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       padding: 2px;
       background: linear-gradient(145deg, #ffe082, #f5b400 45%, #8d5b00 100%);
@@ -1785,7 +1785,7 @@
 
     window.unmuteAndChimeSplash = () => {
       playWelcomeChime();
-     
+      startSplashVoiceover();
       if (splashVideoEl) {
         splashVideoEl.muted = false;
         splashVideoEl.volume = 0.85;
@@ -1806,7 +1806,8 @@
       splashVideoEl.play().catch(() => {});
     }
     playWelcomeChime();
-   
+    startSplashVoiceover();
+
     ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
       window.addEventListener(evt, () => {
         const splash = document.getElementById("splashScreen");
