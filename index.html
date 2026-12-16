@@ -1402,7 +1402,15 @@
         <button type="button" class="close-modal-x" onclick="closeAdminLoginModal()">✕</button>
       </div>
       <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
-       
+        <div class="form-group">
+          <label for="adminUsernameInput">Admin Pi Handle</label>
+          <input
+            type="text"
+            id="adminUsernameInput"
+            value="@1978arun"
+            required
+          />
+        </div>
         <div class="form-group">
           <label for="adminPasswordInput">Admin PIN</label>
           <input
@@ -1413,7 +1421,7 @@
           />
         </div>
         <div class="portal-publish-hint" id="adminStatusHint">
-          Enter <strong>Admin PIN</strong> to unlock admin access.
+          Auto-detects Pi username <strong>@1978arun</strong> on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitAdminLoginBtn">🔓 Unlock Admin Mode</button>
         <button type="button" class="logout-admin-btn" id="logoutAdminBtn" onclick="logoutAdminSession()" style="display:none;">
