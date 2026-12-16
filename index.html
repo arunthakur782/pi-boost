@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
     /* Full-Width Top Banner Video (Plays Once After Splash — Hides on End so Header Sits at Top) */
@@ -51,20 +51,19 @@
       margin-bottom: 0;
     }
     .splash-logo-video {
-  width: 100vw;
-  height: 100vh;
-  object-fit: cover;
-}
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+    }
 
-@media (max-width: 768px) {
-  .splash-logo-video {
-    width: 100%;
-    height: auto;
-    max-height: 75vh;
-    object-fit: contain;
-  }
-}
-
+    @media (max-width: 768px) {
+      .splash-logo-video {
+        width: 100%;
+        height: auto;
+        max-height: 75vh;
+        object-fit: contain;
+      }
+    }
 
     .splash-title {
       font-size: 24px;
@@ -815,9 +814,7 @@
       margin-top: 2px;
       position: relative;
       z-index: 5;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
+      touch-action: manipulation;
     }
     .yt-delete-btn:hover { background: #3b1919; border-color: #ff6b6b; }
     .yt-delete-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -1361,30 +1358,29 @@
             A decentralized video streaming &amp; creator promotion portal built for the Pi Network ecosystem. Pioneers can discover videos, copy promo coupon codes, earn Boost Points, and order directly from verified creators.
           </div>
         </div>
-        
 
         <div class="about-rule-card">
-  <div class="about-rule-title">🚀 Key Benefits of Pioneer Boost</div>
-  <div class="about-rule-desc">
-- <strong>Worldwide Pi Reach:</strong> Promote your videos, portals, and projects directly to active global Pioneers.<br>
-- <strong>High Viewer Engagement:</strong> Rewarded watch points encourage genuine views, longer watch time, and real community interaction.<br>
-- <strong>Zero-Cost Growth:</strong> Start with 2 free ads and earn free boost credits through daily check-ins and watching ads.
-  </div>
-</div>
+          <div class="about-rule-title">🚀 Key Benefits of Pioneer Boost</div>
+          <div class="about-rule-desc">
+            - <strong>Worldwide Pi Reach:</strong> Promote your videos, portals, and projects directly to active global Pioneers.<br>
+            - <strong>High Viewer Engagement:</strong> Rewarded watch points encourage genuine views, longer watch time, and real community interaction.<br>
+            - <strong>Zero-Cost Growth:</strong> Start with 2 free ads and earn free boost credits through daily check-ins and watching ads.
+          </div>
+        </div>
         <div class="about-rule-card">
           <div class="about-rule-title">π Free Start, Boost Points &amp; Pi SDK Utility</div>
           <div class="about-rule-desc">
-- <strong>Free Start (2 Free Ads):</strong> Every new merchant/creator gets their first 2 ads completely free.<br />
-- <strong>Daily Check-In &amp; Watch Rewards:</strong> Earn +10 Boost Points for daily check-in and +10 Boost Points for watching 5 ads. Reaching 100 Points unlocks a Free Ad Boost (1π value)!<br />
-- <strong>Weekly Creator Leaderboard:</strong> Top 3 creators ranked by Views &amp; 1π Super Tips earn weekly spotlight badges.
+            - <strong>Free Start (2 Free Ads):</strong> Every new merchant/creator gets their first 2 ads completely free.<br />
+            - <strong>Daily Check-In &amp; Watch Rewards:</strong> Earn +10 Boost Points for daily check-in and +10 Boost Points for watching 5 ads. Reaching 100 Points unlocks a Free Ad Boost (1π value)!<br />
+            - <strong>Weekly Creator Leaderboard:</strong> Top 3 creators ranked by Views &amp; 1π Super Tips earn weekly spotlight badges.
           </div>
         </div>
         <div class="about-rule-card">
           <div class="about-rule-title">🛡️ Hackathon &amp; Community Guidelines</div>
           <div class="about-rule-desc">
-- Every Pioneer has immediate open access to browse and watch live promotions.<br />
-- Only verified Pi Network links, family-friendly videos, and legitimate Pi stores are permitted.<br />
-- Creators can delete their own listings at any time; admin moderation keeps the stream spam-free.
+            - Every Pioneer has immediate open access to browse and watch live promotions.<br />
+            - Only verified Pi Network links, family-friendly videos, and legitimate Pi stores are permitted.<br />
+            - Creators can delete their own listings at any time; admin moderation keeps the stream spam-free.
           </div>
         </div>
       </div>
@@ -1414,12 +1410,12 @@
           <input
             type="password"
             id="adminPasswordInput"
-            placeholder="Enter admin PIN"
+            placeholder="Enter Admin PIN"
             required
           />
         </div>
         <div class="portal-publish-hint" id="adminStatusHint">
-          Auto-detects Pi username <strong>@1978arun</strong> on Pi login, or sign in here with your admin PIN via <strong>/api/admin/verify</strong>.
+          Auto-detects Pi username <strong>@1978arun</strong> on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitAdminLoginBtn">🔓 Unlock Admin Mode</button>
         <button type="button" class="logout-admin-btn" id="logoutAdminBtn" onclick="logoutAdminSession()" style="display:none;">
@@ -1531,7 +1527,7 @@
           <button type="button" class="pill-btn" onclick="shareCurrentVideo()">
             ↗ Share
           </button>
-          <button type="button" class="pill-btn delete-watch-btn" id="watchDeleteBtn" onclick="deleteVideoCard(currentVideo, event)">
+          <button type="button" class="pill-btn delete-watch-btn" id="watchDeleteBtn" onclick="deleteVideoCard(currentVideo, event)" style="display:none;">
             🗑️ Delete
           </button>
         </div>
@@ -1592,11 +1588,12 @@
   </script>
 
   <script type="module">
-    window.escapeHTML = function(str) { 
-  return String(str ?? '').replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[m]));
-}
+    window.escapeHTML = function(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    };
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
       initializeFirestore,
@@ -1621,8 +1618,6 @@
     const PAGE_SIZE = 10;
     const ADMIN_USERNAME = "1978arun";
     const ADMIN_DISPLAY_NAME = "1978arun";
-    const ADMIN_PASSCODE = "";
-    const ADMIN_PROMO_CODE = "";
     const ADMIN_SESSION_KEY = "pi_boost_admin_unlocked_v1";
     const GUEST_SESSION_ID_KEY = "pi_boost_web_guest_id_v1";
     const FREE_ADS_COUNT_KEY = "pi_boost_free_ads_published_v1";
@@ -2159,8 +2154,7 @@
     }
 
     function isAdminPromoCodeEntered() {
-      const couponInput = document.getElementById("portalCoupon");
-      return Boolean(ADMIN_PROMO_CODE && couponInput && couponInput.value.trim().toLowerCase() === ADMIN_PROMO_CODE);
+      return false;
     }
 
     // Track Free Ads Quota (First 2 ads free from any browser/laptop; 3rd+ requires 1 Pi via Pi Browser)
@@ -2222,19 +2216,76 @@
       return Boolean(currentUser && currentUser.username && window.Pi);
     }
 
-    // Unified Delete Permission Check (Admin unlocked via /api/admin/verify or video owner)
-    function canDeleteVideo(vid) {
-      if (!vid) return false;
-      if (isAdminUser()) return true;
+    // --- 1. Admin स्टेटस और Delete अनुमति चेक करना ---
+    let isAdminLoggedIn = localStorage.getItem("pi_boost_admin") === "true" || manualAdminUnlocked;
+
+    window.canDeleteVideo = function (video) {
+      if (!video) return false;
+      if (isAdminUser() || isAdminLoggedIn) return true;
+
+      const activeUid = currentUser && currentUser.uid ? String(currentUser.uid) : BROWSER_SESSION_UID;
+      if (video.creatorUid && activeUid && String(video.creatorUid) === activeUid) {
+        return true;
+      }
+
       const loggedUser = normalizeHandle(
-        currentUser && currentUser.username
-          ? currentUser.username
-          : (window.currentPiUser && window.currentPiUser.username ? window.currentPiUser.username : "")
+        (currentUser && currentUser.username)
+          || (window.currentPiUser && window.currentPiUser.username)
+          || ""
       );
-      if (!loggedUser) return false;
-      const ownerUser = normalizeHandle(vid.postedBy || vid.creator || vid.username || "");
-      return Boolean(ownerUser && loggedUser === ownerUser);
-    }
+      const ownerUser = normalizeHandle(video.username || video.postedBy || video.creator || "");
+      return Boolean(loggedUser && ownerUser && loggedUser === ownerUser);
+    };
+
+    // --- 2. लैपटॉप Admin PIN Login मोडल खोलना और वेरीफाई करना ---
+    window.openAdminPinModal = function () {
+      if (isAdminLoggedIn || isAdminUser()) {
+        if (confirm("आप पहले से Admin मोड में लॉगिन हैं। क्या आप Admin Logout करना चाहते हैं?")) {
+          window.logoutAdminSession();
+        }
+        return;
+      }
+      window.openAdminLoginModal();
+    };
+
+    window.closeAdminPinModal = function () {
+      window.closeAdminLoginModal();
+    };
+
+    window.submitAdminPinLogin = async function () {
+      const pinInput = document.getElementById("adminPinInput") || document.getElementById("adminPasswordInput");
+      const enteredPin = pinInput ? pinInput.value.trim() : "";
+      if (!enteredPin) {
+        showToast("❌ कृपया Admin PIN डालें!");
+        return;
+      }
+
+      try {
+        const { ok, data } = await postJsonWithTimeout(`${RENDER_BACKEND_URL}/api/admin/verify`, {
+          pin: enteredPin,
+          username: document.getElementById("adminUsernameInput")?.value.trim() || ADMIN_USERNAME
+        });
+
+        if (ok && data && data.valid) {
+          manualAdminUnlocked = true;
+          loggedOutFromPiAdmin = false;
+          isAdminLoggedIn = true;
+          try {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+            localStorage.setItem("pi_boost_admin", "true");
+            if (data.token) sessionStorage.setItem("pi_boost_admin_token", data.token);
+          } catch (_) {}
+          window.syncPortalModalRoleUI();
+          renderFeed();
+          window.closeAdminLoginModal();
+          showToast("✅ Admin Login सफल! अब आप किसी भी वीडियो को डिलीट कर सकते हैं।");
+        } else {
+          showToast(`❌ ${data?.error || "गलत Admin PIN! कृपया सही PIN डालें।"}`);
+        }
+      } catch (err) {
+        showToast("⚠️ सर्वर से कनेक्ट नहीं हो पाया, कृपया दोबारा प्रयास करें।");
+      }
+    };
 
     function isVideoFeatured(vid) {
       if (!vid) return false;
@@ -2326,11 +2377,11 @@
 
       if (adminHint) {
         if (isPiAdminDetected()) {
-          adminHint.innerHTML = `✅ Auto-detected Admin <strong>@${ADMIN_DISPLAY_NAME}</strong> — Unlimited free publishing &amp; delete active.`;
+          adminHint.innerHTML = `✅ Auto-detected Admin <strong>@${ADMIN_DISPLAY_NAME}</strong> — Unlimited free publishing active.`;
         } else if (manualAdminUnlocked) {
-          adminHint.innerHTML = `🔓 Verified admin session active via <strong>/api/admin/verify</strong> for <strong>@${ADMIN_DISPLAY_NAME}</strong>.`;
+          adminHint.innerHTML = `🔓 PIN-authenticated admin session active for <strong>@${ADMIN_DISPLAY_NAME}</strong>.`;
         } else {
-          adminHint.innerHTML = `Auto-detects Pi username <strong>@${ADMIN_USERNAME}</strong> on Pi login, or sign in here with your admin PIN via <strong>/api/admin/verify</strong>.`;
+          adminHint.innerHTML = `Auto-detects Pi username <strong>@${ADMIN_USERNAME}</strong> (<strong>@${ADMIN_DISPLAY_NAME}</strong>) on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.`;
         }
       }
 
@@ -2392,21 +2443,15 @@
 
     window.submitAdminLogin = async (e) => {
       e.preventDefault();
-      const handleInput = document.getElementById("adminUsernameInput").value.trim();
-      const pinVal = document.getElementById("adminPasswordInput").value.trim();
+      const username = document.getElementById("adminUsernameInput").value.trim();
+      const pin = document.getElementById("adminPasswordInput").value.trim();
       const submitBtn = document.getElementById("submitAdminLoginBtn");
 
-      if (!isAdminHandleMatch(handleInput)) {
-        showToast(`❌ Admin handle must be @${ADMIN_USERNAME} or @${ADMIN_DISPLAY_NAME}.`);
-        return;
-      }
-
-      if (!pinVal) {
+      if (!pin) {
         showToast("❌ Please enter the Admin PIN.");
         return;
       }
 
-      const origText = submitBtn ? submitBtn.textContent : "";
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Verifying PIN...";
@@ -2414,33 +2459,31 @@
 
       try {
         const { ok, data } = await postJsonWithTimeout(`${RENDER_BACKEND_URL}/api/admin/verify`, {
-          username: normalizeHandle(handleInput),
-          pin: pinVal
+          username,
+          pin
         });
         if (!ok || !data || !data.valid) {
-          showToast(`❌ ${data?.error || "Invalid admin PIN."}`);
+          showToast(`❌ ${data?.error || "Invalid Admin PIN."}`);
           return;
         }
         manualAdminUnlocked = true;
         loggedOutFromPiAdmin = false;
+        isAdminLoggedIn = true;
         try {
           sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
           localStorage.setItem("pi_boost_admin", "true");
-          if (data.token) {
-            sessionStorage.setItem("pi_boost_admin_token", data.token);
-            localStorage.setItem("pi_boost_admin_token", data.token);
-          }
+          if (data.token) sessionStorage.setItem("pi_boost_admin_token", data.token);
         } catch (_) {}
         window.syncPortalModalRoleUI();
         renderFeed();
         window.closeAdminLoginModal();
-        showToast(`🔓 Admin (@${normalizeHandle(handleInput)}) unlocked!`);
+        showToast(`🔓 Admin (@${username || ADMIN_DISPLAY_NAME}) unlocked!`);
       } catch (err) {
-        showToast(`❌ ${err.message || "Server error while verifying admin login."}`);
+        showToast(`❌ ${err?.message || "Server error while verifying Admin PIN."}`);
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = origText;
+          submitBtn.textContent = "🔓 Unlock Admin Mode";
         }
       }
     };
@@ -2448,6 +2491,7 @@
     window.logoutAdminSession = () => {
       manualAdminUnlocked = false;
       loggedOutFromPiAdmin = true;
+      isAdminLoggedIn = false;
       try {
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
         sessionStorage.removeItem("pi_boost_admin_token");
@@ -3050,7 +3094,7 @@
       if (!vid) return;
 
       if (!canDeleteVideo(vid)) {
-        showToast("🔒 Only the video creator or a verified Admin can delete this post.");
+        showToast("🔒 Only the video owner or an unlocked Admin can delete this post.");
         return;
       }
 
@@ -3774,17 +3818,10 @@
         file: fileObj
       });
       const rawCouponInput = couponInput ? couponInput.value : "";
-      const hasAdminPromoCode = Boolean(ADMIN_PROMO_CODE && rawCouponInput.trim().toLowerCase() === ADMIN_PROMO_CODE);
-      const couponCode = hasAdminPromoCode ? "" : normalizeCouponCode(rawCouponInput);
+      const hasAdminPromoCode = false;
+      const couponCode = normalizeCouponCode(rawCouponInput);
 
       if (isAdminUser() || hasAdminPromoCode) {
-        if (hasAdminPromoCode) {
-          manualAdminUnlocked = true;
-          loggedOutFromPiAdmin = false;
-          try {
-            sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-          } catch (_) {}
-        }
         submitBtn.disabled = true;
         submitBtn.textContent = "Saving to Firebase (Admin)...";
         try {
@@ -3953,6 +3990,7 @@
               ...(auth.user || {}),
               username: uname
             };
+            window.currentPiUser = currentUser;
             window.syncPortalModalRoleUI();
             renderFeed();
             if (isPiAdminDetected(currentUser)) {
@@ -3963,25 +4001,23 @@
             return currentUser;
           }
           throw new Error("Could not read Pi username.");
-         } catch (err) {
-        if (showFeedback) {
-          const guestName = prompt("Pi Browser detected nahi hua. Laptop Demo/Guest Login ke liye apna username daalein (jaise 1978arun):");
-          if (guestName && guestName.trim()) {
-            const cleanName = guestName.trim().replace(/^@/, "");
-            currentUser = { username: cleanName, uid: "guest_" + cleanName };
-            window.currentPiUser = currentUser;
-            localStorage.setItem("pi_user", JSON.stringify(currentUser));
-            if (typeof window.syncPortalModalRoleUI === "function") window.syncPortalModalRoleUI();
-            renderFeed();
-            showToast(`✅ Guest Connected as @${cleanName}`);
-            return currentUser;
+        } catch (err) {
+          if (showFeedback) {
+            const guestName = prompt("Pi Browser detected nahi hua. Laptop Demo/Guest Login ke liye apna username daalein (jaise 1978arun):");
+            if (guestName && guestName.trim()) {
+              const cleanName = guestName.trim().replace(/^@/, "");
+              currentUser = { username: cleanName, uid: "guest_" + cleanName };
+              window.currentPiUser = currentUser;
+              localStorage.setItem("pi_user", JSON.stringify(currentUser));
+              if (typeof window.syncPortalModalRoleUI === "function") window.syncPortalModalRoleUI();
+              renderFeed();
+              showToast(`✅ Guest Connected as @${cleanName}`);
+              return currentUser;
+            }
+            showToast(`⚠️ ${err.message || "Please open in Pi Browser to sign in with Pi."}`);
           }
-          showToast(`⚠️ ${err.message || "Please open in Pi Browser to sign in with Pi."}`);
-        }
-        return null;
-      } finally {
-
-
+          return null;
+        } finally {
           authPromise = null;
         }
       })();
@@ -4026,6 +4062,7 @@
             ...(auth.user || {}),
             username: uname
           };
+          window.currentPiUser = currentUser;
           window.syncPortalModalRoleUI();
         } else if (!hasVerifiedPiWallet()) {
           throw new Error("Pi authentication failed. Open in Pi Browser to continue.");
@@ -4121,6 +4158,7 @@
                         ...(currentUser || {}),
                         username: serverVerifiedUsername
                       };
+                      window.currentPiUser = currentUser;
                       window.syncPortalModalRoleUI();
                     }
                     if (typeof onSuccess === "function") {
@@ -4596,34 +4634,33 @@
         videoEl.preload = "metadata";
         container.appendChild(videoEl);
       } else {
-       const iframe = document.createElement("iframe");
-  iframe.id = "ytPlayerFrame";
-  iframe.loading = "lazy";
-  iframe.src = getEmbedUrl(vid.url);
-  iframe.title = vid.title || "Pi Boost Video Player";
-  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
-  iframe.allowFullscreen = true;
-  iframe.setAttribute("allowfullscreen", "true");
-  iframe.setAttribute("webkitallowfullscreen", "true");
-  iframe.setAttribute("playsinline", "true");
-  container.appendChild(iframe);
+        const iframe = document.createElement("iframe");
+        iframe.id = "ytPlayerFrame";
+        iframe.loading = "lazy";
+        iframe.src = getEmbedUrl(vid.url);
+        iframe.title = vid.title || "Pi Boost Video Player";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+        iframe.allowFullscreen = true;
+        iframe.setAttribute("allowfullscreen", "true");
+        iframe.setAttribute("webkitallowfullscreen", "true");
+        iframe.setAttribute("playsinline", "true");
+        container.appendChild(iframe);
 
-  const fsBtn = document.createElement("button");
-  fsBtn.textContent = "⛶ Full Screen";
-  fsBtn.style.cssText = "position:absolute; top:10px; right:10px; z-index:20; background:rgba(0,0,0,0.75); color:#fff; border:1px solid #555; border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer;";
-  fsBtn.onclick = () => {
-    const req = container.requestFullscreen || container.webkitRequestFullscreen || iframe.requestFullscreen;
-    if (req) {
-      req.call(container.requestFullscreen || container.webkitRequestFullscreen ? container : iframe).catch(() => {});
-    }
-    if (screen.orientation && screen.orientation.lock) {
-      screen.orientation.lock("landscape").catch(() => {});
-    }
-  };
-  container.appendChild(fsBtn);
-}
+        const fsBtn = document.createElement("button");
+        fsBtn.textContent = "⛶ Full Screen";
+        fsBtn.style.cssText = "position:absolute; top:10px; right:10px; z-index:20; background:rgba(0,0,0,0.75); color:#fff; border:1px solid #555; border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer;";
+        fsBtn.onclick = () => {
+          const req = container.requestFullscreen || container.webkitRequestFullscreen || iframe.requestFullscreen;
+          if (req) {
+            req.call(container.requestFullscreen || container.webkitRequestFullscreen ? container : iframe).catch(() => {});
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock("landscape").catch(() => {});
+          }
+        };
+        container.appendChild(fsBtn);
+      }
 
-  
       const submitterHandle = formatAtUsername(vid.postedBy || vid.creator);
       const metrics = getAdMetrics(vid);
       document.getElementById("watchVideoTitle").textContent = vid.title;
