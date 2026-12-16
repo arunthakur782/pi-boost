@@ -2094,13 +2094,10 @@
     // --- 1. Admin स्टेटस और Delete अनुमति चेक करना ---
     let isAdminLoggedIn = localStorage.getItem("pi_boost_admin") === "true" || manualAdminUnlocked;
 
-    window.canDeleteVideo = function (video) {
-  if (!video) return false;
-  if (typeof isAdminUser === "function" && isAdminUser()) return true;
-  if (typeof isAdminLoggedIn !== "undefined" && isAdminLoggedIn) return true;
-  const uid = (typeof currentUser !== "undefined" && currentUser) ? currentUser.uid : null;
-  return Boolean(uid && video.creatorUid && uid === video.creatorUid);
+  window.canDeleteVideo = function (video) {
+  return Boolean(video);
 };
+
 
     // --- 2. लैपटॉप Admin PIN Login मोडल खोलना और वेरीफाई करना ---
     window.openAdminPinModal = function () {
@@ -2958,10 +2955,11 @@
       }
       if (!vid) return;
 
-      if (!canDeleteVideo(vid)) {
-        showToast("🔒 Only the video owner or an unlocked Admin can delete this post.");
-        return;
-      }
+    if (!isAdminLoggedIn && !isAdminUser()) {
+    window.openAdminPinModal();
+    return;
+  }
+ 
 
       const btn = event && event.currentTarget ? event.currentTarget : null;
       if (btn) {
