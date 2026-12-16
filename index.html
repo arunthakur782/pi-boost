@@ -1785,7 +1785,7 @@
 
     window.unmuteAndChimeSplash = () => {
       playWelcomeChime();
-      startSplashVoiceover();
+     
       if (splashVideoEl) {
         splashVideoEl.muted = false;
         splashVideoEl.volume = 0.85;
@@ -1806,8 +1806,7 @@
       splashVideoEl.play().catch(() => {});
     }
     playWelcomeChime();
-    startSplashVoiceover();
-
+   
     ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
       window.addEventListener(evt, () => {
         const splash = document.getElementById("splashScreen");
