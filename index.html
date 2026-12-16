@@ -2431,32 +2431,37 @@ window.submitAdminPinLogin = async function() {
       document.getElementById("adminLoginModal").style.display = "none";
     };
 
-    window.submitAdminLogin = (e) => {
-      e.preventDefault();
-      const handleInput = document.getElementById("adminUsernameInput").value;
-      const passVal = document.getElementById("adminPasswordInput").value;
+    window.submitAdminLogin = async (e) => {
+  e.preventDefault();
+  const username = document.getElementById("adminUsernameInput").value.trim();
+  const password = document.getElementById("adminPasswordInput").value;
+  try {
+    const res = await fetch(`${RENDER_BACKEND_URL}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      showToast(`❌ ${data.error || "Invalid admin credentials."}`);
+      return;
+    }
+    manualAdminUnlocked = true;
+    loggedOutFromPiAdmin = false;
+    try {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      if (data.token) sessionStorage.setItem("pi_boost_admin_token", data.token);
+    } catch (_) {}
+    window.syncPortalModalRoleUI();
+    renderFeed();
+    window.closeAdminLoginModal();
+    showToast(`🔓 Admin (@${username}) unlocked!`);
+  } catch (err) {
+    showToast("❌ Server error while verifying admin login.");
+  }
+};
 
-      if (!isAdminHandleMatch(handleInput)) {
-        showToast(`❌ Admin handle must be @${ADMIN_USERNAME} or @${ADMIN_DISPLAY_NAME}.`);
-        return;
-      }
 
-      if (passVal !== ADMIN_PASSCODE) {
-        showToast("❌ Invalid admin password.");
-        return;
-      }
-
-      manualAdminUnlocked = true;
-      loggedOutFromPiAdmin = false;
-      try {
-        sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-      } catch (_) {}
-
-      window.syncPortalModalRoleUI();
-      renderFeed();
-      window.closeAdminLoginModal();
-      showToast(`🔓 Admin (@${ADMIN_DISPLAY_NAME}) unlocked!`);
-    };
 
     window.logoutAdminSession = () => {
       manualAdminUnlocked = false;
