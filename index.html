@@ -1589,6 +1589,11 @@
   </script>
 
   <script type="module">
+    window.escapeHTML = function(str) { 
+  return String(str ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
       initializeFirestore,
@@ -2710,7 +2715,7 @@ window.submitAdminPinLogin = async function() {
           <div class="lb-rank-medal">${medals[idx] || "🏅"}</div>
           <div class="lb-info">
             <div class="lb-creator-row">
-              <span class="lb-creator-name">${entry.handle}</span>
+              <span class="lb-creator-name">${escapeHTML(entry.handle)}</span>
               <span class="lb-reward-tag">${rewardBadges[idx]}</span>
             </div>
             <div class="lb-stats">
@@ -3217,7 +3222,7 @@ if (!isAdminLoggedIn && (!loggedUser || loggedUser !== ownerUser)) {
         } catch (_) {}
         const portalCover = document.createElement("div");
         portalCover.className = "yt-portal-cover";
-        portalCover.innerHTML = `<div class="yt-portal-cover-icon">🌐</div><div class="yt-portal-cover-domain">${domain}</div>`;
+        portalCover.innerHTML = `<div class="yt-portal-cover-icon">🌐</div><div class="yt-portal-cover-domain">${escapeHTML(domain)}</div>`;
         thumbWrap.appendChild(portalCover);
       }
 
