@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
     /* Full-Width Top Banner Video (Plays Once After Splash — Hides on End so Header Sits at Top) */
@@ -815,6 +815,9 @@
       margin-top: 2px;
       position: relative;
       z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
     }
     .yt-delete-btn:hover { background: #3b1919; border-color: #ff6b6b; }
     .yt-delete-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -1407,16 +1410,16 @@
           />
         </div>
         <div class="form-group">
-          <label for="adminPasswordInput">Admin Password</label>
+          <label for="adminPasswordInput">Admin PIN</label>
           <input
             type="password"
             id="adminPasswordInput"
-            placeholder="Enter admin password"
+            placeholder="Enter admin PIN"
             required
           />
         </div>
         <div class="portal-publish-hint" id="adminStatusHint">
-          Auto-detects Pi username <strong>@1978arun</strong> on Pi login, or sign in here with your admin password.
+          Auto-detects Pi username <strong>@1978arun</strong> on Pi login, or sign in here with your admin PIN via <strong>/api/admin/verify</strong>.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitAdminLoginBtn">🔓 Unlock Admin Mode</button>
         <button type="button" class="logout-admin-btn" id="logoutAdminBtn" onclick="logoutAdminSession()" style="display:none;">
@@ -1528,7 +1531,7 @@
           <button type="button" class="pill-btn" onclick="shareCurrentVideo()">
             ↗ Share
           </button>
-          <button type="button" class="pill-btn delete-watch-btn" id="watchDeleteBtn" onclick="deleteVideoCard(currentVideo, event)" style="display:none;">
+          <button type="button" class="pill-btn delete-watch-btn" id="watchDeleteBtn" onclick="deleteVideoCard(currentVideo, event)">
             🗑️ Delete
           </button>
         </div>
@@ -1996,7 +1999,8 @@
     let manualAdminUnlocked = false;
     let loggedOutFromPiAdmin = false;
     try {
-      manualAdminUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+      manualAdminUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1"
+        || localStorage.getItem("pi_boost_admin") === "true";
     } catch (_) {}
 
     function getTodayDateKey() {
@@ -2156,7 +2160,7 @@
 
     function isAdminPromoCodeEntered() {
       const couponInput = document.getElementById("portalCoupon");
-      return Boolean(couponInput && couponInput.value.trim().toLowerCase() === ADMIN_PROMO_CODE);
+      return Boolean(ADMIN_PROMO_CODE && couponInput && couponInput.value.trim().toLowerCase() === ADMIN_PROMO_CODE);
     }
 
     // Track Free Ads Quota (First 2 ads free from any browser/laptop; 3rd+ requires 1 Pi via Pi Browser)
@@ -2218,64 +2222,19 @@
       return Boolean(currentUser && currentUser.username && window.Pi);
     }
 
-    // --- 1. Admin स्टेटस और Delete अनुमति चेक करना ---
-let isAdminLoggedIn = localStorage.getItem('pi_boost_admin') === 'true';
-
-window.canDeleteVideo=function(video) { return true; } ;
-
-// --- 2. लैपटॉप Admin PIN Login मोडल खोलना और वेरीफाई करना ---
-window.openAdminPinModal = function() {
-  if (isAdminLoggedIn) {
-    if (confirm("आप पहले से Admin मोड में लॉगिन हैं। क्या आप Admin Logout करना चाहते हैं?")) {
-      localStorage.removeItem('pi_boost_admin');
-      isAdminLoggedIn = false;
-      alert("Admin Logout हो गया है।");
-      location.reload();
+    // Unified Delete Permission Check (Admin unlocked via /api/admin/verify or video owner)
+    function canDeleteVideo(vid) {
+      if (!vid) return false;
+      if (isAdminUser()) return true;
+      const loggedUser = normalizeHandle(
+        currentUser && currentUser.username
+          ? currentUser.username
+          : (window.currentPiUser && window.currentPiUser.username ? window.currentPiUser.username : "")
+      );
+      if (!loggedUser) return false;
+      const ownerUser = normalizeHandle(vid.postedBy || vid.creator || vid.username || "");
+      return Boolean(ownerUser && loggedUser === ownerUser);
     }
-    return;
-  }
-  const modal = document.getElementById('adminPinModal');
-  if (modal) modal.style.display = 'flex';
-};
-
-window.closeAdminPinModal = function() {
-  const modal = document.getElementById('adminPinModal');
-  if (modal) modal.style.display = 'none';
-};
-
-window.submitAdminPinLogin = async function() {
-  const pinInput = document.getElementById('adminPinInput');
-  const enteredPin = pinInput ? pinInput.value.trim() : '';
-  if (!enteredPin) {
-    alert("❌ कृपया Admin PIN डालें!");
-    return;
-  }
-
-  try {
-    const res = await fetch('https://pi-boost-backend.onrender.com/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pin: enteredPin })
-    });
-    const data = await res.json();
-
-    if (res.ok && data.success) {
-      localStorage.setItem('pi_boost_admin', 'true');
-      localStorage.setItem('pi_boost_admin_token', data.token || '');
-      isAdminLoggedIn = true;
-      closeAdminPinModal();
-      alert("✅ Admin Login सफल! अब आप किसी भी वीडियो को स्थायी रूप से डिलीट कर सकते हैं।");
-      location.reload();
-    } else {
-      alert("❌ गलत Admin PIN! कृपया सही PIN डालें।");
-    }
-  } catch (err) {
-    alert("⚠️ सर्वर से कनेक्ट नहीं हो पाया, कृपया दोबारा प्रयास करें।");
-  }
-};
-
-
-
 
     function isVideoFeatured(vid) {
       if (!vid) return false;
@@ -2367,11 +2326,11 @@ window.submitAdminPinLogin = async function() {
 
       if (adminHint) {
         if (isPiAdminDetected()) {
-          adminHint.innerHTML = `✅ Auto-detected Admin <strong>@${ADMIN_DISPLAY_NAME}</strong> — Unlimited free publishing active.`;
+          adminHint.innerHTML = `✅ Auto-detected Admin <strong>@${ADMIN_DISPLAY_NAME}</strong> — Unlimited free publishing &amp; delete active.`;
         } else if (manualAdminUnlocked) {
-          adminHint.innerHTML = `🔓 Password-authenticated admin session active for <strong>@${ADMIN_DISPLAY_NAME}</strong>.`;
+          adminHint.innerHTML = `🔓 Verified admin session active via <strong>/api/admin/verify</strong> for <strong>@${ADMIN_DISPLAY_NAME}</strong>.`;
         } else {
-          adminHint.innerHTML = `Auto-detects Pi username <strong>@${ADMIN_USERNAME}</strong> (<strong>@${ADMIN_DISPLAY_NAME}</strong>) on Pi login, or sign in here with your admin password.`;
+          adminHint.innerHTML = `Auto-detects Pi username <strong>@${ADMIN_USERNAME}</strong> on Pi login, or sign in here with your admin PIN via <strong>/api/admin/verify</strong>.`;
         }
       }
 
@@ -2432,42 +2391,68 @@ window.submitAdminPinLogin = async function() {
     };
 
     window.submitAdminLogin = async (e) => {
-  e.preventDefault();
-  const username = document.getElementById("adminUsernameInput").value.trim();
-  const password = document.getElementById("adminPasswordInput").value;
-  try {
-    const res = await fetch(`${RENDER_BACKEND_URL}/api/admin/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username,pin: password })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.valid) {
-      showToast(`❌ ${data.error || "Invalid admin credentials."}`);
-      return;
-    }
-    manualAdminUnlocked = true;
-    loggedOutFromPiAdmin = false;
-    try {
-      sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-      if (data.token) sessionStorage.setItem("pi_boost_admin_token", data.token);
-    } catch (_) {}
-    window.syncPortalModalRoleUI();
-    renderFeed();
-    window.closeAdminLoginModal();
-    showToast(`🔓 Admin (@${username}) unlocked!`);
-  } catch (err) {
-    showToast("❌ Server error while verifying admin login.");
-  }
-};
+      e.preventDefault();
+      const handleInput = document.getElementById("adminUsernameInput").value.trim();
+      const pinVal = document.getElementById("adminPasswordInput").value.trim();
+      const submitBtn = document.getElementById("submitAdminLoginBtn");
 
+      if (!isAdminHandleMatch(handleInput)) {
+        showToast(`❌ Admin handle must be @${ADMIN_USERNAME} or @${ADMIN_DISPLAY_NAME}.`);
+        return;
+      }
 
+      if (!pinVal) {
+        showToast("❌ Please enter the Admin PIN.");
+        return;
+      }
+
+      const origText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Verifying PIN...";
+      }
+
+      try {
+        const { ok, data } = await postJsonWithTimeout(`${RENDER_BACKEND_URL}/api/admin/verify`, {
+          username: normalizeHandle(handleInput),
+          pin: pinVal
+        });
+        if (!ok || !data || !data.valid) {
+          showToast(`❌ ${data?.error || "Invalid admin PIN."}`);
+          return;
+        }
+        manualAdminUnlocked = true;
+        loggedOutFromPiAdmin = false;
+        try {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+          localStorage.setItem("pi_boost_admin", "true");
+          if (data.token) {
+            sessionStorage.setItem("pi_boost_admin_token", data.token);
+            localStorage.setItem("pi_boost_admin_token", data.token);
+          }
+        } catch (_) {}
+        window.syncPortalModalRoleUI();
+        renderFeed();
+        window.closeAdminLoginModal();
+        showToast(`🔓 Admin (@${normalizeHandle(handleInput)}) unlocked!`);
+      } catch (err) {
+        showToast(`❌ ${err.message || "Server error while verifying admin login."}`);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origText;
+        }
+      }
+    };
 
     window.logoutAdminSession = () => {
       manualAdminUnlocked = false;
       loggedOutFromPiAdmin = true;
       try {
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        sessionStorage.removeItem("pi_boost_admin_token");
+        localStorage.removeItem("pi_boost_admin");
+        localStorage.removeItem("pi_boost_admin_token");
       } catch (_) {}
       window.syncPortalModalRoleUI();
       renderFeed();
@@ -3064,12 +3049,10 @@ window.submitAdminPinLogin = async function() {
       }
       if (!vid) return;
 
-    const loggedUser = (currentUser && currentUser.username ? currentUser.username : "").replace(/^@/, "").trim().toLowerCase();
-const ownerUser = (vid.username || vid.creator || "").replace(/^@/, "").trim().toLowerCase();
-if (!isAdminLoggedIn && (!loggedUser || loggedUser !== ownerUser)) {
-  showToast("🔒 Sirf video ka malik ya admin hi ise delete kar sakta hai.");
-  return;
-}
+      if (!canDeleteVideo(vid)) {
+        showToast("🔒 Only the video creator or a verified Admin can delete this post.");
+        return;
+      }
 
       const btn = event && event.currentTarget ? event.currentTarget : null;
       if (btn) {
@@ -3791,7 +3774,7 @@ if (!isAdminLoggedIn && (!loggedUser || loggedUser !== ownerUser)) {
         file: fileObj
       });
       const rawCouponInput = couponInput ? couponInput.value : "";
-      const hasAdminPromoCode = rawCouponInput.trim().toLowerCase() === ADMIN_PROMO_CODE;
+      const hasAdminPromoCode = Boolean(ADMIN_PROMO_CODE && rawCouponInput.trim().toLowerCase() === ADMIN_PROMO_CODE);
       const couponCode = hasAdminPromoCode ? "" : normalizeCouponCode(rawCouponInput);
 
       if (isAdminUser() || hasAdminPromoCode) {
