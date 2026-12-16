@@ -2238,23 +2238,37 @@ window.closeAdminPinModal = function() {
   if (modal) modal.style.display = 'none';
 };
 
-window.submitAdminPinLogin = function() {
+window.submitAdminPinLogin = async function() {
   const pinInput = document.getElementById('adminPinInput');
   const enteredPin = pinInput ? pinInput.value.trim() : '';
-  
-  // यहाँ अपना मनचाहा 4 या 6 अंकों का Admin PIN सेट करें (डिफ़ॉल्ट: aarv13)
-  const ADMIN_SECRET_PIN = "aarv13";
+  if (!enteredPin) {
+    alert("❌ कृपया Admin PIN डालें!");
+    return;
+  }
 
-  if (enteredPin === ADMIN_SECRET_PIN) {
-    localStorage.setItem('pi_boost_admin', 'true');
-    isAdminLoggedIn = true;
-    closeAdminPinModal();
-    alert("✅ Admin Login सफल! अब आप किसी भी वीडियो को स्थायी रूप से डिलीट कर सकते हैं।");
-    location.reload();
-  } else {
-    alert("❌ गलत Admin PIN! कृपया सही PIN डालें।");
+  try {
+    const res = await fetch('https://pi-boost-backend.onrender.com/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: enteredPin })
+    });
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      localStorage.setItem('pi_boost_admin', 'true');
+      localStorage.setItem('pi_boost_admin_token', data.token || '');
+      isAdminLoggedIn = true;
+      closeAdminPinModal();
+      alert("✅ Admin Login सफल! अब आप किसी भी वीडियो को स्थायी रूप से डिलीट कर सकते हैं।");
+      location.reload();
+    } else {
+      alert("❌ गलत Admin PIN! कृपया सही PIN डालें।");
+    }
+  } catch (err) {
+    alert("⚠️ सर्वर से कनेक्ट नहीं हो पाया, कृपया दोबारा प्रयास करें।");
   }
 };
+
 
 
 
