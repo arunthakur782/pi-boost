@@ -2095,9 +2095,12 @@
     let isAdminLoggedIn = localStorage.getItem("pi_boost_admin") === "true" || manualAdminUnlocked;
 
     window.canDeleteVideo = function (video) {
-  return Boolean(video);
+  if (!video) return false;
+  if (typeof isAdminUser === "function" && isAdminUser()) return true;
+  if (typeof isAdminLoggedIn !== "undefined" && isAdminLoggedIn) return true;
+  const uid = (typeof currentUser !== "undefined" && currentUser) ? currentUser.uid : null;
+  return Boolean(uid && video.creatorUid && uid === video.creatorUid);
 };
-
 
     // --- 2. लैपटॉप Admin PIN Login मोडल खोलना और वेरीफाई करना ---
     window.openAdminPinModal = function () {
