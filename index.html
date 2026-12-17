@@ -3681,11 +3681,21 @@
         finalUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl;
       }
 
-      const title = buildFallbackTitle({
-        rawTitle: titleInput.value,
-        url: finalUrl,
-        file: fileObj
-      });
+      let title = buildFallbackTitle({
+  rawTitle: titleInput.value,
+  url: finalUrl,
+  file: fileObj
+});
+if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
+  try {
+    const res = await fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent(finalUrl) + "&format=json");
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.title) title = data.title.trim();
+    }
+  } catch (_) {}
+}
+
       const rawCouponInput = couponInput ? couponInput.value : "";
       const hasAdminPromoCode = false;
       const couponCode = normalizeCouponCode(rawCouponInput);
