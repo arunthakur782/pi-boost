@@ -3883,7 +3883,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
           throw new Error("Could not read Pi username.");
         } catch (err) {
           if (showFeedback) {
-            const guestName = prompt("Pi Browser detected nahi hua. Laptop Demo/Guest Login ke liye apna username daalein (jaise 1978arun):");
+            const guestName = prompt("Pi Browser detected nahi hua. Laptop Demo/Guest Login ke liye apna username daalein (jaise Admin):");
             if (guestName && guestName.trim()) {
               const cleanName = guestName.trim().replace(/^@/, "");
               currentUser = { username: cleanName, uid: "guest_" + cleanName };
@@ -4098,7 +4098,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
 
       await triggerDirectPiPayment({
         amount: 1,
-        memo: `Pi Boost Spotlight: ${targetVideo.title}`,
+        memo: `PioneerBoost Spotlight: ${targetVideo.title}`,
         metadata: {
           type: "one_click_boost",
           videoId: targetVideo.id,
@@ -4547,7 +4547,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
       document.getElementById("watchChannelName").textContent = submitterHandle;
       document.getElementById("watchChannelAvatar").textContent = submitterHandle.replace("@", "").charAt(0).toUpperCase();
       document.getElementById("watchVideoStats").textContent = `👁️ ${metrics.views.toLocaleString()} live views • 👆 ${metrics.clicks.toLocaleString()} clicks • ${vid.timeAgo || "Today"}`;
-      document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
+      document.getElementById("watchVideoDesc").textContent = vid.desc || "Pioneer Boost verified stream.";
       document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
 
       const couponBanner = document.getElementById("watchCouponBanner");
