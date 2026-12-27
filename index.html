@@ -2176,7 +2176,7 @@
       if (pill) {
         if (currentUser && currentUser.username) {
           const uname = normalizeHandle(currentUser.username);
-          pill.textContent = isAdminUser() ? "Admin" : @${uname}`;`
+          pill.textContent = isAdminUser() ? "Admin" : `@${uname}`;
         } else if (manualAdminUnlocked) {
           pill.textContent = "Admin" ;
         } else {
