@@ -3907,7 +3907,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
       return authPromise;
     };
 
-    async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
+   async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
       if (!window.Pi) {
         showToast("⚠️ Pi SDK not loaded. Open in Pi Browser to complete Pi payment.");
         return;
@@ -3930,15 +3930,20 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
 
       try {
         initPiSdkOnce();
-        const auth = await Promise.race([
-          Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("Pi authentication required. Open in Pi Browser to pay with Pi.")), 15000)
-          )
-        ]);
 
-        const uname = extractAuthenticatedUsername(auth);
-        if (uname) {
+        // Reuse authenticated session if already connected with accessToken, otherwise authenticate once
+        if (!currentUser || !currentUser.username || !currentAccessToken) {
+          const auth = await Promise.race([
+            Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
+            new Promise((_, reject) =>
+              setTimeout(() => reject(new Error("Pi authentication required. Open in Pi Browser to pay with Pi.")), 15000)
+            )
+          ]);
+
+          const uname = extractAuthenticatedUsername(auth);
+          if (!uname) {
+            throw new Error("Pi authentication failed. Open in Pi Browser to continue.");
+          }
           currentAccessToken = auth.accessToken || currentAccessToken;
           currentUser = {
             ...(auth.user || {}),
@@ -3946,11 +3951,10 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
           };
           window.currentPiUser = currentUser;
           window.syncPortalModalRoleUI();
-        } else if (!hasVerifiedPiWallet()) {
-          throw new Error("Pi authentication failed. Open in Pi Browser to continue.");
         }
 
-        const authenticatedUsername = normalizeHandle(currentUser?.username || uname);
+        const authenticatedUsername = normalizeHandle(currentUser?.username);
+        const authenticatedUid = currentUser?.uid || null;
 
         if (triggerBtn) triggerBtn.textContent = "Confirm in Pi...";
         showToast("Opening Pi Wallet payment...", 10000);
@@ -3991,17 +3995,17 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                 }
               },
               {
-               onReadyForServerApproval: async (paymentId) => {
+                onReadyForServerApproval: async (paymentId) => {
                   if (settled) return;
                   try {
                     showToast("Approving payment on server...", 12000);
-                    console.log("[PI FRONTEND] calling /api/pi/approve", { paymentId });
-                    const res = await postJsonWithTimeout(
+                    console.log("[PI FRONTEND] calling /api/pi/approve", { paymentId, authenticatedUsername });
+                    const res = await postJsonSingleAttempt(
                       `${RENDER_BACKEND_URL}/api/pi/approve`,
                       {
                         paymentId,
                         accessToken: currentAccessToken,
-                        uid: currentUser?.uid,
+                        uid: authenticatedUid,
                         username: authenticatedUsername
                       }
                     );
@@ -4011,6 +4015,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                       finishReject(new Error(errMsg));
                       return;
                     }
+                    console.log("[PI FRONTEND] approve succeeded", { paymentId });
                   } catch (err) {
                     console.error("[PI FRONTEND] approve error:", err);
                     finishReject(err instanceof Error ? err : new Error("Server approval error."));
@@ -4020,7 +4025,8 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                   if (settled) return;
                   try {
                     showToast("Completing Pi transaction...", 12000);
-                    const res = await postJsonWithTimeout(
+                    console.log("[PI FRONTEND] calling /api/pi/complete", { paymentId, txid });
+                    const res = await postJsonSingleAttempt(
                       `${RENDER_BACKEND_URL}/api/pi/complete`,
                       {
                         paymentId,
@@ -4030,7 +4036,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                           submitterUsername: authenticatedUsername
                         },
                         accessToken: currentAccessToken,
-                        uid: currentUser?.uid,
+                        uid: authenticatedUid,
                         username: authenticatedUsername
                       }
                     );
@@ -4058,14 +4064,22 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                     }
                     finishResolve(res.data);
                   } catch (err) {
+                    console.error("[PI FRONTEND] complete error:", err);
                     finishReject(err);
                   }
                 },
-                onCancel: () => finishReject(new Error("Payment cancelled.")),
-                onError: (err) => finishReject(err || new Error("Pi payment error."))
+                onCancel: (paymentId) => {
+                  console.warn("[PI CANCEL]", { paymentId });
+                  finishReject(new Error("Payment cancelled."));
+                },
+                onError: (err, payment) => {
+                  console.error("[PI ERROR]", err, payment);
+                  finishReject(err || new Error("Pi payment error."));
+                }
               }
             );
           } catch (sdkErr) {
+            console.error("[PI SDK CREATE ERROR]", sdkErr);
             finishReject(sdkErr);
           }
         });
