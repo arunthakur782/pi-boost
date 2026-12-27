@@ -3989,10 +3989,11 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                 }
               },
               {
-                onReadyForServerApproval: async (paymentId) => {
+               onReadyForServerApproval: async (paymentId) => {
                   if (settled) return;
                   try {
                     showToast("Approving payment on server...", 12000);
+                    console.log("[PI FRONTEND] calling /api/pi/approve", { paymentId });
                     const res = await postJsonWithTimeout(
                       `${RENDER_BACKEND_URL}/api/pi/approve`,
                       {
@@ -4003,10 +4004,14 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                       }
                     );
                     if (!res.ok) {
-                      console.warn("Approval attempt returned non-OK, Pi SDK will retry if needed:", res.status, res.data);
+                      const errMsg = res.data?.error || `Server approval failed (${res.status})`;
+                      console.error("[PI FRONTEND] approve rejected:", res.status, res.data);
+                      finishReject(new Error(errMsg));
+                      return;
                     }
                   } catch (err) {
-                    console.warn("Approval network retry pending:", err);
+                    console.error("[PI FRONTEND] approve error:", err);
+                    finishReject(err instanceof Error ? err : new Error("Server approval error."));
                   }
                 },
                 onReadyForServerCompletion: async (paymentId, txid) => {
