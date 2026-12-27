@@ -1640,12 +1640,14 @@
     fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
 
     // Lazy Pi SDK initializer (called ONLY when user triggers Pi login or Pi payment)
-    let piSdkInitialized = false;
+   let piSdkInitialized = false;
     function initPiSdkOnce() {
       if (window.Pi && !piSdkInitialized) {
         const isDesktopSandbox = window.location.hostname === "sandbox.minepi.com";
+        console.log("[PI INIT]", { hostname: window.location.hostname, sandbox: isDesktopSandbox });
         Pi.init({ version: "2.0", sandbox: isDesktopSandbox });
         piSdkInitialized = true;
+
       }
     }
 
