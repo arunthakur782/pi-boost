@@ -1540,10 +1540,10 @@
       </div>
 
       <div class="watch-desc-box">
-        <div class="watch-desc-stats" id="watchVideoStats">3.4K views • 0 clicks • Pi Boost Verified Stream</div>
+        <div class="watch-desc-stats" id="watchVideoStats">3.4K views • 0 clicks • Pioneer Boost Verified Stream</div>
         <div id="watchVideoDesc">Video description goes here.</div>
         <div class="watch-coupon-banner" id="watchCouponBanner" onclick="copyCouponCode(currentVideo?.couponCode)">
-          <span id="watchCouponText">🎟️ Promo Code: PIBOOST10</span>
+          <span id="watchCouponText">🎟️ Promo Code: PIONEERBOOST10</span>
           <span>Tap to Copy</span>
         </div>
       </div>
@@ -1734,7 +1734,7 @@
           if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(
-              "Welcome to Pioneer Boost Marketing Hub, your Pi Network video stream and creator portal."
+              "Welcome to Pioneer Boost Marketing Hub, your Pioneer video stream and creator portal."
             );
             utter.rate = 1.0;
             utter.pitch = 1.0;
@@ -1825,16 +1825,16 @@
     const nowTs = Date.now();
     const defaultVideos = [
       {
-        id: "vid_pinetwork_boost_promo",
+        id: "vid_pioneer_boost_promo",
         title: "Pioneer Boost Marketing Hub Official Promo & Launch Stream",
-        desc: "Official promo video for Pioneer Boost Marketing Hub on Pi Network.",
-        creator: "@1978arun",
+        desc: "Official promo video for Pioneer Boost Marketing Hub for the pioneer community.",
+        creator: "Admin",
         views: "In-App Video",
         timeAgo: "Just now",
         duration: "0:05",
         category: "General",
         categoryLabel: "General",
-        couponCode: "PIBOOST10",
+        couponCode: "PIONERBOOST10",
         featured: true,
         pinnedAt: nowTs,
         url: "logo.mp4",
@@ -2176,9 +2176,9 @@
       if (pill) {
         if (currentUser && currentUser.username) {
           const uname = normalizeHandle(currentUser.username);
-          pill.textContent = isAdminUser() ? `@${uname} • Admin` : `@${uname}`;
+          pill.textContent = isAdminUser() ? "Admin"  @${uname}` ;
         } else if (manualAdminUnlocked) {
-          pill.textContent = `@${ADMIN_DISPLAY_NAME} • Admin`;
+          pill.textContent = "Admin" ;
         } else {
           pill.textContent = "π Connect Pi";
         }
@@ -2245,11 +2245,11 @@
 
       if (adminHint) {
         if (isPiAdminDetected()) {
-          adminHint.innerHTML = `✅ Auto-detected Admin <strong>@${ADMIN_DISPLAY_NAME}</strong> — Unlimited free publishing active.`;
+          adminHint.innerHTML = `✅ Auto-detected Admin — Unlimited free publishing active.`;
         } else if (manualAdminUnlocked) {
-          adminHint.innerHTML = `🔓 PIN-authenticated admin session active for <strong>@${ADMIN_DISPLAY_NAME}</strong>.`;
+          adminHint.innerHTML = `🔓 PIN-authenticated admin session active .`;
         } else {
-          adminHint.innerHTML = `Auto-detects Pi username <strong>@${ADMIN_USERNAME}</strong> (<strong>@${ADMIN_DISPLAY_NAME}</strong>) on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.`;
+          adminHint.innerHTML = `Auto-detects Pi username  on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.`;
         }
       }
 
@@ -2345,7 +2345,7 @@
         window.syncPortalModalRoleUI();
         renderFeed();
         window.closeAdminLoginModal();
-        showToast(`🔓 Admin (@${username || ADMIN_DISPLAY_NAME}) unlocked!`);
+        showToast(`🔓 Admin  unlocked!`);
       } catch (err) {
         showToast(`❌ ${err?.message || "Server error while verifying Admin PIN."}`);
       } finally {
