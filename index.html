@@ -2071,7 +2071,7 @@
 async function fetchServerQuota(username) {
   if (!username) return getRemainingFreeAdsCount();
   try {
-    const res = await fetch(`${BACKEND_URL}/api/quota/${encodeURIComponent(username)}`);
+    const res = await fetch(`${RENDER_BACKEND_URL}/api/quota/${encodeURIComponent(username)}`);
     const data = await res.json();
     return typeof data.remaining === "number" ? data.remaining : getRemainingFreeAdsCount();
   } catch (_) {
@@ -2081,7 +2081,7 @@ async function fetchServerQuota(username) {
     async function useServerQuota(username) {
   if (!username) return;
   try {
-    await fetch(`${BACKEND_URL}/api/quota/use`, {
+    await fetch(`${RENDER_BACKEND_URL}/api/quota/use`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username })
