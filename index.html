@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', Arial, sans-serif; }
     body { background: #0f0f0f; color: #f1f1f1; padding-bottom: 50px; overflow-x: hidden; }
 
     /* Full-Width Top Banner Video (Plays Once After Splash — Hides on End so Header Sits at Top) */
@@ -1253,7 +1253,8 @@
       <button type="button" class="promote-btn" id="directBoostBtn" onclick="directOneClickBoost()">⚡ Boost Feed (1π)</button>
     </div>
   </header>
-<p style="text-align:center; font-size:14px;">यहाँ अपना YouTube या बिज़नेस लिंक जोड़कर अपनी मार्केटिंग करें</p>
+  <p style="text-align:center; font-size:14px;">यहाँ अपना YouTube या बिज़नेस लिंक जोड़कर अपनी मार्केटिंग करें</p>
+
   <!-- Feature 4: Daily Check-In & Watch Rewards Hub -->
   <section class="rewards-hub-bar" aria-label="Daily Check-In and Watch Rewards">
     <div class="rewards-left">
@@ -1293,7 +1294,7 @@
 
   <div class="sync-bar">
     <span id="dbStatusText">🟢 Connecting to Firebase Firestore...</span>
-    <span id="videoCountText">8 Cards</span>
+    <span id="videoCountText">1 Card</span>
   </div>
 
   <!-- Home Video & Portal Feed -->
@@ -1353,40 +1354,39 @@
       </div>
       <div class="about-rules-list">
         <div class="about-rule-card">
-  <div class="about-rule-title">💎 GCV &amp; Micro-Payment Support</div>
-  <div class="about-rule-desc">
-    Pioneer Boost supports ultra-low decimal Pi micro-payments aligned with community GCV valuation for accessible creator promotions.
-  </div>
-</div>
+          <div class="about-rule-title">💎 GCV &amp; Micro-Payment Support</div>
+          <div class="about-rule-desc">
+            Pioneer Boost supports ultra-low decimal Pi micro-payments aligned with community GCV valuation for accessible creator promotions.
+          </div>
+        </div>
         <div class="about-rule-card">
           <div class="about-rule-title">🚀 What is Pioneer Boost Marketing Hub?</div>
           <div class="about-rule-desc">
             A decentralized video streaming &amp; creator promotion portal built for the Pi Network ecosystem. Pioneers can discover videos, copy promo coupon codes, earn Boost Points, and order directly from verified creators.
           </div>
         </div>
-
         <div class="about-rule-card">
           <div class="about-rule-title">🚀 Key Benefits of Pioneer Boost</div>
           <div class="about-rule-desc">
-- <strong>Worldwide Pi Reach:</strong> Promote your videos, portals, and projects directly to active global Pioneers.<br>
-- <strong>High Viewer Engagement:</strong> Rewarded watch points encourage genuine views, longer watch time, and real community interaction.<br>
-- <strong>Zero-Cost Growth:</strong> Start with 2 free ads and earn free boost credits through daily check-ins and watching ads.
+            - <strong>Worldwide Pi Reach:</strong> Promote your videos, portals, and projects directly to active global Pioneers.<br>
+            - <strong>High Viewer Engagement:</strong> Rewarded watch points encourage genuine views, longer watch time, and real community interaction.<br>
+            - <strong>Zero-Cost Growth:</strong> Start with 2 free ads and earn free boost credits through daily check-ins and watching ads.
           </div>
         </div>
         <div class="about-rule-card">
           <div class="about-rule-title">π Free Start, Boost Points &amp; Pi SDK Utility</div>
           <div class="about-rule-desc">
-- <strong>Free Start (2 Free Ads):</strong> Every new merchant/creator gets their first 2 ads completely free.<br />
-- <strong>Daily Check-In &amp; Watch Rewards:</strong> Earn +10 Boost Points for daily check-in and +10 Boost Points for watching 5 ads. Reaching 100 Points unlocks a Free Ad Boost (1π value)!<br />
-- <strong>Weekly Creator Leaderboard:</strong> Top 3 creators ranked by Views &amp; 1π Super Tips earn weekly spotlight badges.
+            - <strong>Free Start (2 Free Ads):</strong> Every new merchant/creator gets their first 2 ads completely free.<br />
+            - <strong>Daily Check-In &amp; Watch Rewards:</strong> Earn +10 Boost Points for daily check-in and +10 Boost Points for watching 5 ads. Reaching 100 Points unlocks a Free Ad Boost (1π value)!<br />
+            - <strong>Weekly Creator Leaderboard:</strong> Top 3 creators ranked by Views &amp; 1π Super Tips earn weekly spotlight badges.
           </div>
         </div>
         <div class="about-rule-card">
           <div class="about-rule-title">🛡️ Hackathon &amp; Community Guidelines</div>
           <div class="about-rule-desc">
-- Every Pioneer has immediate open access to browse and watch live promotions.<br />
-- Only verified Pi Network links, family-friendly videos, and legitimate Pi stores are permitted.<br />
-- Creators can delete their own listings at any time; admin moderation keeps the stream spam-free.
+            - Every Pioneer has immediate open access to browse and watch live promotions.<br />
+            - Only verified Pi Network links, family-friendly videos, and legitimate Pi stores are permitted.<br />
+            - Creators can delete their own listings at any time; admin moderation keeps the stream spam-free.
           </div>
         </div>
       </div>
@@ -1421,8 +1421,7 @@
           />
         </div>
         <div class="portal-publish-hint" id="adminStatusHint">
-          Auto-detects Pi username <strong>@Admin
-        </strong> on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.
+          Auto-detects Pi username <strong>@Admin</strong> on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitAdminLoginBtn">🔓 Unlock Admin Mode</button>
         <button type="button" class="logout-admin-btn" id="logoutAdminBtn" onclick="logoutAdminSession()" style="display:none;">
@@ -1601,6 +1600,20 @@
       }[m]));
     };
 
+    function sanitizeExternalUrl(rawUrl) {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return '#';
+      if (trimmed.startsWith('blob:')) return trimmed;
+      const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+      try {
+        const parsed = new URL(withScheme);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return parsed.href;
+        }
+      } catch (_) {}
+      return '#';
+    }
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
       initializeFirestore,
@@ -1641,14 +1654,13 @@
     fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
 
     // Lazy Pi SDK initializer (called ONLY when user triggers Pi login or Pi payment)
-   let piSdkInitialized = false;
+    let piSdkInitialized = false;
     function initPiSdkOnce() {
       if (window.Pi && !piSdkInitialized) {
         const isDesktopSandbox = window.location.hostname === "sandbox.minepi.com";
         console.log("[PI INIT]", { hostname: window.location.hostname, sandbox: isDesktopSandbox });
         Pi.init({ version: "2.0", sandbox: isDesktopSandbox });
         piSdkInitialized = true;
-
       }
     }
 
@@ -1838,7 +1850,7 @@
         duration: "0:05",
         category: "General",
         categoryLabel: "General",
-        couponCode: "PIONERBOOST10",
+        couponCode: "PIONEERBOOST10",
         featured: true,
         pinnedAt: nowTs,
         url: "logo.mp4",
@@ -1848,11 +1860,7 @@
         baseLikes: 120,
         baseSubs: "1.5K",
         _ts: nowTs - 1000
-      },
-      
-     
-     
-     
+      }
     ];
 
     let activeFeedFilter = "all";
@@ -2042,7 +2050,6 @@
       return false;
     }
 
-    // Track Free Ads Quota (First 2 ads free from any browser/laptop; 3rd+ requires 1 Pi via Pi Browser)
     function getUsedFreeAdsCount() {
       try {
         const stored = parseInt(localStorage.getItem(FREE_ADS_COUNT_KEY) || "0", 10);
@@ -2069,26 +2076,30 @@
     function getRemainingFreeAdsCount() {
       return Math.max(0, FREE_ADS_QUOTA - getUsedFreeAdsCount());
     }
-async function fetchServerQuota(username) {
-  if (!username) return getRemainingFreeAdsCount();
-  try {
-    const res = await fetch(`${BACKEND_URL}/api/quota/${encodeURIComponent(username)}`);
-    const data = await res.json();
-    return typeof data.remaining === "number" ? data.remaining : getRemainingFreeAdsCount();
-  } catch (_) {
-    return getRemainingFreeAdsCount();
-  }
-}
+
+    async function fetchServerQuota(username) {
+      if (!username) return getRemainingFreeAdsCount();
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/quota/${encodeURIComponent(username)}`);
+        if (!res.ok) return getRemainingFreeAdsCount();
+        const data = await res.json();
+        return typeof data.remaining === "number" ? data.remaining : getRemainingFreeAdsCount();
+      } catch (_) {
+        return getRemainingFreeAdsCount();
+      }
+    }
+
     async function useServerQuota(username) {
-  if (!username) return;
-  try {
-    await fetch(`${BACKEND_URL}/api/quota/use`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username })
-    });
-  } catch (_) {}
-}
+      if (!username) return;
+      try {
+        await fetch(`${BACKEND_URL}/api/quota/use`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username })
+        });
+      } catch (_) {}
+    }
+
     function extractAuthenticatedUsername(authResult) {
       if (!authResult) return "";
       const candidates = [
@@ -2120,15 +2131,12 @@ async function fetchServerQuota(username) {
       return Boolean(currentUser && currentUser.username && window.Pi);
     }
 
-    // --- 1. Admin स्टेटस और Delete अनुमति चेक करना ---
     let isAdminLoggedIn = localStorage.getItem("pi_boost_admin") === "true" || manualAdminUnlocked;
 
-  window.canDeleteVideo = function (video) {
-  return Boolean(video) && isAdminUser();
-};
+    window.canDeleteVideo = function (video) {
+      return Boolean(video) && isAdminUser();
+    };
 
-
-    // --- 2. लैपटॉप Admin PIN Login मोडल खोलना और वेरीफाई करना ---
     window.openAdminPinModal = function () {
       if (isAdminLoggedIn || isAdminUser()) {
         if (confirm("आप पहले से Admin मोड में लॉगिन हैं। क्या आप Admin Logout करना चाहते हैं?")) {
@@ -2145,37 +2153,10 @@ async function fetchServerQuota(username) {
 
     window.submitAdminPinLogin = async function () {
       const pinInput = document.getElementById("adminPinInput") || document.getElementById("adminPasswordInput");
-      const enteredPin = pinInput ? pinInput.value.trim() : "";
-      if (!enteredPin) {
-        showToast("❌ कृपया Admin PIN डालें!");
-        return;
+      if (pinInput) {
+        document.getElementById("adminPasswordInput").value = pinInput.value;
       }
-
-      try {
-        const { ok, data } = await postJsonWithTimeout(`${RENDER_BACKEND_URL}/api/admin/verify`, {
-          pin: enteredPin,
-          username: document.getElementById("adminUsernameInput")?.value.trim() || ADMIN_USERNAME
-        });
-
-        if (ok && data && data.valid) {
-          manualAdminUnlocked = true;
-          loggedOutFromPiAdmin = false;
-          isAdminLoggedIn = true;
-          try {
-            sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-            localStorage.setItem("pi_boost_admin", "true");
-            if (data.token) sessionStorage.setItem("pi_boost_admin_token", data.token);
-          } catch (_) {}
-          window.syncPortalModalRoleUI();
-          renderFeed();
-          window.closeAdminLoginModal();
-          showToast("✅ Admin Login सफल! अब आप किसी भी वीडियो को डिलीट कर सकते हैं।");
-        } else {
-          showToast(`❌ ${data?.error || "गलत Admin PIN! कृपया सही PIN डालें।"}`);
-        }
-      } catch (err) {
-        showToast("⚠️ सर्वर से कनेक्ट नहीं हो पाया, कृपया दोबारा प्रयास करें।");
-      }
+      await window.submitAdminLogin({ preventDefault() {} });
     };
 
     function isVideoFeatured(vid) {
@@ -2201,7 +2182,7 @@ async function fetchServerQuota(username) {
           const uname = normalizeHandle(currentUser.username);
           pill.textContent = isAdminUser() ? "Admin" : `@${uname}`;
         } else if (manualAdminUnlocked) {
-          pill.textContent = "Admin" ;
+          pill.textContent = "Admin";
         } else {
           pill.textContent = "π Connect Pi";
         }
@@ -2270,9 +2251,9 @@ async function fetchServerQuota(username) {
         if (isPiAdminDetected()) {
           adminHint.innerHTML = `✅ Auto-detected Admin — Unlimited free publishing active.`;
         } else if (manualAdminUnlocked) {
-          adminHint.innerHTML = `🔓 PIN-authenticated admin session active .`;
+          adminHint.innerHTML = `🔓 PIN-authenticated admin session active.`;
         } else {
-          adminHint.innerHTML = `Auto-detects Pi username  on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.`;
+          adminHint.innerHTML = `Auto-detects Pi username <strong>@Admin</strong> on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.`;
         }
       }
 
@@ -2333,7 +2314,7 @@ async function fetchServerQuota(username) {
     };
 
     window.submitAdminLogin = async (e) => {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
       const username = document.getElementById("adminUsernameInput").value.trim();
       const pin = document.getElementById("adminPasswordInput").value.trim();
       const submitBtn = document.getElementById("submitAdminLoginBtn");
@@ -2368,7 +2349,7 @@ async function fetchServerQuota(username) {
         window.syncPortalModalRoleUI();
         renderFeed();
         window.closeAdminLoginModal();
-        showToast(`🔓 Admin  unlocked!`);
+        showToast(`🔓 Admin unlocked!`);
       } catch (err) {
         showToast(`❌ ${err?.message || "Server error while verifying Admin PIN."}`);
       } finally {
@@ -2672,6 +2653,11 @@ async function fetchServerQuota(username) {
         event.stopPropagation();
       }
       if (!vid || !vid.url) return;
+      const safeUrl = sanitizeExternalUrl(vid.url);
+      if (safeUrl === '#') {
+        showToast("⚠️ Invalid destination URL.");
+        return;
+      }
       window.recordAdAnalytics(vid, "click");
       const cleanCode = normalizeCouponCode(vid.couponCode);
       if (cleanCode && navigator.clipboard) {
@@ -2680,7 +2666,7 @@ async function fetchServerQuota(username) {
       } else {
         showToast(`🛒 Connecting to ${formatAtUsername(vid.postedBy || vid.creator)}...`);
       }
-      window.open(vid.url, "_blank", "noopener,noreferrer");
+      window.open(safeUrl, "_blank", "noopener,noreferrer");
     };
 
     // IntersectionObserver for Lazy Loading Images
@@ -2762,7 +2748,7 @@ async function fetchServerQuota(username) {
       const ytId = extractYouTubeId(rawUrl);
       return ytId
         ? `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
-        : rawUrl;
+        : sanitizeExternalUrl(rawUrl);
     }
 
     function getVideoDocId(vid) {
@@ -2813,7 +2799,6 @@ async function fetchServerQuota(username) {
         });
       }
 
-      // Pinned Featured Ads stay at the top of the home feed
       combined.sort((a, b) => {
         if (a.featured !== b.featured) return a.featured ? -1 : 1;
         if (a.featured && b.featured && b.pinnedAt !== a.pinnedAt) {
@@ -2951,7 +2936,6 @@ async function fetchServerQuota(username) {
         return;
       }
 
-      // Redeem Free Ad Boost earned from 100 Boost Points
       if ((rewardState.freeBoostCredits || 0) > 0) {
         rewardState.freeBoostCredits -= 1;
         saveRewardState();
@@ -2984,11 +2968,10 @@ async function fetchServerQuota(username) {
       }
       if (!vid) return;
 
-    if (!isAdminLoggedIn && !isAdminUser()) {
-    window.openAdminPinModal();
-    return;
-  }
- 
+      if (!isAdminLoggedIn && !isAdminUser()) {
+        window.openAdminPinModal();
+        return;
+      }
 
       const btn = event && event.currentTarget ? event.currentTarget : null;
       if (btn) {
@@ -3108,7 +3091,7 @@ async function fetchServerQuota(username) {
       } else if (isDirectVideoFile(vid.url)) {
         const videoEl = document.createElement("video");
         videoEl.className = "yt-inline-player";
-        videoEl.src = vid.url;
+        videoEl.src = sanitizeExternalUrl(vid.url);
         videoEl.controls = true;
         videoEl.playsInline = true;
         videoEl.preload = autoplay ? "metadata" : "none";
@@ -3142,7 +3125,7 @@ async function fetchServerQuota(username) {
       } else {
         let domain = vid.url;
         try {
-          domain = new URL(vid.url).hostname;
+          domain = new URL(sanitizeExternalUrl(vid.url)).hostname;
         } catch (_) {}
         const portalCover = document.createElement("div");
         portalCover.className = "yt-portal-cover";
@@ -3229,7 +3212,6 @@ async function fetchServerQuota(username) {
       postedByRow.className = "yt-card-channel";
       postedByRow.textContent = `Posted by ${submitterHandle}`;
 
-      // Live Views & Clicks Row
       const metricsRow = document.createElement("div");
       metricsRow.className = "yt-live-metrics-row";
       metricsRow.innerHTML = `
@@ -3241,13 +3223,14 @@ async function fetchServerQuota(username) {
       metaWrap.appendChild(postedByRow);
       metaWrap.appendChild(metricsRow);
 
-      if (vid.url) {
+      const safeUrl = sanitizeExternalUrl(vid.url);
+      if (vid.url && safeUrl !== '#') {
         const promoLink = document.createElement("a");
         promoLink.className = "yt-card-promo-link";
-        promoLink.href = vid.url;
+        promoLink.href = safeUrl;
         promoLink.target = "_blank";
         promoLink.rel = "noopener noreferrer";
-        promoLink.title = vid.url;
+        promoLink.title = safeUrl;
         promoLink.textContent = `🔗 ${vid.url}`;
         promoLink.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -3273,7 +3256,6 @@ async function fetchServerQuota(username) {
         body.appendChild(delBtn);
       }
 
-      // Action Bar: Contact / Order Now + Promo Coupon Code + Pin Featured
       const ctaRow = document.createElement("div");
       ctaRow.className = "yt-card-cta-row";
 
@@ -3375,12 +3357,10 @@ async function fetchServerQuota(username) {
       updateLoadMoreControls(filtered.length, Math.min(visibleLimit, filtered.length));
     };
 
-    // 1) Render initial & cached cards + Leaderboard + Rewards immediately on script execution
     window.syncPortalModalRoleUI();
     renderCreatorLeaderboard();
     renderFeed();
 
-    // 2) Connect directly to Firebase Firestore immediately on page load so all saved links & analytics persist
     let db = null;
     try {
       const app = initializeApp(firebaseConfig);
@@ -3390,7 +3370,6 @@ async function fetchServerQuota(username) {
         })
       });
 
-      // Live Listener for Ad Analytics (Views, Clicks, Tips)
       onSnapshot(
         query(collection(db, "ad_analytics"), limit(300)),
         (snap) => {
@@ -3473,7 +3452,7 @@ async function fetchServerQuota(username) {
           const isFromCache = snapshot.metadata && snapshot.metadata.fromCache;
           document.getElementById("dbStatusText").textContent = isFromCache
             ? "🟢 Firebase Cache Ready (Syncing...)"
-            : "🟢 Live Global  Boost Stream (Analytics & Firestore Synced)";
+            : "🟢 Live Global Boost Stream (Analytics & Firestore Synced)";
 
           renderFeed();
           renderCreatorLeaderboard();
@@ -3492,9 +3471,6 @@ async function fetchServerQuota(username) {
       document.getElementById("dbStatusText").textContent = "🟢 Local Cache Mode Active";
     }
 
-    // =========================================================================
-    // POP-UP FORM: + ADD LINK / PORTAL (PERSISTENT FIRESTORE SAVE + FREE START)
-    // =========================================================================
     function buildFallbackTitle({ rawTitle, url, file }) {
       const cleaned = String(rawTitle || "").trim();
       if (cleaned) return cleaned;
@@ -3584,6 +3560,7 @@ async function fetchServerQuota(username) {
       let usedCountAfterPublish = getUsedFreeAdsCount();
       if (countTowardFreeQuota) {
         usedCountAfterPublish = incrementFreeAdsCount();
+        await useServerQuota(resolvedUsername);
       }
 
       const firestorePayload = {
@@ -3701,23 +3678,28 @@ async function fetchServerQuota(username) {
         finalUrl = URL.createObjectURL(fileObj);
         isLocalBlob = true;
       } else {
-        finalUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl;
+        finalUrl = sanitizeExternalUrl(rawUrl);
+        if (finalUrl === '#') {
+          showToast("⚠️ Please enter a valid http/https URL.");
+          urlInput.focus();
+          return;
+        }
       }
 
       let title = buildFallbackTitle({
-  rawTitle: titleInput.value,
-  url: finalUrl,
-  file: fileObj
-});
-if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
-  try {
-    const res = await fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent(finalUrl) + "&format=json");
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.title) title = data.title.trim();
-    }
-  } catch (_) {}
-}
+        rawTitle: titleInput.value,
+        url: finalUrl,
+        file: fileObj
+      });
+      if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
+        try {
+          const res = await fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent(finalUrl) + "&format=json");
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.title) title = data.title.trim();
+          }
+        } catch (_) {}
+      }
 
       const rawCouponInput = couponInput ? couponInput.value : "";
       const hasAdminPromoCode = false;
@@ -3746,15 +3728,16 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
         return;
       }
 
-      // Feature 2: First 2 ads are FREE directly from any browser
-      const remainingFree = getRemainingFreeAdsCount();
+      const activeHandle = currentUser && currentUser.username ? normalizeHandle(currentUser.username) : "";
+      const remainingFree = activeHandle
+        ? await fetchServerQuota(activeHandle)
+        : getRemainingFreeAdsCount();
+
       if (remainingFree > 0) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Saving Free Ad to Firebase...";
         try {
-          const submitter = currentUser && currentUser.username
-            ? normalizeHandle(currentUser.username)
-            : "pioneer";
+          const submitter = activeHandle || "pioneer";
           await publishAdToFirestore({
             title,
             url: finalUrl,
@@ -3771,7 +3754,6 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
         return;
       }
 
-      // Starting from 3rd ad: require 1 Pi via Pi Browser
       if (!window.Pi) {
         showToast("⚠️ You have used your 2 Free Start ads. Open in Pi Browser to pay 1 Pi for your 3rd+ ad.");
         return;
@@ -3908,7 +3890,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
             const guestName = prompt("Pi Browser detected nahi hua. Laptop Demo/Guest Login ke liye apna username daalein (jaise Admin):");
             if (guestName && guestName.trim()) {
               const cleanName = guestName.trim().replace(/^@/, "");
-              currentUser = { username: cleanName, uid: "guest_" + cleanName };
+              currentUser = { username: cleanName, uid: "guest_" + cleanName, isGuest: true };
               window.currentPiUser = currentUser;
               localStorage.setItem("pi_user", JSON.stringify(currentUser));
               if (typeof window.syncPortalModalRoleUI === "function") window.syncPortalModalRoleUI();
@@ -3927,7 +3909,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
       return authPromise;
     };
 
-   async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
+    async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
       if (!window.Pi) {
         showToast("⚠️ Pi SDK not loaded. Open in Pi Browser to complete Pi payment.");
         return;
@@ -3951,8 +3933,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
       try {
         initPiSdkOnce();
 
-        // Reuse authenticated session if already connected with accessToken, otherwise authenticate once
-        if (!currentUser || !currentUser.username || !currentAccessToken) {
+        if (!currentUser || !currentUser.username || !currentAccessToken || currentUser.isGuest) {
           const auth = await Promise.race([
             Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
             new Promise((_, reject) =>
@@ -4127,7 +4108,6 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
         return;
       }
 
-      // Redeem Free Ad Boost from 100 Boost Points if available
       if ((rewardState.freeBoostCredits || 0) > 0) {
         rewardState.freeBoostCredits -= 1;
         saveRewardState();
@@ -4171,7 +4151,13 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
           };
 
           if (db && !targetVideo.isLocalBlob) {
-            await addDoc(collection(db, "promoted_ads"), boostedDoc);
+            try {
+              await addDoc(collection(db, "promoted_ads"), boostedDoc);
+            } catch (err) {
+              console.error("Boost Firestore error:", err);
+              showToast("⚠️ Payment verified, but Firestore write failed.", 5000);
+              return;
+            }
           } else {
             firebaseVideos.unshift({
               id: "boost_" + Date.now(),
@@ -4367,9 +4353,6 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
       });
     };
 
-    // =========================================================================
-    // SEARCH, FEED FILTERING, WATCH MODAL & ENGAGEMENT UI
-    // =========================================================================
     window.handleLiveSearch = (val) => {
       const clearBtn = document.getElementById("clearSearchBtn");
       if (clearBtn) clearBtn.style.display = val.trim() ? "flex" : "none";
@@ -4548,7 +4531,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
 
       if (isDirectVideoFile(vid.url)) {
         const videoEl = document.createElement("video");
-        videoEl.src = vid.url;
+        videoEl.src = sanitizeExternalUrl(vid.url);
         videoEl.controls = true;
         videoEl.autoplay = true;
         videoEl.playsInline = true;
@@ -4589,7 +4572,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
       document.getElementById("watchChannelAvatar").textContent = submitterHandle.replace("@", "").charAt(0).toUpperCase();
       document.getElementById("watchVideoStats").textContent = `👁️ ${metrics.views.toLocaleString()} live views • 👆 ${metrics.clicks.toLocaleString()} clicks • ${vid.timeAgo || "Today"}`;
       document.getElementById("watchVideoDesc").textContent = vid.desc || "Pioneer Boost verified stream.";
-      document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
+      document.getElementById("visitExternalLinkBtn").href = sanitizeExternalUrl(vid.url);
 
       const couponBanner = document.getElementById("watchCouponBanner");
       const couponText = document.getElementById("watchCouponText");
