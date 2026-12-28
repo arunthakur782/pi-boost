@@ -1658,8 +1658,8 @@
     function initPiSdkOnce() {
       if (window.Pi && !piSdkInitialized) {
         const isDesktopSandbox = window.location.hostname === "sandbox.minepi.com";
-        console.log("[PI INIT]", { hostname: window.location.hostname, sandbox: isDesktopSandbox });
-        Pi.init({ version: "2.0", sandbox: isDesktopSandbox });
+        console.log("[PI INIT]", { hostname: window.location.hostname, sandbox: false });
+        Pi.init({ version: "2.0", sandbox: false });
         piSdkInitialized = true;
       }
     }
