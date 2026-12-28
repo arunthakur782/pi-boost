@@ -2068,7 +2068,26 @@
     function getRemainingFreeAdsCount() {
       return Math.max(0, FREE_ADS_QUOTA - getUsedFreeAdsCount());
     }
-
+async function fetchServerQuota(username) {
+  if (!username) return getRemainingFreeAdsCount();
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/quota/${encodeURIComponent(username)}`);
+    const data = await res.json();
+    return typeof data.remaining === "number" ? data.remaining : getRemainingFreeAdsCount();
+  } catch (_) {
+    return getRemainingFreeAdsCount();
+  }
+}
+    async function useServerQuota(username) {
+  if (!username) return;
+  try {
+    await fetch(`${BACKEND_URL}/api/quota/use`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username })
+    });
+  } catch (_) {}
+}
     function extractAuthenticatedUsername(authResult) {
       if (!authResult) return "";
       const candidates = [
@@ -2104,7 +2123,7 @@
     let isAdminLoggedIn = localStorage.getItem("pi_boost_admin") === "true" || manualAdminUnlocked;
 
   window.canDeleteVideo = function (video) {
-  return Boolean(video);
+  return Boolean(video) && isAdminUser();
 };
 
 
