@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pioneer Boost Marketing Hub - Video Streaming & Pi Portal</title>
+  <title>Pioneer Boost Marketing Hub - Video Streaming & Pioneer Portal</title>
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <link rel="preconnect" href="https://www.youtube.com" crossorigin />
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
@@ -1219,7 +1219,7 @@
     <div class="logo-wrap" onclick="resetHomeFeed()">
       <div class="header-logo-3d-frame">
         <img
-          src="./pioneer-boost-3d-logo.png?v=20261204"
+          src="./logo-header.png?v=20261204"
           alt="Pioneer Boost Marketing Hub Logo"
           class="header-logo-img"
           onerror="this.onerror=null;this.src=window.__PIONEER_3D_LOGO_SVG__;"
@@ -1227,7 +1227,7 @@
       </div>
       <div class="logo-text-wrap">
         <div class="logo-text">Pioneer Boost <span class="accent">Marketing Hub</span></div>
-        <div class="logo-sub">Pi Video &amp; Portal Stream</div>
+        <div class="logo-sub"> Video &amp; Portal Stream</div>
       </div>
     </div>
 
@@ -1407,7 +1407,7 @@
           <input
             type="text"
             id="adminUsernameInput"
-            value="@1978arun"
+            value="@Admin"
             required
           />
         </div>
@@ -1421,7 +1421,8 @@
           />
         </div>
         <div class="portal-publish-hint" id="adminStatusHint">
-          Auto-detects Pi username <strong>@1978arun</strong> on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.
+          Auto-detects Pi username <strong>@Admin
+        </strong> on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.
         </div>
         <button type="submit" class="submit-portal-btn" id="submitAdminLoginBtn">🔓 Unlock Admin Mode</button>
         <button type="button" class="logout-admin-btn" id="logoutAdminBtn" onclick="logoutAdminSession()" style="display:none;">
@@ -1540,10 +1541,10 @@
       </div>
 
       <div class="watch-desc-box">
-        <div class="watch-desc-stats" id="watchVideoStats">3.4K views • 0 clicks • Pi Boost Verified Stream</div>
+        <div class="watch-desc-stats" id="watchVideoStats">3.4K views • 0 clicks • Pioneer Boost Verified Stream</div>
         <div id="watchVideoDesc">Video description goes here.</div>
         <div class="watch-coupon-banner" id="watchCouponBanner" onclick="copyCouponCode(currentVideo?.couponCode)">
-          <span id="watchCouponText">🎟️ Promo Code: PIBOOST10</span>
+          <span id="watchCouponText">🎟️ Promo Code: PIONEERBOOST10</span>
           <span>Tap to Copy</span>
         </div>
       </div>
@@ -1622,8 +1623,8 @@
 
     const RENDER_BACKEND_URL = "https://pi-boost-backend.onrender.com";
     const PAGE_SIZE = 10;
-    const ADMIN_USERNAME = "1978arun";
-    const ADMIN_DISPLAY_NAME = "1978arun";
+    const ADMIN_USERNAME = "Admin";
+    const ADMIN_DISPLAY_NAME = "Admin";
     const ADMIN_SESSION_KEY = "pi_boost_admin_unlocked_v1";
     const GUEST_SESSION_ID_KEY = "pi_boost_web_guest_id_v1";
     const FREE_ADS_COUNT_KEY = "pi_boost_free_ads_published_v1";
@@ -1639,12 +1640,14 @@
     fetch(RENDER_BACKEND_URL, { mode: "no-cors" }).catch(() => {});
 
     // Lazy Pi SDK initializer (called ONLY when user triggers Pi login or Pi payment)
-    let piSdkInitialized = false;
+   let piSdkInitialized = false;
     function initPiSdkOnce() {
       if (window.Pi && !piSdkInitialized) {
         const isDesktopSandbox = window.location.hostname === "sandbox.minepi.com";
+        console.log("[PI INIT]", { hostname: window.location.hostname, sandbox: isDesktopSandbox });
         Pi.init({ version: "2.0", sandbox: isDesktopSandbox });
         piSdkInitialized = true;
+
       }
     }
 
@@ -1734,7 +1737,7 @@
           if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(
-              "Welcome to Pioneer Boost Marketing Hub, your Pi Network video stream and creator portal."
+              "Welcome to Pioneer Boost Marketing Hub, your Pioneer video stream and creator portal."
             );
             utter.rate = 1.0;
             utter.pitch = 1.0;
@@ -1825,16 +1828,16 @@
     const nowTs = Date.now();
     const defaultVideos = [
       {
-        id: "vid_pinetwork_boost_promo",
+        id: "vid_pioneer_boost_promo",
         title: "Pioneer Boost Marketing Hub Official Promo & Launch Stream",
-        desc: "Official promo video for Pioneer Boost Marketing Hub on Pi Network.",
-        creator: "@1978arun",
+        desc: "Official promo video for Pioneer Boost Marketing Hub for the pioneer community.",
+        creator: "Admin",
         views: "In-App Video",
         timeAgo: "Just now",
         duration: "0:05",
         category: "General",
         categoryLabel: "General",
-        couponCode: "PIBOOST10",
+        couponCode: "PIONERBOOST10",
         featured: true,
         pinnedAt: nowTs,
         url: "logo.mp4",
@@ -2065,7 +2068,26 @@
     function getRemainingFreeAdsCount() {
       return Math.max(0, FREE_ADS_QUOTA - getUsedFreeAdsCount());
     }
-
+async function fetchServerQuota(username) {
+  if (!username) return getRemainingFreeAdsCount();
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/quota/${encodeURIComponent(username)}`);
+    const data = await res.json();
+    return typeof data.remaining === "number" ? data.remaining : getRemainingFreeAdsCount();
+  } catch (_) {
+    return getRemainingFreeAdsCount();
+  }
+}
+    async function useServerQuota(username) {
+  if (!username) return;
+  try {
+    await fetch(`${BACKEND_URL}/api/quota/use`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username })
+    });
+  } catch (_) {}
+}
     function extractAuthenticatedUsername(authResult) {
       if (!authResult) return "";
       const candidates = [
@@ -2101,7 +2123,7 @@
     let isAdminLoggedIn = localStorage.getItem("pi_boost_admin") === "true" || manualAdminUnlocked;
 
   window.canDeleteVideo = function (video) {
-  return Boolean(video);
+  return Boolean(video) && isAdminUser();
 };
 
 
@@ -2176,9 +2198,9 @@
       if (pill) {
         if (currentUser && currentUser.username) {
           const uname = normalizeHandle(currentUser.username);
-          pill.textContent = isAdminUser() ? `@${uname} • Admin` : `@${uname}`;
+          pill.textContent = isAdminUser() ? "Admin" : `@${uname}`;
         } else if (manualAdminUnlocked) {
-          pill.textContent = `@${ADMIN_DISPLAY_NAME} • Admin`;
+          pill.textContent = "Admin" ;
         } else {
           pill.textContent = "π Connect Pi";
         }
@@ -2245,11 +2267,11 @@
 
       if (adminHint) {
         if (isPiAdminDetected()) {
-          adminHint.innerHTML = `✅ Auto-detected Admin <strong>@${ADMIN_DISPLAY_NAME}</strong> — Unlimited free publishing active.`;
+          adminHint.innerHTML = `✅ Auto-detected Admin — Unlimited free publishing active.`;
         } else if (manualAdminUnlocked) {
-          adminHint.innerHTML = `🔓 PIN-authenticated admin session active for <strong>@${ADMIN_DISPLAY_NAME}</strong>.`;
+          adminHint.innerHTML = `🔓 PIN-authenticated admin session active .`;
         } else {
-          adminHint.innerHTML = `Auto-detects Pi username <strong>@${ADMIN_USERNAME}</strong> (<strong>@${ADMIN_DISPLAY_NAME}</strong>) on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.`;
+          adminHint.innerHTML = `Auto-detects Pi username  on Pi login, or sign in here with your server <strong>ADMIN_PIN</strong>.`;
         }
       }
 
@@ -2345,7 +2367,7 @@
         window.syncPortalModalRoleUI();
         renderFeed();
         window.closeAdminLoginModal();
-        showToast(`🔓 Admin (@${username || ADMIN_DISPLAY_NAME}) unlocked!`);
+        showToast(`🔓 Admin  unlocked!`);
       } catch (err) {
         showToast(`❌ ${err?.message || "Server error while verifying Admin PIN."}`);
       } finally {
@@ -3450,7 +3472,7 @@
           const isFromCache = snapshot.metadata && snapshot.metadata.fromCache;
           document.getElementById("dbStatusText").textContent = isFromCache
             ? "🟢 Firebase Cache Ready (Syncing...)"
-            : "🟢 Live Global Pi Boost Stream (Analytics & Firestore Synced)";
+            : "🟢 Live Global  Boost Stream (Analytics & Firestore Synced)";
 
           renderFeed();
           renderCreatorLeaderboard();
@@ -3882,7 +3904,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
           throw new Error("Could not read Pi username.");
         } catch (err) {
           if (showFeedback) {
-            const guestName = prompt("Pi Browser detected nahi hua. Laptop Demo/Guest Login ke liye apna username daalein (jaise 1978arun):");
+            const guestName = prompt("Pi Browser detected nahi hua. Laptop Demo/Guest Login ke liye apna username daalein (jaise Admin):");
             if (guestName && guestName.trim()) {
               const cleanName = guestName.trim().replace(/^@/, "");
               currentUser = { username: cleanName, uid: "guest_" + cleanName };
@@ -3904,7 +3926,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
       return authPromise;
     };
 
-    async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
+   async function triggerDirectPiPayment({ amount, memo, metadata, triggerBtn, onSuccess }) {
       if (!window.Pi) {
         showToast("⚠️ Pi SDK not loaded. Open in Pi Browser to complete Pi payment.");
         return;
@@ -3927,15 +3949,20 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
 
       try {
         initPiSdkOnce();
-        const auth = await Promise.race([
-          Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("Pi authentication required. Open in Pi Browser to pay with Pi.")), 15000)
-          )
-        ]);
 
-        const uname = extractAuthenticatedUsername(auth);
-        if (uname) {
+        // Reuse authenticated session if already connected with accessToken, otherwise authenticate once
+        if (!currentUser || !currentUser.username || !currentAccessToken) {
+          const auth = await Promise.race([
+            Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
+            new Promise((_, reject) =>
+              setTimeout(() => reject(new Error("Pi authentication required. Open in Pi Browser to pay with Pi.")), 15000)
+            )
+          ]);
+
+          const uname = extractAuthenticatedUsername(auth);
+          if (!uname) {
+            throw new Error("Pi authentication failed. Open in Pi Browser to continue.");
+          }
           currentAccessToken = auth.accessToken || currentAccessToken;
           currentUser = {
             ...(auth.user || {}),
@@ -3943,11 +3970,10 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
           };
           window.currentPiUser = currentUser;
           window.syncPortalModalRoleUI();
-        } else if (!hasVerifiedPiWallet()) {
-          throw new Error("Pi authentication failed. Open in Pi Browser to continue.");
         }
 
-        const authenticatedUsername = normalizeHandle(currentUser?.username || uname);
+        const authenticatedUsername = normalizeHandle(currentUser?.username);
+        const authenticatedUid = currentUser?.uid || null;
 
         if (triggerBtn) triggerBtn.textContent = "Confirm in Pi...";
         showToast("Opening Pi Wallet payment...", 10000);
@@ -3992,27 +4018,34 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                   if (settled) return;
                   try {
                     showToast("Approving payment on server...", 12000);
-                    const res = await postJsonWithTimeout(
+                    console.log("[PI FRONTEND] calling /api/pi/approve", { paymentId, authenticatedUsername });
+                    const res = await postJsonSingleAttempt(
                       `${RENDER_BACKEND_URL}/api/pi/approve`,
                       {
                         paymentId,
                         accessToken: currentAccessToken,
-                        uid: currentUser?.uid,
+                        uid: authenticatedUid,
                         username: authenticatedUsername
                       }
                     );
                     if (!res.ok) {
-                      console.warn("Approval attempt returned non-OK, Pi SDK will retry if needed:", res.status, res.data);
+                      const errMsg = res.data?.error || `Server approval failed (${res.status})`;
+                      console.error("[PI FRONTEND] approve rejected:", res.status, res.data);
+                      finishReject(new Error(errMsg));
+                      return;
                     }
+                    console.log("[PI FRONTEND] approve succeeded", { paymentId });
                   } catch (err) {
-                    console.warn("Approval network retry pending:", err);
+                    console.error("[PI FRONTEND] approve error:", err);
+                    finishReject(err instanceof Error ? err : new Error("Server approval error."));
                   }
                 },
                 onReadyForServerCompletion: async (paymentId, txid) => {
                   if (settled) return;
                   try {
                     showToast("Completing Pi transaction...", 12000);
-                    const res = await postJsonWithTimeout(
+                    console.log("[PI FRONTEND] calling /api/pi/complete", { paymentId, txid });
+                    const res = await postJsonSingleAttempt(
                       `${RENDER_BACKEND_URL}/api/pi/complete`,
                       {
                         paymentId,
@@ -4022,7 +4055,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                           submitterUsername: authenticatedUsername
                         },
                         accessToken: currentAccessToken,
-                        uid: currentUser?.uid,
+                        uid: authenticatedUid,
                         username: authenticatedUsername
                       }
                     );
@@ -4050,14 +4083,22 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
                     }
                     finishResolve(res.data);
                   } catch (err) {
+                    console.error("[PI FRONTEND] complete error:", err);
                     finishReject(err);
                   }
                 },
-                onCancel: () => finishReject(new Error("Payment cancelled.")),
-                onError: (err) => finishReject(err || new Error("Pi payment error."))
+                onCancel: (paymentId) => {
+                  console.warn("[PI CANCEL]", { paymentId });
+                  finishReject(new Error("Payment cancelled."));
+                },
+                onError: (err, payment) => {
+                  console.error("[PI ERROR]", err, payment);
+                  finishReject(err || new Error("Pi payment error."));
+                }
               }
             );
           } catch (sdkErr) {
+            console.error("[PI SDK CREATE ERROR]", sdkErr);
             finishReject(sdkErr);
           }
         });
@@ -4097,7 +4138,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
 
       await triggerDirectPiPayment({
         amount: 1,
-        memo: `Pi Boost Spotlight: ${targetVideo.title}`,
+        memo: `PioneerBoost Spotlight: ${targetVideo.title}`,
         metadata: {
           type: "one_click_boost",
           videoId: targetVideo.id,
@@ -4546,7 +4587,7 @@ if (!String(titleInput.value || "").trim() && isYouTubeUrl(finalUrl)) {
       document.getElementById("watchChannelName").textContent = submitterHandle;
       document.getElementById("watchChannelAvatar").textContent = submitterHandle.replace("@", "").charAt(0).toUpperCase();
       document.getElementById("watchVideoStats").textContent = `👁️ ${metrics.views.toLocaleString()} live views • 👆 ${metrics.clicks.toLocaleString()} clicks • ${vid.timeAgo || "Today"}`;
-      document.getElementById("watchVideoDesc").textContent = vid.desc || "Pi Boost verified stream.";
+      document.getElementById("watchVideoDesc").textContent = vid.desc || "Pioneer Boost verified stream.";
       document.getElementById("visitExternalLinkBtn").href = vid.url || "#";
 
       const couponBanner = document.getElementById("watchCouponBanner");
