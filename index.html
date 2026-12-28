@@ -3581,10 +3581,10 @@ async function fetchServerQuota(username) {
       const createdNow = Date.now();
 
       let usedCountAfterPublish = getUsedFreeAdsCount();
-      if (countTowardFreeQuota) {
-        usedCountAfterPublish = incrementFreeAdsCount();
-      }
-
+     if (countTowardFreeQuota) {
+    usedCountAfterPublish = incrementFreeAdsCount();
+    useServerQuota(cleanHandle);
+} 
       const firestorePayload = {
         title,
         desc: isLocalBlob
